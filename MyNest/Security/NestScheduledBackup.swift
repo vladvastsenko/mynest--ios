@@ -159,7 +159,12 @@ final class NestScheduledBackup: ObservableObject {
 }
 
 enum NestScheduledBackupWriter {
-    struct Output: Sendable { let filename: String; let fingerprint: Data }
+    struct Output: Sendable {
+        let filename: String
+        let fingerprint: Data
+        let device: dev_t
+        let inode: ino_t
+    }
 
     static func writeAndVerify(_ sealed: Data, expectedPayload: Data,
                                config: NestScheduledBackupConfiguration) throws -> Output {
@@ -206,15 +211,18 @@ enum NestScheduledBackupWriter {
         guard try readBackMatches(target, expected: sealed) else { throw NestScheduledBackupError.incompatibleFile }
         try Task.checkCancellation()
         committed = true
-        return Output(filename: filename, fingerprint: digest(sealed))
+        return Output(filename: filename, fingerprint: digest(sealed), device: created.st_dev, inode: created.st_ino)
     }
 
     static func retract(_ output: Output, config: NestScheduledBackupConfiguration) throws {
         try withFolder(config) { folder in
             let target = folder.appendingPathComponent(output.filename, isDirectory: false)
-            let values = try target.resourceValues(forKeys: [.fileSizeKey])
-            guard let count = values.fileSize, count <= NestBackupCodec.maxEnvelope,
-                  digest(try readExactFile(target, count: count)) == output.fingerprint else {
+            var media = stat()
+            guard Darwin.lstat(target.path, &media) == 0,
+                  media.st_dev == output.device, media.st_ino == output.inode,
+                  try readBackFingerprint(target, output: output) == output.fingerprint,
+                  Darwin.lstat(target.path, &media) == 0,
+                  media.st_dev == output.device, media.st_ino == output.inode else {
                 throw NestScheduledBackupError.superseded
             }
             try FileManager.default.removeItem(at: target)
@@ -244,8 +252,7 @@ enum NestScheduledBackupWriter {
         return offset == expected.count
     }
 
-    private static func readExactFile(_ file: URL, count: Int) throws -> Data {
-        guard count >= 0, count <= NestBackupCodec.maxEnvelope else { throw NestBackupError.sizeLimit }
+    private static func readBackFingerprint(_ file: URL, output: Output) throws -> Data {
         let fd = Darwin.open(file.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
         guard fd >= 0 else { throw NestScheduledBackupError.folderUnavailable }
         let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
@@ -253,14 +260,20 @@ enum NestScheduledBackupWriter {
         var status = stat()
         guard fstat(fd, &status) == 0,
               (status.st_mode & mode_t(S_IFMT)) == mode_t(S_IFREG),
-              status.st_size == Int64(count) else { throw NestScheduledBackupError.incompatibleFile }
-        var result = Data()
-        while let chunk = try handle.read(upToCount: min(1 << 20, count - result.count + 1)), !chunk.isEmpty {
-            guard chunk.count <= count - result.count else { throw NestBackupError.sizeLimit }
-            result.append(chunk)
+              status.st_dev == output.device, status.st_ino == output.inode,
+              status.st_size >= 0, status.st_size <= Int64(NestBackupCodec.maxEnvelope) else {
+            throw NestScheduledBackupError.incompatibleFile
         }
-        guard result.count == count else { throw NestScheduledBackupError.incompatibleFile }
-        return result
+        let count = Int(status.st_size)
+        var received = 0
+        var hash = SHA256()
+        while let chunk = try handle.read(upToCount: min(1 << 20, count - received + 1)), !chunk.isEmpty {
+            guard chunk.count <= count - received else { throw NestBackupError.sizeLimit }
+            hash.update(data: chunk)
+            received += chunk.count
+        }
+        guard received == count else { throw NestScheduledBackupError.incompatibleFile }
+        return Data(hash.finalize())
     }
 
     private static func withFolder<T>(_ config: NestScheduledBackupConfiguration,
