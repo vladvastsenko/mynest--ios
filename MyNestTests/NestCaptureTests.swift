@@ -84,6 +84,7 @@ final class NestCaptureTests: XCTestCase {
         defer { presentation.cleanUp() }
         XCTAssertEqual(presentation.url.lastPathComponent, "Warranty.pdf")
         XCTAssertEqual(try Data(contentsOf: presentation.url), bytes)
+        XCTAssertEqual(try NestDocumentIO.digest(presentation.url), try NestDocumentIO.digest(source))
         XCTAssertEqual(PDFDocument(url: presentation.url)?.pageCount, 2)
         presentation.cleanUp()
         XCTAssertFalse(FileManager.default.fileExists(atPath: presentation.url.path))
