@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "MyNest";
+"NSCameraUsageDescription" = "Permita o acesso à câmara para tirar fotografias.";
+"NSFaceIDUsageDescription" = "Proteção biométrica";
