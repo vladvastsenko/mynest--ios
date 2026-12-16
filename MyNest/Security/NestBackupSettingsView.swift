@@ -23,12 +23,15 @@ private struct NestBackupDocument: FileDocument {
 struct NestBackupSettingsView: View {
     @Environment(\.locale) private var locale
     private enum Mode {
-        case export, restore(URL)
+        case export, restore(URL), verify(URL)
         var isExport: Bool { if case .export = self { return true }; return false }
+        var isRestore: Bool { if case .restore = self { return true }; return false }
+        var isVerification: Bool { if case .verify = self { return true }; return false }
     }
 
     let export: @MainActor () throws -> Data
     let prepareRestore: @MainActor () -> (@MainActor (Data) throws -> Void)
+    let validate: @MainActor (Data) throws -> Void
     let canExport: Bool
     let canRestore: Bool
     @State private var operation: Task<Void, Never>?
@@ -37,6 +40,7 @@ struct NestBackupSettingsView: View {
     @State private var password = ""
     @State private var repeated = ""
     @State private var choosing = false
+    @State private var chooseToVerify = false
     @State private var saving = false
     @State private var file: NestBackupDocument?
     @State private var confirmingRestore = false
@@ -52,7 +56,12 @@ struct NestBackupSettingsView: View {
                     if !canExport { Text("Premium").font(.caption) }
                 }
             }.disabled(!canExport || busy)
-            Button(t("sec_restore")) { resetEntry(); choosing = true }.disabled(!canRestore || busy)
+            Button(t("sec_restore")) {
+                resetEntry(); chooseToVerify = false; choosing = true
+            }.disabled(!canRestore || busy)
+            Button(t("sec_verify")) {
+                resetEntry(); chooseToVerify = true; choosing = true
+            }.disabled(!canRestore || busy)
             Text(t("sec_backup_hint"))
                 .font(.footnote).foregroundStyle(.secondary)
             if let mode {
@@ -64,6 +73,8 @@ struct NestBackupSettingsView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                     Button(t("sec_confirm")) { run(mode) }
                         .disabled(password.count < 4 || password != repeated || busy)
+                } else if mode.isVerification {
+                    Button(t("sec_verify")) { run(mode) }.disabled(password.count < 4 || busy)
                 } else {
                     Button(t("sec_restore"), role: .destructive) { confirmingRestore = true }
                         .disabled(password.count < 4 || busy)
@@ -75,8 +86,8 @@ struct NestBackupSettingsView: View {
         }
         .fileImporter(isPresented: $choosing, allowedContentTypes: [NestBackupCodec.fileType, .data]) { result in
             switch result {
-            case .success(let url): mode = .restore(url)
-            case .failure: notice = "sec_restore_failed"
+            case .success(let url): mode = chooseToVerify ? .verify(url) : .restore(url)
+            case .failure: notice = chooseToVerify ? "sec_verify_failed" : "sec_restore_failed"
             }
         }
         .fileExporter(isPresented: $saving, document: file, contentType: NestBackupCodec.fileType,
@@ -119,7 +130,7 @@ struct NestBackupSettingsView: View {
         busy = true
         let key = password
         // Capture the active target at destructive confirmation, before any async read.
-        let applyRestore: (@MainActor (Data) throws -> Void)? = selectedMode.isExport ? nil : prepareRestore()
+        let applyRestore: (@MainActor (Data) throws -> Void)? = selectedMode.isRestore ? prepareRestore() : nil
         password = ""
         repeated = ""
         notice = nil
@@ -145,6 +156,14 @@ struct NestBackupSettingsView: View {
                     try applyRestore(opened)
                     mode = nil
                     notice = "sec_restore_done"
+                case .verify(let url):
+                    let opened = try await Task.detached(priority: .userInitiated) {
+                        try NestBackupCodec.open(NestBackupCodec.readEnvelope(url), password: key)
+                    }.value
+                    try Task.checkCancellation()
+                    try validate(opened)
+                    mode = nil
+                    notice = "sec_verify_done"
                 }
             } catch is CancellationError {
                 // No file export or data replacement happens after cancellation.
@@ -157,7 +176,7 @@ struct NestBackupSettingsView: View {
             } catch NestBackupError.sizeLimit {
                 notice = "backup_size"
             } catch {
-                notice = selectedMode.isExport ? "sec_backup_failed" : "sec_restore_failed"
+                notice = selectedMode.isExport ? "sec_backup_failed" : selectedMode.isVerification ? "sec_verify_failed" : "sec_restore_failed"
             }
         }
     }

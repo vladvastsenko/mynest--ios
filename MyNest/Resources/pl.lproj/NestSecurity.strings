@@ -23,3 +23,6 @@
 "sec_apple_hint" = "Używa Face ID, Touch ID lub kodu urządzenia. MyNest nie ma osobnego PIN-u.";
 "sec_lock_now" = "Zablokuj teraz";
 "sec_draft_lock_hint" = "Blokada zamyka otwarte edytory. Zapisane dane pozostają, a niezapisane zmiany mogą zostać utracone.";
+"sec_verify" = "Sprawdź kopię";
+"sec_verify_done" = "Uwierzytelnienie kopii powiodło się";
+"sec_verify_failed" = "Sprawdzenie kopii nie powiodło się.";

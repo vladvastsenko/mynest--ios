@@ -23,3 +23,6 @@
 "sec_apple_hint" = "Kasutusel on Face ID, Touch ID või seadme pääsukood. MyNestil eraldi PIN-koodi pole.";
 "sec_lock_now" = "Lukusta kohe";
 "sec_draft_lock_hint" = "Lukustamisel suletakse avatud muutmisvaated. Salvestatud andmed säilivad, kuid salvestamata muudatused võivad kaduda.";
+"sec_verify" = "Kontrolli varukoopiat";
+"sec_verify_done" = "Varukoopia autentimine õnnestus";
+"sec_verify_failed" = "Varukoopia kontroll ebaõnnestus.";

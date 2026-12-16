@@ -23,3 +23,6 @@
 "sec_apple_hint" = "Använder Face ID, Touch ID eller enhetens lösenkod. MyNest har ingen separat PIN-kod.";
 "sec_lock_now" = "Lås nu";
 "sec_draft_lock_hint" = "Låsning stänger öppna redigeringsvyer. Sparade poster behålls, men osparade ändringar kan gå förlorade.";
+"sec_verify" = "Verifiera säkerhetskopia";
+"sec_verify_done" = "Säkerhetskopians autentisering lyckades";
+"sec_verify_failed" = "Verifiering av säkerhetskopian misslyckades.";
