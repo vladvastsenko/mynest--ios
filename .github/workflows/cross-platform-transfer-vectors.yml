@@ -1,0 +1,33 @@
+name: Synthetic cross-platform transfer vectors
+on:
+  push:
+    branches: [work/cross-platform-transfer-v1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check synthetic Java and Python interoperability
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python3 -m venv "$RUNNER_TEMP/transfer-venv"
+          py="$RUNNER_TEMP/transfer-venv/bin/python"
+          "$py" -m pip install cryptography==50.0.0
+          work="$RUNNER_TEMP/transfer-vectors"
+          mkdir "$work"
+          source=tools/cross-platform-transfer-v1
+          "$py" "$source/vectors.py" vectors > "$work/computed.json"
+          diff -u "$source/vectors.json" "$work/computed.json"
+          "$py" "$source/vectors.py" generate "$work"
+          javac -encoding UTF-8 -d "$work" "$source/Vectors.java"
+          java -cp "$work" Vectors "$work"
+          "$py" "$source/vectors.py" check "$work"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-vladi-transfer-v1
+          path: ${{ runner.temp }}/transfer-vectors/*.vladi-transfer
+          if-no-files-found: error
