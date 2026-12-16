@@ -26,9 +26,11 @@ final class VladixfrV1EnvelopeTests: XCTestCase {
         let first = Data(wire[32..<(32 + 65536 + 21)])
         let second = Data(wire[(32 + first.count)..<(wire.count - 61)])
         let last = Data(wire.suffix(61))
-        for invalid in [Data(wire.prefix(32)) + second + first + last,
-                        Data(wire.prefix(32)) + first + first + second + last,
-                        Data(wire.prefix(32)) + second + last] {
+        let header = Data(wire.prefix(32))
+        let reordered = concatenate([header, second, first, last])
+        let duplicated = concatenate([header, first, first, second, last])
+        let missingFirst = concatenate([header, second, last])
+        for invalid in [reordered, duplicated, missingFirst] {
             XCTAssertThrowsError(try verify(invalid))
         }
     }
@@ -83,6 +85,12 @@ final class VladixfrV1EnvelopeTests: XCTestCase {
         return result
     }
 
+    private func concatenate(_ pieces: [Data]) -> Data {
+        var result = Data()
+        for piece in pieces { result.append(piece) }
+        return result
+    }
+
     private func digest(_ body: Data) -> String {
         SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined()
     }
@@ -108,7 +116,7 @@ final class VladixfrV1EnvelopeTests: XCTestCase {
             ]
         ] as [String: Any]
         let manifest = try JSONSerialization.data(withJSONObject: json, options: [.sortedKeys, .withoutEscapingSlashes])
-        return be32(UInt32(manifest.count)) + manifest + asset + records
+        return concatenate([be32(UInt32(manifest.count)), manifest, asset, records])
     }
 
     // Test-only writer with deterministic fixture salts. Not an app encoder.
@@ -127,13 +135,14 @@ final class VladixfrV1EnvelopeTests: XCTestCase {
         }
         guard status == kCCSuccess else { throw VladixfrV1Envelope.Failure.cryptographyUnavailable }
         let key = SymmetricKey(data: keyData)
-        let header = Data("VLADIXFR".utf8) + Data([1,1,1,0]) + be32(600_000) + salt
+        let header = concatenate([Data("VLADIXFR".utf8), Data([1,1,1,0]), be32(600_000), salt])
         func protect(_ clear: Data, index: UInt64, kind: UInt8) throws -> Data {
             let frame = Data([kind]) + be32(UInt32(clear.count))
             let counter = be64(index)
             let nonce = try AES.GCM.Nonce(data: Data("XFR1".utf8) + counter)
-            let encrypted = try AES.GCM.seal(clear, using: key, nonce: nonce, authenticating: header + counter + frame)
-            return frame + encrypted.ciphertext + encrypted.tag
+            let aad = concatenate([header, counter, frame])
+            let encrypted = try AES.GCM.seal(clear, using: key, nonce: nonce, authenticating: aad)
+            return concatenate([frame, encrypted.ciphertext, encrypted.tag])
         }
         var result = header
         var index: UInt64 = 0
