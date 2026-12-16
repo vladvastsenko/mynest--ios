@@ -36,16 +36,14 @@ enum FinanceForecast {
             return entry.currency == currency && FinanceRules.date(entry.day, calendar: calendar) != nil && key >= start && key < month(current)
         }
         let sample = Set(fullMonths.map { String($0.day.prefix(7)) }).count
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.currencyCode = currency
+        let scale = FinanceRules.currencyFractionDigits(currency) ?? 2
         var totals: [String: Decimal] = [:]
         if sample > 0 {
             let grouped = Dictionary(grouping: fullMonths.filter { !$0.scheduleSource }, by: \.category)
             for (category, entries) in grouped {
                 var raw = entries.map(\.amount).reduce(0, +) / Decimal(sample)
                 var value: Decimal = 0
-                NSDecimalRound(&value, &raw, formatter.maximumFractionDigits, .down)
+                NSDecimalRound(&value, &raw, scale, .down)
                 if value > 0 { totals[category] = value }
             }
         }
