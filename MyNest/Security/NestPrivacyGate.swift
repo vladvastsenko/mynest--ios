@@ -98,6 +98,7 @@ struct NestPrivacyGate<Content: View>: View {
                 .accessibilityAddTraits(.isModal)
             }
         }
+        .background(NestWindowSnapshotCover().allowsHitTesting(false))
         .onChange(of: scenePhase) { phase in
             if phase == .background {
                 backgroundGeneration &+= 1
