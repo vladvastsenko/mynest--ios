@@ -48,10 +48,13 @@ private struct NestRoot: View {
     @EnvironmentObject private var store: NestStore
     @State private var greetingVisible = true
     @Environment(\.scenePhase) private var scene
+    @Environment(\.colorScheme) private var systemScheme
     @EnvironmentObject private var commerce: NestCommerce
 
     var body: some View {
         let locale = Locale(identifier: (store.settings.language ?? NestText.suggested) + "_" + store.settings.country)
+        let appearance = NestAppearance.effective(store.settings.theme, premium: commerce.isPremium)
+        let accent = appearance.colors(systemDark: systemScheme == .dark).accent
         NestPrivacyGate { entry }
             .environmentObject(commerce)
             .environment(\.locale, locale)
@@ -67,8 +70,8 @@ private struct NestRoot: View {
                 guard phase == .active else { return }
                 Task { await commerce.refresh(); await updateReminders(locale) }
             }
-            .tint(Color(red: 0.27, green: 0.44, blue: 0.35))
-            .preferredColorScheme(store.settings.theme == "dark" ? .dark : (store.settings.theme == "light" ? .light : nil))
+            .tint(accent)
+            .preferredColorScheme(appearance.colorScheme)
             .animation(.easeInOut(duration: 0.2), value: greetingVisible)
     }
 
@@ -108,7 +111,13 @@ private struct NestWelcome: View {
     var body: some View {
         GeometryReader { geo in
             if geo.size.width > geo.size.height && firstUse {
-                HStack { artwork; details.frame(maxWidth: 450) }.frame(maxWidth: .infinity, maxHeight: .infinity)
+                HStack(spacing: 16) {
+                    artwork.frame(maxWidth: geo.size.width * 0.54)
+                    ScrollView { details.frame(maxWidth: .infinity, alignment: .leading) }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .frame(maxWidth: 450)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 VStack { if !firstUse { greeting }; artwork; if firstUse { details } }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

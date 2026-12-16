@@ -13,6 +13,8 @@ With the project in Xcode on a Mac, use **Signing & Capabilities** to select you
 
 Verify actual launch with the device locked/unlocked, and check this team's bundle ID, signing certificate/profile, iOS version and available capabilities. Do not install an unsigned archive directly. Other signing tools are not a verified installation route until tested with the exact package and device.
 
+Для тестовой установки через Android/Termux см. [отдельное руководство](docs/TERMUX_IPA_TESTING_RU.md).
+
 ## Sandbox and distribution
 
 Use a StoreKit test configuration locally or Apple sandbox on-device with products configured in App Store Connect. Check purchase, restore, pending approval, expiry, and manage-subscription link. Distribution and TestFlight require separate authorization; no upload or publication in this work. Recheck [Apple's current SDK minimum](https://developer.apple.com/support/upcoming-requirements/) before submission.

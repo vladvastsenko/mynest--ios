@@ -18,7 +18,7 @@ for lang in plan:
     else:
         assert keys == {k for k, v in found}, lang
     assert "NSCameraUsageDescription" in (loc / "InfoPlist.strings").read_text()
-for name in ("Finance", "Household", "NestAgenda", "NestCapture", "NestSecurity"):
+for name in ("Finance", "Household", "NestAgenda", "NestCapture", "NestSecurity", "NestAppearance"):
     # The first foundation snapshot precedes the feature tables; later snapshots must include every locale for every table.
     english = resources / "en.lproj" / (name + ".strings")
     if not english.exists():

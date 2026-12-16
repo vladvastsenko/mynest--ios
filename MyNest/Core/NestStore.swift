@@ -402,7 +402,7 @@ final class NestStore: ObservableObject {
               Set(data.byHousehold.keys).isSubset(of: householdIDs),
               data.settings.userName.count <= 200,
               data.settings.language.map({ NestText.languages.contains($0) }) ?? true,
-              ["system", "light", "dark"].contains(data.settings.theme),
+              NestAppearance(rawValue: data.settings.theme) != nil,
               ["metric", "imperial"].contains(data.settings.units),
               Set(data.settings.dashboard).count == data.settings.dashboard.count,
               NSLocale.isoCurrencyCodes.contains(data.settings.currency) else { throw NestDataError.invalidRecord }

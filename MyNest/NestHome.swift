@@ -4,10 +4,13 @@ struct NestHome: View {
     @EnvironmentObject private var store: NestStore
     @EnvironmentObject private var commerce: NestCommerce
     @Environment(\.locale) private var locale
+    @Environment(\.colorScheme) private var colorScheme
     @State private var showSettings = false
     @State private var search = ""
 
     var body: some View {
+        let palette = NestAppearance.effective(store.settings.theme, premium: commerce.isPremium)
+            .colors(systemDark: colorScheme == .dark)
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
@@ -15,7 +18,7 @@ struct NestHome: View {
                         Image("NestBrand").resizable().scaledToFit().frame(width: 56, height: 56)
                             .clipShape(RoundedRectangle(cornerRadius: 16)).accessibilityHidden(true)
                         VStack(alignment: .leading) {
-                            Text(verbatim: "MyNest").font(.largeTitle.weight(.bold))
+                            Text(verbatim: "MyNest").font(.largeTitle.weight(.bold)).foregroundStyle(palette.text)
                             Text("tagline").foregroundStyle(.secondary)
                         }
                     }
@@ -41,7 +44,12 @@ struct NestHome: View {
                                 }
                                 .frame(maxWidth: .infinity, minHeight: 108, alignment: .leading)
                                 .padding(12)
-                                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
+                                .foregroundStyle(palette.text)
+                                .background(palette.panel, in: RoundedRectangle(cornerRadius: 18))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 18).strokeBorder(palette.text.opacity(0.10))
+                                        .allowsHitTesting(false)
+                                }
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("home-module-\(module.rawValue)")
@@ -49,7 +57,10 @@ struct NestHome: View {
                     }
                 }.frame(maxWidth: 1000).padding(20).frame(maxWidth: .infinity)
             }
+            .background(palette.background.ignoresSafeArea())
             .navigationTitle("my_home")
+            .toolbarBackground(palette.background, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showSettings = true } label: { Label("settings", systemImage: "gearshape") }
@@ -138,10 +149,8 @@ struct NestSettingsView: View {
             Picker("language", selection: setting(\.language, fallback: NestText.suggested)) {
                 ForEach(NestText.languages, id: \.self) { Text(NestText.label($0)).tag($0) }
             }
-            Picker("theme", selection: setting(\.theme)) {
-                ForEach(["system", "light", "dark"], id: \.self) {
-                    Text(NestText.value($0, locale: locale)).tag($0)
-                }
+            Picker("theme", selection: themeSelection) {
+                ForEach(themeOptions, id: \.rawValue) { value in Text(value.label(locale: locale)).tag(value.rawValue) }
             }
             Picker("currency", selection: setting(\.currency)) {
                 ForEach(NSLocale.isoCurrencyCodes, id: \.self) { Text($0).tag($0) }
@@ -261,6 +270,17 @@ struct NestSettingsView: View {
                 Button("addHousehold") { householdName = ""; householdEditor = true }
             }
         }
+    }
+
+    private var themeOptions: [NestAppearance] {
+        NestAppearance.allCases.filter { !$0.premiumOnly || commerce.isPremium }
+    }
+
+    private var themeSelection: Binding<String> {
+        Binding(get: { NestAppearance.effective(store.settings.theme, premium: commerce.isPremium).rawValue }, set: { chosen in
+            guard themeOptions.contains(where: { $0.rawValue == chosen }) else { return }
+            save { $0.theme = chosen }
+        })
     }
 
     private func setting(_ key: WritableKeyPath<NestSettings, String>) -> Binding<String> {
