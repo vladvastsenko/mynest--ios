@@ -22,3 +22,7 @@
 "backup_size" = "Copia de rezervă depășește dimensiunea permisă.";
 "sec_apple_hint" = "Folosește Face ID, Touch ID sau codul dispozitivului. MyNest nu are un PIN separat.";
 "sec_lock_now" = "Blochează acum";
+"sec_draft_lock_hint" = "Blocarea închide editoarele deschise. Înregistrările salvate rămân, iar modificările nesalvate se pot pierde.";
+"sec_verify" = "Verifică backupul";
+"sec_verify_done" = "Autentificarea backupului a reușit";
+"sec_verify_failed" = "Verificarea backupului a eșuat.";

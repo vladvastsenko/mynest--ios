@@ -22,3 +22,7 @@
 "backup_size" = "Atsarginė kopija viršija leidžiamą dydį.";
 "sec_apple_hint" = "Naudojama „Face ID“, „Touch ID“ arba įrenginio kodas. „MyNest“ neturi atskiro PIN kodo.";
 "sec_lock_now" = "Užrakinti dabar";
+"sec_draft_lock_hint" = "Užrakinus uždaromi atverti redagavimo langai. Įrašyti duomenys išlieka, o neįrašyti pakeitimai gali būti prarasti.";
+"sec_verify" = "Patikrinti kopiją";
+"sec_verify_done" = "Kopijos autentifikacija sėkminga";
+"sec_verify_failed" = "Kopijos patikra nepavyko.";

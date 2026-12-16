@@ -59,3 +59,20 @@ jobs:
           SWIFT
           xcrun --sdk macosx swiftc -sdk "$(xcrun --sdk macosx --show-sdk-path)" "$output/NestBackupCodec.swift" "$output/main.swift" -o "$output/verify"
           "$output/verify"
+      - name: Execute foreground-shield ordering regressions on macOS
+        shell: bash
+        run: |
+          set -euxo pipefail
+          output="$(mktemp -d)"
+          sed -n '/^enum NestForegroundShieldPolicy/,/^struct NestWindowSnapshotCover/{ /^struct /d; p; }' MyNest/Security/NestWindowSnapshotCover.swift > "$output/NestForegroundShieldPolicy.swift"
+          cat >"$output/main.swift" <<'SWIFT'
+          let policy = NestForegroundShieldPolicy.action
+          precondition(policy(false, false, false, true, false) == .redact)
+          precondition(policy(true, true, true, true, false) == .redact)
+          precondition(policy(true, false, false, false, false) == .redact)
+          precondition(policy(true, true, false, false, false) == .drainPresentations)
+          precondition(policy(true, true, false, false, true) == .reveal)
+          precondition(policy(true, true, false, true, false) == .reveal)
+          SWIFT
+          xcrun --sdk macosx swiftc -sdk "$(xcrun --sdk macosx --show-sdk-path)" "$output/NestForegroundShieldPolicy.swift" "$output/main.swift" -o "$output/verify"
+          "$output/verify"

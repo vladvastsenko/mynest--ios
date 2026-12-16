@@ -22,3 +22,7 @@
 "backup_size" = "Záloha překračuje povolenou velikost.";
 "sec_apple_hint" = "Používá Face ID, Touch ID nebo kód zařízení. MyNest nemá vlastní PIN.";
 "sec_lock_now" = "Uzamknout nyní";
+"sec_draft_lock_hint" = "Uzamčení zavře otevřené editory. Uložené záznamy zůstanou, neuložené změny mohou být ztraceny.";
+"sec_verify" = "Ověřit zálohu";
+"sec_verify_done" = "Ověření pravosti zálohy úspěšné";
+"sec_verify_failed" = "Kontrola zálohy selhala.";

@@ -22,3 +22,7 @@
 "backup_size" = "Dublējums pārsniedz atļauto lielumu.";
 "sec_apple_hint" = "Tiek izmantots Face ID, Touch ID vai ierīces kods. MyNest nav atsevišķa PIN koda.";
 "sec_lock_now" = "Bloķēt tagad";
+"sec_draft_lock_hint" = "Bloķēšana aizver atvērtos rediģēšanas logus. Saglabātie ieraksti paliek, bet nesaglabātās izmaiņas var tikt zaudētas.";
+"sec_verify" = "Pārbaudīt dublējumu";
+"sec_verify_done" = "Dublējuma autentifikācija veiksmīga";
+"sec_verify_failed" = "Dublējuma pārbaude neizdevās.";

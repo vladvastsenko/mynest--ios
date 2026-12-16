@@ -22,3 +22,7 @@
 "backup_size" = "Il backup supera la dimensione consentita.";
 "sec_apple_hint" = "Usa Face ID, Touch ID o il codice del dispositivo. MyNest non ha un PIN separato.";
 "sec_lock_now" = "Blocca ora";
+"sec_draft_lock_hint" = "Il blocco chiude gli editor aperti. I dati salvati vengono conservati; le modifiche non salvate potrebbero andare perse.";
+"sec_verify" = "Verifica backup";
+"sec_verify_done" = "Autenticazione del backup riuscita";
+"sec_verify_failed" = "Verifica del backup non riuscita.";

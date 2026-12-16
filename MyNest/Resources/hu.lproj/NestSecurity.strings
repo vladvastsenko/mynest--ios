@@ -22,3 +22,7 @@
 "backup_size" = "A biztonsági mentés meghaladja a megengedett méretet.";
 "sec_apple_hint" = "Face ID-t, Touch ID-t vagy eszközkódot használ. A MyNestnek nincs külön PIN-kódja.";
 "sec_lock_now" = "Zárolás most";
+"sec_draft_lock_hint" = "A zárolás bezárja a megnyitott szerkesztőket. A mentett bejegyzések megmaradnak, a nem mentett módosítások elveszhetnek.";
+"sec_verify" = "Mentés ellenőrzése";
+"sec_verify_done" = "A mentés hitelesítése sikeres";
+"sec_verify_failed" = "A mentés ellenőrzése sikertelen.";

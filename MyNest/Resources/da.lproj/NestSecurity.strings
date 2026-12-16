@@ -22,3 +22,7 @@
 "backup_size" = "Sikkerhedskopien overskrider den tilladte størrelse.";
 "sec_apple_hint" = "Bruger Face ID, Touch ID eller enhedens kode. MyNest har ingen separat pinkode.";
 "sec_lock_now" = "Lås nu";
+"sec_draft_lock_hint" = "Låsning lukker åbne redigeringsvinduer. Gemte poster bevares, men ændringer, der ikke er gemt, kan gå tabt.";
+"sec_verify" = "Kontrollér sikkerhedskopi";
+"sec_verify_done" = "Godkendelse af sikkerhedskopi lykkedes";
+"sec_verify_failed" = "Kontrol af sikkerhedskopi mislykkedes.";

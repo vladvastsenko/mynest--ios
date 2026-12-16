@@ -22,3 +22,7 @@
 "backup_size" = "La sauvegarde dépasse la taille maximale autorisée.";
 "sec_apple_hint" = "Utilise Face ID, Touch ID ou le code de l’appareil. MyNest n’a pas de code PIN distinct.";
 "sec_lock_now" = "Verrouiller maintenant";
+"sec_draft_lock_hint" = "Le verrouillage ferme les écrans de modification ouverts. Les données enregistrées sont conservées ; les modifications non enregistrées peuvent être perdues.";
+"sec_verify" = "Vérifier la sauvegarde";
+"sec_verify_done" = "Authentification de la sauvegarde réussie";
+"sec_verify_failed" = "Échec de la vérification de la sauvegarde.";

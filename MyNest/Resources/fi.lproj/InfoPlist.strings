@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "MyNest";
+"NSCameraUsageDescription" = "Salli kameran käyttö kuvien ottamista varten.";
+"NSFaceIDUsageDescription" = "Biometrinen suojaus";

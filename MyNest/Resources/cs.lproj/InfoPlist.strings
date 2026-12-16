@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "MyNest";
+"NSCameraUsageDescription" = "Povolte přístup k fotoaparátu pro pořizování snímků.";
+"NSFaceIDUsageDescription" = "Biometrická ochrana";
