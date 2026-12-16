@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Guida rapida";
+"guide_scan_title" = "Scansionare una ricevuta";
+"guide_scan_body" = "In Acquisti fotografa lo scontrino o scegli una foto. Controlla data, valuta, totale e righe prima di salvare. Attiva Aggiungi alle spese per registrare il costo.";
+"guide_documents_title" = "Documenti";
+"guide_documents_body" = "Importa PDF o foto da File o Foto. Apri il documento per visualizzarlo e ingrandirlo. Condividi invia una copia a un’altra app; eliminare l’originale non ritira la copia.";
+"guide_backups_title" = "Backup e blocco";
+"guide_backups_body" = "Salva un backup iOS cifrato in File o su iCloud Drive. Conserva la password. Il ripristino sostituisce i dati della famiglia selezionata; i backup Android non si aprono qui. Il blocco usa Face ID, Touch ID o il codice del dispositivo.";
+"guide_notifications_title" = "Notifiche";
+"guide_notifications_body" = "Consenti le notifiche di MyNest nelle impostazioni iOS. La consegna su Apple Watch dipende dall’abbinamento e dalle impostazioni; non esiste un’app separata per l’orologio. Non fare affidamento solo sui promemoria dei farmaci.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Apri la prima scheda in Abbonamenti. Se ci sono offerte, prezzo e condizioni provengono dall’App Store; da lì gestisci o ripristina gli acquisti. L’abbonamento Android non attiva Premium su iOS.";

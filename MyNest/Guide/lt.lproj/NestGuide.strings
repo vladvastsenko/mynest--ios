@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Trumpas vadovas";
+"guide_scan_title" = "Kvito nuskaitymas";
+"guide_scan_body" = "Pirkinių dalyje nufotografuokite kvitą arba pasirinkite nuotrauką. Prieš išsaugodami patikrinkite datą, valiutą, bendrą sumą ir eilutes. Norėdami įrašyti išlaidas, įjunkite Pridėti prie išlaidų.";
+"guide_documents_title" = "Dokumentai";
+"guide_documents_body" = "Importuokite PDF ar nuotraukas iš programų Failai arba Nuotraukos. Atverkite dokumentą, jei norite peržiūrėti ar priartinti. Bendrinant kitai programai perduodama kopija; ištrynus originalą kopija neatšaukiama.";
+"guide_backups_title" = "Atsarginė kopija ir užraktas";
+"guide_backups_body" = "Išsaugokite šifruotą iOS kopiją programoje Failai arba iCloud Drive. Saugokite slaptažodį. Atkūrimas pakeičia pasirinkto namų ūkio duomenis; Android kopijos čia neatidaromos. Užraktas naudoja Face ID, Touch ID arba įrenginio kodą.";
+"guide_notifications_title" = "Pranešimai";
+"guide_notifications_body" = "Leiskite MyNest pranešimus iOS nustatymuose. Pranešimai Apple Watch priklauso nuo susiejimo ir nustatymų; atskiros laikrodžio programos nėra. Nepasikliaukite vien vaistų priminimais.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Atverkite pirmąją kortelę skiltyje Prenumeratos. Kai yra pasiūlymų, kainą ir sąlygas pateikia App Store; pirkinius galima tvarkyti arba atkurti. Android prenumerata neatrakina iOS Premium.";

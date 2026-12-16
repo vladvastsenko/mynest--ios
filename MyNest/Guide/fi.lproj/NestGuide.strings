@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Pikaopas";
+"guide_scan_title" = "Kuitin skannaus";
+"guide_scan_body" = "Kuvaa kuitti Ostokset-osiossa tai valitse kuva. Tarkista päiväys, valuutta, loppusumma ja rivit ennen tallennusta. Kirjaa kustannus valitsemalla Lisää menoihin.";
+"guide_documents_title" = "Asiakirjat";
+"guide_documents_body" = "Tuo PDF tai valokuva Tiedostot- tai Kuvat-apista. Avaa asiakirja katselua ja zoomausta varten. Jakaminen lähettää kopion toiseen appiin; lähteen poistaminen ei peruuta jakoa.";
+"guide_backups_title" = "Varmuuskopio ja lukitus";
+"guide_backups_body" = "Tallenna salattu iOS-varmuuskopio Tiedostoihin tai iCloud Driveen. Säilytä salasana. Palautus korvaa valitun kotitalouden tiedot; Android-kopiota ei voi avata. Lukitus käyttää Face ID:tä, Touch ID:tä tai laitteen pääsykoodia.";
+"guide_notifications_title" = "Ilmoitukset";
+"guide_notifications_body" = "Salli MyNestin ilmoitukset iOS-asetuksissa. Ilmoitukset Apple Watchissa edellyttävät pariliitosta ja sopivia asetuksia; erillistä kellosovellusta ei ole. Älä luota lääkemuistutuksiin ainoana apuna.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Avaa Tilaukset-osion ensimmäinen kortti. Saatavilla olevien tarjousten hinnat ja ehdot tulevat App Storesta; hallitse tai palauta ostoksia kortilta. Android-tilaus ei avaa iOS Premiumia.";

@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Guia rápido";
+"guide_scan_title" = "Digitalizar um recibo";
+"guide_scan_body" = "Em Compras, fotografe o recibo ou escolha uma imagem. Confirme a data, moeda, total e linhas antes de guardar. Ative Adicionar às despesas para registar o custo.";
+"guide_documents_title" = "Documentos";
+"guide_documents_body" = "Importe PDFs ou fotografias de Ficheiros ou Fotografias. Abra o documento para ver e ampliar. A partilha envia uma cópia para outra app; apagar o original não retira a cópia.";
+"guide_backups_title" = "Cópia de segurança e bloqueio";
+"guide_backups_body" = "Guarde uma cópia iOS cifrada em Ficheiros ou iCloud Drive. Guarde a palavra-passe. O restauro substitui os dados da casa selecionada; cópias Android não abrem aqui. O bloqueio usa Face ID, Touch ID ou o código do dispositivo.";
+"guide_notifications_title" = "Notificações";
+"guide_notifications_body" = "Permita notificações do MyNest nas definições do iOS. A entrega no Apple Watch depende do emparelhamento e das definições; não há uma app separada para o relógio. Não confie apenas nos lembretes de medicação.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Abra o primeiro cartão em Assinaturas. Quando existirem ofertas, os preços e termos vêm da App Store; pode gerir ou restaurar compras. Uma assinatura Android não desbloqueia Premium no iOS.";

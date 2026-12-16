@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Ghid rapid";
+"guide_scan_title" = "Scanarea unui bon";
+"guide_scan_body" = "În Cumpărături, fotografiază bonul sau alege o imagine. Verifică data, moneda, totalul și pozițiile înainte de salvare. Activează Adaugă la cheltuieli pentru a înregistra costul.";
+"guide_documents_title" = "Documente";
+"guide_documents_body" = "Importă PDF-uri sau fotografii din Fișiere ori Poze. Deschide documentul pentru vizualizare și mărire. Partajarea trimite o copie altei aplicații; ștergerea originalului nu retrage copia.";
+"guide_backups_title" = "Copie de rezervă și blocare";
+"guide_backups_body" = "Salvează o copie iOS criptată în Fișiere ori iCloud Drive. Păstrează parola. Restaurarea înlocuiește datele gospodăriei selectate; copiile Android nu se pot deschide aici. Blocarea folosește Face ID, Touch ID sau codul dispozitivului.";
+"guide_notifications_title" = "Notificări";
+"guide_notifications_body" = "Permite notificările MyNest în configurările iOS. Primirea pe Apple Watch depinde de asociere și de configurări; nu există o aplicație separată pentru ceas. Nu te baza doar pe mementourile pentru medicamente.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Deschide primul card din Abonamente. Dacă există oferte, prețul și condițiile vin din App Store; poți gestiona ori restaura achizițiile. Un abonament Android nu deblochează Premium în iOS.";

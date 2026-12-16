@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Quick guide";
+"guide_scan_title" = "Scan a receipt";
+"guide_scan_body" = "In Shopping, capture a receipt or choose a photo. Review the date, currency, total and lines; correct mistakes before saving. To record the cost, turn on Add to expenses.";
+"guide_documents_title" = "Documents";
+"guide_documents_body" = "Import PDF files or photos from Files or Photos. Open a document for viewing and zooming. Share sends a copy through another app; deleting the original does not recall it.";
+"guide_backups_title" = "Backup and lock";
+"guide_backups_body" = "Save an encrypted iOS backup to Files, optionally in iCloud Drive. Keep its password. Restore replaces the selected household; Android backups cannot be opened here. App lock uses Face ID, Touch ID or the device passcode.";
+"guide_notifications_title" = "Notifications";
+"guide_notifications_body" = "Allow MyNest notifications in iOS Settings. Apple Watch delivery depends on pairing and system settings; there is no separate watch app. Do not rely on reminders alone for medication.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Open the first card in Subscriptions. When App Store offers are available, the price and terms come from Apple; manage or restore purchases there. An Android subscription does not unlock iOS Premium.";
