@@ -3,6 +3,12 @@ import LocalAuthentication
 import Security
 import SwiftUI
 
+enum NestSecurityText {
+    static func value(_ key: String, locale: Locale) -> String {
+        NestText.value(key, locale: locale, table: "NestSecurity")
+    }
+}
+
 enum NestSecurity {
     static let lockPreference = "security.appLockEnabled"
 
@@ -57,6 +63,7 @@ enum NestKeychain {
 
 struct NestPrivacyGate<Content: View>: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.locale) private var locale
     @AppStorage(NestSecurity.lockPreference) private var enabled = false
     @State private var unlocked = false
     @State private var authenticating = false
@@ -75,12 +82,12 @@ struct NestPrivacyGate<Content: View>: View {
                     Color(uiColor: .systemBackground).ignoresSafeArea()
                     VStack(spacing: 18) {
                         Image(systemName: "lock.shield").font(.largeTitle).accessibilityHidden(true)
-                        Text("MyNest").font(.title.bold())
+                        Text(NestSecurityText.value("sec_locked", locale: locale)).font(.title.bold())
                         if scenePhase == .active && requiresUnlock {
-                            Button("Unlock MyNest") { Task { await unlock() } }
+                            Button(NestSecurityText.value("sec_unlock", locale: locale)) { Task { await unlock() } }
                                 .buttonStyle(.borderedProminent).disabled(authenticating)
                             if unavailable {
-                                Text("Could not unlock. Try again with biometrics or your device passcode.")
+                                Text(NestSecurityText.value("sec_auth_failed", locale: locale))
                                     .multilineTextAlignment(.center)
                             }
                         }
@@ -106,7 +113,7 @@ struct NestPrivacyGate<Content: View>: View {
         authenticating = true
         unavailable = false
         let generation = backgroundGeneration
-        let allowed = await NestSecurity.authenticate(reason: String(localized: "Unlock MyNest"))
+        let allowed = await NestSecurity.authenticate(reason: NestSecurityText.value("sec_locked", locale: locale))
         defer { authenticating = false }
         guard generation == backgroundGeneration else { return }
         unlocked = allowed
@@ -115,18 +122,19 @@ struct NestPrivacyGate<Content: View>: View {
 }
 
 struct NestSecuritySettingsView: View {
+    @Environment(\.locale) private var locale
     @AppStorage(NestSecurity.lockPreference) private var enabled = false
     @State private var checking = false
     @State private var unavailable = false
 
     var body: some View {
-        Section("Privacy") {
-            Toggle("Lock MyNest", isOn: Binding(get: { enabled }, set: change))
+        Section(NestSecurityText.value("sec_access", locale: locale)) {
+            Toggle(NestSecurityText.value("sec_biometric", locale: locale), isOn: Binding(get: { enabled }, set: change))
                 .disabled(checking)
-            Text("Uses Face ID, Touch ID, or your device passcode. MyNest does not store a separate PIN.")
+            Text(NestSecurityText.value("sec_apple_hint", locale: locale))
                 .font(.footnote).foregroundStyle(.secondary)
             if unavailable {
-                Text("Set a device passcode and try again.").foregroundStyle(.secondary)
+                Text(NestSecurityText.value("sec_auth_failed", locale: locale)).foregroundStyle(.secondary)
             }
         }
     }
@@ -136,7 +144,7 @@ struct NestSecuritySettingsView: View {
         checking = true
         unavailable = false
         Task {
-            let reason = value ? String(localized: "Enable MyNest lock") : String(localized: "Disable MyNest lock")
+            let reason = NestSecurityText.value("sec_biometric", locale: locale)
             let confirmed = await NestSecurity.authenticate(reason: reason)
             if confirmed { enabled = value }
             unavailable = !confirmed
