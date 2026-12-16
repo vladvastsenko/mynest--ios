@@ -32,8 +32,8 @@ enum NestDocumentIOError: LocalizedError {
     case oversized, invalid
     var errorDescription: String? {
         switch self {
-        case .oversized: String(localized: "The file exceeds 100 MB.")
-        case .invalid: String(localized: "Document unavailable")
+        case .oversized: NestCaptureWords.value("The file exceeds 100 MB.", locale: .current)
+        case .invalid: NestCaptureWords.value("Document unavailable", locale: .current)
         }
     }
 }
@@ -150,6 +150,9 @@ struct NestDocumentViewer: View {
     @State private var passwordPrompt = false
     @State private var password = ""
 
+    @Environment(\.locale) private var locale
+    private func tr(_ key: String) -> String { NestCaptureWords.value(key, locale: locale) }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -158,14 +161,14 @@ struct NestDocumentViewer: View {
                 } else if let image {
                     NestImageViewport(image: UIImage(cgImage: image))
                 } else if document?.isLocked == true {
-                    Button("Unlock PDF") { passwordPrompt = true }
+                    Button(tr("Unlock PDF")) { passwordPrompt = true }
                 } else if error {
-                    Label("Document unavailable", systemImage: "doc.badge.ellipsis")
+                    Label(tr("Document unavailable"), systemImage: "doc.badge.ellipsis")
                 } else { ProgressView() }
             }
             .navigationTitle(presentation.name)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Close")) { dismiss() } } }
         }
         .task {
             if presentation.isPDF {
@@ -176,17 +179,17 @@ struct NestDocumentViewer: View {
                 error = image == nil
             }
         }
-        .alert("PDF password", isPresented: $passwordPrompt) {
-            SecureField("Password", text: $password)
-            Button("Cancel", role: .cancel) { password = "" }
-            Button("Unlock") {
+        .alert(tr("PDF password"), isPresented: $passwordPrompt) {
+            SecureField(tr("Password"), text: $password)
+            Button(tr("Cancel"), role: .cancel) { password = "" }
+            Button(tr("Unlock")) {
                 if let current = document, current.unlock(withPassword: password) {
                     document = nil
                     Task { document = current }
                 } else { error = true }
                 password = ""
             }
-        } message: { if error { Text("The password did not unlock this PDF.") } }
+        } message: { if error { Text(tr("The password did not unlock this PDF.")) } }
     }
 }
 
@@ -216,7 +219,7 @@ private struct NestImageViewport: UIViewRepresentable {
         graphic.translatesAutoresizingMaskIntoConstraints = false
         graphic.contentMode = .scaleAspectFit
         graphic.isAccessibilityElement = true
-        graphic.accessibilityLabel = String(localized: "Photo")
+        graphic.accessibilityLabel = NestCaptureWords.value("Photo", locale: .current)
         view.addSubview(graphic)
         NSLayoutConstraint.activate([
             graphic.leadingAnchor.constraint(equalTo: view.contentLayoutGuide.leadingAnchor),

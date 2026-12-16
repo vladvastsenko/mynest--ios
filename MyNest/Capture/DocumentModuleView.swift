@@ -10,9 +10,12 @@ struct DocumentModuleView: View {
     @State private var search = ""
     @State private var category = ""
 
+    @Environment(\.locale) private var locale
+    private func tr(_ key: String) -> String { NestCaptureWords.value(key, locale: locale) }
+
     var body: some View {
         List {
-            if filtered.isEmpty { Text("No documents") }
+            if filtered.isEmpty { Text(tr("No documents")) }
             ForEach(filtered) { record in
                 Button {
                     draft = DocumentDraft(record: record)
@@ -29,18 +32,18 @@ struct DocumentModuleView: View {
                 }
             }
         }
-        .navigationTitle("Documents")
+        .navigationTitle(tr("Documents"))
         .searchable(text: $search)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button { draft = DocumentDraft(record: NestRecord(module: .documents, title: "")) } label: {
-                    Label("Add document", systemImage: "plus")
+                    Label(tr("Add document"), systemImage: "plus")
                 }
             }
             ToolbarItem(placement: .secondaryAction) {
-                Picker("Category", selection: $category) {
-                    Text("All categories").tag("")
-                    ForEach(NestDocumentCategory.allCases) { Text($0.label).tag($0.rawValue) }
+                Picker(tr("Category"), selection: $category) {
+                    Text(tr("All categories")).tag("")
+                    ForEach(NestDocumentCategory.allCases) { Text($0.label(locale: locale)).tag($0.rawValue) }
                 }
             }
         }
@@ -67,8 +70,8 @@ private struct DocumentDraft: Identifiable {
 private enum NestDocumentCategory: String, CaseIterable, Identifiable {
     case photo, receipt, manual, insurance, contract, invoice, other, custom
     var id: String { rawValue }
-    var label: LocalizedStringKey {
-        switch self {
+    func label(locale: Locale) -> String {
+        let key: String = switch self {
         case .photo: "Photo"
         case .receipt: "Receipt"
         case .manual: "User manual"
@@ -78,6 +81,7 @@ private enum NestDocumentCategory: String, CaseIterable, Identifiable {
         case .other: "Other"
         case .custom: "Custom category"
         }
+        return NestCaptureWords.value(key, locale: locale)
     }
 }
 
@@ -111,104 +115,18 @@ private struct NestDocumentEditor: View {
         _currencyText = State(initialValue: initial.currency ?? "")
     }
 
+    private func tr(_ key: String) -> String { NestCaptureWords.value(key, locale: locale) }
+
     var body: some View {
-        Form {
-            Section("Document") {
-                TextField("Name", text: $draft.title)
-                Picker("Category", selection: Binding(get: { draft.fields["category"] ?? "other" },
-                                                      set: { draft.fields["category"] = $0 })) {
-                    ForEach(NestDocumentCategory.allCases) { Text($0.label).tag($0.rawValue) }
-                }
-                if draft.fields["category"] == "custom" { TextField("Custom category", text: field("customCategory")) }
-                TextField("Tags", text: field("tags"))
-                TextField("Date (YYYY-MM-DD)", text: field("expires"))
-                    .accessibilityLabel("Expiry date")
-                    .keyboardType(.numbersAndPunctuation)
-                if !field("expires").wrappedValue.isEmpty {
-                    Toggle("Reminder", isOn: Binding(get: { draft.fields["reminderEnabled"] != "false" },
-                                                     set: { draft.fields["reminderEnabled"] = String($0) }))
-                    if draft.fields["reminderEnabled"] != "false" {
-                        Stepper(value: Binding(get: { Int(draft.fields["reminderDays"] ?? "") ?? 7 },
-                                               set: { draft.fields["reminderDays"] = String($0) }), in: 0...365) {
-                            LabeledContent("Days before", value: draft.fields["reminderDays"] ?? "7")
-                        }
-                    }
-                }
-                TextField("Notes", text: $draft.notes, axis: .vertical)
-            }
-            Section("Expenses") {
-                TextField("Amount", text: $amountText).keyboardType(.numbersAndPunctuation)
-                if !amountText.isEmpty || draft.addToExpenses {
-                    TextField("Currency", text: $currencyText).textInputAutocapitalization(.characters)
-                    Toggle("Add to expenses", isOn: $draft.addToExpenses)
-                }
-            }
-            Section("Attachments") {
-                Button("Import PDF or photo from Files", systemImage: "folder") { files = true }
-                PhotosPicker(selection: $photoItem, matching: .images, preferredItemEncoding: .current) {
-                    Label("Choose photo", systemImage: "photo.on.rectangle")
-                }
-                if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                    Button("Take a photo", systemImage: "camera") { authorizeCamera() }
-                }
-                ForEach(draft.attachments, id: \.id) { attachment in
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(attachment.filename).font(.subheadline)
-                        Text(ByteCountFormatter.string(fromByteCount: attachment.byteCount, countStyle: .file))
-                            .font(.caption).foregroundStyle(.secondary)
-                        Button("Open document", systemImage: "doc.text.magnifyingglass") {
-                            viewing = NestDocumentPresentation(url: store.url(for: attachment), name: attachment.filename)
-                        }
-                        Button("Share", systemImage: "square.and.arrow.up") { prepareShare(attachment) }
-                        Button("Remove attachment", role: .destructive) {
-                            draft.attachments.removeAll { $0.id == attachment.id }
-                        }
-                    }
-                }
-            }
-            if let attachment = draft.attachments.first {
-                Section("Recognized text") {
-                    if attachment.contentType == UTType.pdf.identifier {
-                        Stepper(value: $scanPage, in: 1...pageCount(for: attachment)) {
-                            LabeledContent("PDF page", value: scanPage.formatted())
-                        }
-                    }
-                    Picker("OCR language", selection: $ocrLanguage) {
-                        Text("Interface language").tag("")
-                        ForEach(NestVisionCapture.recognitionLanguages(), id: \.self) { code in
-                            Text(locale.localizedString(forIdentifier: code) ?? code).tag(code)
-                        }
-                    }
-                    Button("Recognize text") { recognize(attachment, correct: false) }
-                    Button("Correct scan") { recognize(attachment, correct: true) }
-                    TextEditor(text: field("recognizedText")).frame(minHeight: 100).accessibilityLabel("Recognized text")
-                    Button("Review receipt") { reviewReceipt() }
-                }
-            }
-            let assets = store.records(in: .belongings)
-            if !assets.isEmpty {
-                Section("Linked items") {
-                    ForEach(assets) { asset in
-                        Toggle(isOn: Binding(get: { links.contains(asset.id.uuidString) }, set: { include in
-                            var selected = links
-                            if include { selected.insert(asset.id.uuidString) } else { selected.remove(asset.id.uuidString) }
-                            draft.fields["linkedItems"] = selected.sorted().joined(separator: ",")
-                        })) { Text(asset.title) }
-                    }
-                }
-            }
-            if store.records(in: .documents).contains(where: { $0.id == initial.id }) {
-                Section { Button("Delete document", role: .destructive) { confirmDelete = true } }
-            }
-        }
+        Form { metadata; costs; attachments; recognition; linkedAssets; deleteAction }
         .disabled(processing)
         .overlay(alignment: .center) { if processing { ProgressView() } }
-        .navigationTitle("Document")
+        .navigationTitle(tr("Document"))
         .interactiveDismissDisabled(!newlyImported.isEmpty)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { discardDraftImports(); dismiss() } }
+            ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { discardDraftImports(); dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { save() }.disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draft.attachments.isEmpty || processing)
+                Button(tr("Save")) { save() }.disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draft.attachments.isEmpty || processing)
             }
         }
         .fileImporter(isPresented: $files, allowedContentTypes: [.pdf, .image]) { result in
@@ -269,16 +187,121 @@ private struct NestDocumentEditor: View {
                 receiptReview = false
             }
         }
-        .alert("Delete document?", isPresented: $confirmDelete) {
-            Button("Cancel", role: .cancel) {}
-            Button("Delete", role: .destructive) {
+        .alert(tr("Delete document?"), isPresented: $confirmDelete) {
+            Button(tr("Cancel"), role: .cancel) {}
+            Button(tr("Delete"), role: .destructive) {
                 do { try store.delete(initial); discardDraftImports(); dismiss() }
                 catch { self.error = error.localizedDescription }
             }
         }
-        .alert("Document unavailable", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("OK") { error = nil }
+        .alert(tr("Document unavailable"), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button(tr("OK")) { error = nil }
         } message: { Text(error ?? "") }
+    }
+
+    @ViewBuilder private var metadata: some View {
+            Section(tr("Document")) {
+                TextField(tr("Name"), text: $draft.title)
+                Picker(tr("Category"), selection: Binding(get: { draft.fields["category"] ?? "other" },
+                                                      set: { draft.fields["category"] = $0 })) {
+                    ForEach(NestDocumentCategory.allCases) { Text($0.label(locale: locale)).tag($0.rawValue) }
+                }
+                if draft.fields["category"] == "custom" { TextField(tr("Custom category"), text: field("customCategory")) }
+                TextField(tr("Tags"), text: field("tags"))
+                TextField(tr("Date (YYYY-MM-DD)"), text: field("expires"))
+                    .accessibilityLabel(tr("Expiry date"))
+                    .keyboardType(.numbersAndPunctuation)
+                if !field("expires").wrappedValue.isEmpty {
+                    Toggle(tr("Reminder"), isOn: Binding(get: { draft.fields["reminderEnabled"] != "false" },
+                                                     set: { draft.fields["reminderEnabled"] = String($0) }))
+                    if draft.fields["reminderEnabled"] != "false" {
+                        Stepper(value: Binding(get: { Int(draft.fields["reminderDays"] ?? "") ?? 7 },
+                                               set: { draft.fields["reminderDays"] = String($0) }), in: 0...365) {
+                            LabeledContent(tr("Days before"), value: draft.fields["reminderDays"] ?? "7")
+                        }
+                    }
+                }
+                TextField(tr("Notes"), text: $draft.notes, axis: .vertical)
+            }
+    }
+
+    @ViewBuilder private var costs: some View {
+            Section(tr("Expenses")) {
+                TextField(tr("Amount"), text: $amountText).keyboardType(.numbersAndPunctuation)
+                if !amountText.isEmpty || draft.addToExpenses {
+                    TextField(tr("Currency"), text: $currencyText).textInputAutocapitalization(.characters)
+                    Toggle(tr("Add to expenses"), isOn: $draft.addToExpenses)
+                }
+            }
+    }
+
+    @ViewBuilder private var attachments: some View {
+            Section(tr("Attachments")) {
+                Button(tr("Import PDF or photo from Files"), systemImage: "folder") { files = true }
+                PhotosPicker(selection: $photoItem, matching: .images, preferredItemEncoding: .current) {
+                    Label(tr("Choose photo"), systemImage: "photo.on.rectangle")
+                }
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Button(tr("Take a photo"), systemImage: "camera") { authorizeCamera() }
+                }
+                ForEach(draft.attachments, id: \.id) { attachment in
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(attachment.filename).font(.subheadline)
+                        Text(ByteCountFormatter.string(fromByteCount: attachment.byteCount, countStyle: .file))
+                            .font(.caption).foregroundStyle(.secondary)
+                        Button(tr("Open document"), systemImage: "doc.text.magnifyingglass") {
+                            viewing = NestDocumentPresentation(url: store.url(for: attachment), name: attachment.filename)
+                        }
+                        Button(tr("Share"), systemImage: "square.and.arrow.up") { prepareShare(attachment) }
+                        Button(tr("Remove attachment"), role: .destructive) {
+                            draft.attachments.removeAll { $0.id == attachment.id }
+                        }
+                    }
+                }
+            }
+    }
+
+    @ViewBuilder private var recognition: some View {
+            if let attachment = draft.attachments.first {
+                Section(tr("Recognized text")) {
+                    if attachment.contentType == UTType.pdf.identifier {
+                        Stepper(value: $scanPage, in: 1...pageCount(for: attachment)) {
+                            LabeledContent(tr("PDF page"), value: scanPage.formatted())
+                        }
+                    }
+                    Picker(tr("OCR language"), selection: $ocrLanguage) {
+                        Text(tr("Interface language")).tag("")
+                        ForEach(NestVisionCapture.recognitionLanguages(), id: \.self) { code in
+                            Text(locale.localizedString(forIdentifier: code) ?? code).tag(code)
+                        }
+                    }
+                    Button(tr("Recognize text")) { recognize(attachment, correct: false) }
+                    Button(tr("Correct scan")) { recognize(attachment, correct: true) }
+                    TextEditor(text: field("recognizedText")).frame(minHeight: 100).accessibilityLabel(tr("Recognized text"))
+                    Button(tr("Review receipt")) { reviewReceipt() }
+                }
+            }
+    }
+
+    @ViewBuilder private var linkedAssets: some View {
+            let assets = store.records(in: .belongings)
+            if !assets.isEmpty {
+                Section(tr("Linked items")) {
+                    ForEach(assets) { asset in
+                        Toggle(isOn: Binding(get: { links.contains(asset.id.uuidString) }, set: { include in
+                            var selected = links
+                            if include { selected.insert(asset.id.uuidString) } else { selected.remove(asset.id.uuidString) }
+                            draft.fields["linkedItems"] = selected.sorted().joined(separator: ",")
+                        })) { Text(asset.title) }
+                    }
+                }
+            }
+    }
+
+    @ViewBuilder private var deleteAction: some View {
+            if store.records(in: .documents).contains(where: { $0.id == initial.id }) {
+                Section { Button(tr("Delete document"), role: .destructive) { confirmDelete = true } }
+            }
     }
 
     private func discardDraftImports(keepingSaved: Bool = false) {
@@ -345,7 +368,7 @@ private struct NestDocumentEditor: View {
             default: granted = false
             }
             if granted { camera = true }
-            else { error = String(localized: "Allow camera access in Settings or choose a photo.", locale: locale) }
+            else { error = NestCaptureWords.value("Allow camera access in Settings or choose a photo.", locale: locale) }
         }
     }
 
@@ -389,8 +412,8 @@ private struct NestDocumentEditor: View {
         let text = draft.fields["recognizedText"] ?? ""
         let receiptLocale = ocrLanguage.isEmpty ? locale : Locale(identifier: ocrLanguage)
         let review = draft.fields["receipt"].flatMap { try? JSONDecoder().decode(NestReceiptScan.self, from: Data($0.utf8)) }
-            ?? NestScanHints.receipt(text, totalLabel: String(localized: "Total", locale: receiptLocale),
-                                     merchantLabel: String(localized: "Merchant", locale: receiptLocale))
+            ?? NestScanHints.receipt(text, totalLabel: NestCaptureWords.value("Total", locale: receiptLocale),
+                                     merchantLabel: NestCaptureWords.value("Merchant", locale: receiptLocale))
         receipt = NestCaptureResult(text: text, receipt: review)
         receiptReview = true
     }
@@ -405,12 +428,12 @@ private enum NestDocumentError: LocalizedError {
     case fileType, date, tooLarge, noText, page, cost
     var errorDescription: String? {
         switch self {
-        case .fileType: String(localized: "Only PDF documents and photos are supported.")
-        case .date: String(localized: "Enter a valid expiry date in YYYY-MM-DD format.")
-        case .tooLarge: String(localized: "The file exceeds 100 MB.")
-        case .noText: String(localized: "No text was found on this page.")
-        case .page: String(localized: "This PDF page is unavailable or locked.")
-        case .cost: String(localized: "Enter a valid amount and currency.")
+        case .fileType: NestCaptureWords.value("Only PDF documents and photos are supported.", locale: .current)
+        case .date: NestCaptureWords.value("Enter a valid expiry date in YYYY-MM-DD format.", locale: .current)
+        case .tooLarge: NestCaptureWords.value("The file exceeds 100 MB.", locale: .current)
+        case .noText: NestCaptureWords.value("No text was found on this page.", locale: .current)
+        case .page: NestCaptureWords.value("This PDF page is unavailable or locked.", locale: .current)
+        case .cost: NestCaptureWords.value("Enter a valid amount and currency.", locale: .current)
         }
     }
 }
