@@ -23,3 +23,6 @@
 "sec_apple_hint" = "Uses Face ID, Touch ID, or the device passcode. MyNest has no separate PIN.";
 "sec_lock_now" = "Lock now";
 "sec_draft_lock_hint" = "Locking closes open editors. Saved records are kept; unsaved edits may be lost.";
+"sec_verify" = "Verify backup";
+"sec_verify_done" = "Backup authentication successful";
+"sec_verify_failed" = "Backup verification failed.";

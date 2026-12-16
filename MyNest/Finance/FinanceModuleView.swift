@@ -122,7 +122,7 @@ struct FinanceModuleView: View {
                     Button(tr("meter"), systemImage: "gauge.with.dots.needle.67percent") { add(kind: "meter") }
                 } label: { Label(tr("add"), systemImage: "plus") }
             } else {
-                Button { add(kind: "") } label: { Label(tr("add"), systemImage: "plus") }
+                Button { add(kind: "") } label: { Label(tr("add"), systemImage: "plus") }.accessibilityIdentifier("finance-add")
             }
         }
         .sheet(item: $draft) { row in

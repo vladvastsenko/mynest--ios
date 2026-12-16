@@ -33,6 +33,7 @@ jobs:
           cd Artifacts/package
           zip -qr ../MyNest-unsigned.ipa Payload
           cd ..
+          python3 ../scripts/check_unsigned_ipa.py MyNest-unsigned.ipa
           shasum -a 256 MyNest-unsigned.ipa > MyNest-unsigned.ipa.sha256
       - uses: actions/upload-artifact@v4
         if: always()

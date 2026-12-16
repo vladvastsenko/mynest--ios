@@ -148,6 +148,7 @@ struct NestSettingsView: View {
             profiles
             NestSecuritySettingsView()
             NestBackupSettingsView(export: store.backupData, prepareRestore: store.prepareBackupRestore,
+                                   validate: store.validateBackup,
                                    canExport: commerce.isPremium, canRestore: commerce.canWork)
             Section {
                 Button("reminderPermission") {

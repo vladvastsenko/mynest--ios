@@ -94,6 +94,7 @@ final class NestStore: ObservableObject {
             try context.save()
         }
         try protectionForStoreFiles()
+        sweepStagedAttachments()
     }
 
     func records(in module: NestModule) -> [NestRecord] {
@@ -325,12 +326,46 @@ final class NestStore: ObservableObject {
         let freshKey = "state:" + UUID().uuidString
         do { try save(NestDatabaseState(), freshKey: freshKey) }
         catch { try? NestLocalStoreCipher.eraseKey(account: freshKey); throw error }
-        try NestLocalStoreCipher.eraseKey(account: previousKey)
+        let manager = FileManager.default
+        var firstFailure: Error?
+        func attempt(_ operation: () throws -> Void) {
+            do { try operation() } catch { if firstFailure == nil { firstFailure = error } }
+        }
+        attempt { try NestLocalStoreCipher.eraseKey(account: previousKey) }
         UserDefaults.standard.removeObject(forKey: NestSecurity.lockPreference)
         prune(previous)
-        for file in try FileManager.default.contentsOfDirectory(at: attachmentRoot, includingPropertiesForKeys: nil) {
-            try FileManager.default.removeItem(at: file)
+        attempt {
+            for file in try manager.contentsOfDirectory(at: attachmentRoot, includingPropertiesForKeys: nil) {
+                attempt { try manager.removeItem(at: file) }
+            }
         }
+        attempt {
+            for file in try manager.contentsOfDirectory(at: manager.temporaryDirectory, includingPropertiesForKeys: nil) {
+                let name = file.lastPathComponent
+                let base = file.deletingPathExtension().lastPathComponent
+                if name == "mynest-staging" || name == "mynest-share-staging" ||
+                    (name.hasPrefix("mynest-pdf-") && UUID(uuidString: String(name.dropFirst(11))) != nil) ||
+                    UUID(uuidString: base) != nil {
+                    attempt { try manager.removeItem(at: file) }
+                }
+            }
+        }
+        if let firstFailure { throw firstFailure }
+    }
+
+    private func sweepStagedAttachments() {
+        // Only after authenticated, consistent database load, with no draft editors running.
+        let committed = Set(attachmentIndex(state).keys)
+        let candidates = (try? FileManager.default.contentsOfDirectory(at: attachmentRoot,
+            includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey])) ?? []
+        let stale = candidates.compactMap { file -> String? in
+            let name = file.lastPathComponent
+            guard Self.validStoredName(name), !committed.contains(name),
+                  let attributes = try? file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]),
+                  attributes.isRegularFile == true, attributes.isSymbolicLink != true else { return nil }
+            return name
+        }
+        prune(Set(stale))
     }
 
     private func protectionForStoreFiles() throws {
@@ -372,11 +407,13 @@ final class NestStore: ObservableObject {
               Set(data.settings.dashboard).count == data.settings.dashboard.count,
               NSLocale.isoCurrencyCodes.contains(data.settings.currency) else { throw NestDataError.invalidRecord }
         var globalAttachment: [String: NestAttachment] = [:]
+        var globalRecordIDs: Set<UUID> = []
         for rows in data.byHousehold.values {
             guard Set(rows.map(\.id)).count == rows.count else { throw NestDataError.invalidRecord }
             let records = Dictionary(uniqueKeysWithValues: rows.map { ($0.id, $0) })
             for record in rows {
-                guard !record.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, record.title.count <= 1024,
+                guard globalRecordIDs.insert(record.id).inserted,
+                      !record.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, record.title.count <= 1024,
                       record.notes.count <= 1_000_000, record.fields.count <= 512,
                       record.fields.allSatisfy({ !$0.key.isEmpty && $0.key.count <= 96 && $0.value.count <= 1_000_000 }),
                       record.currency.map({ NSLocale.isoCurrencyCodes.contains($0) }) ?? true,

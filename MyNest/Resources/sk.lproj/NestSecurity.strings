@@ -23,3 +23,6 @@
 "sec_apple_hint" = "Používa Face ID, Touch ID alebo kód zariadenia. MyNest nemá vlastný PIN.";
 "sec_lock_now" = "Zamknúť teraz";
 "sec_draft_lock_hint" = "Uzamknutie zatvorí otvorené editory. Uložené záznamy sa zachovajú, neuložené zmeny sa môžu stratiť.";
+"sec_verify" = "Overiť zálohu";
+"sec_verify_done" = "Overenie pravosti zálohy úspešné";
+"sec_verify_failed" = "Kontrola zálohy zlyhala.";

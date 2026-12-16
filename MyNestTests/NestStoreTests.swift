@@ -49,11 +49,33 @@ final class NestStoreTests: XCTestCase {
         try store.selectHousehold(other.id)
         try store.upsert(NestRecord(module: .shopping, title: "Second home"))
         XCTAssertThrowsError(try confirmed(archive))
+        XCTAssertThrowsError(try store.prepareBackupRestore()(archive))
         XCTAssertEqual(store.records(in: .shopping).map(\.title), ["Second home"])
         try store.selectHousehold(first)
         let confirmedAgain = store.prepareBackupRestore()
         try store.upsert(NestRecord(module: .shopping, title: "Newer entry"))
         XCTAssertThrowsError(try confirmedAgain(archive))
         XCTAssertEqual(Set(store.records(in: .shopping).map(\.title)), Set(["First home", "Newer entry"]))
+    }
+    @MainActor func testStartupRemovesAbandonedPrivateAssetButKeepsReferencedFiles() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        let source = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString + ".pdf")
+        defer {
+            try? FileManager.default.removeItem(at: folder)
+            try? FileManager.default.removeItem(at: source)
+        }
+        try Data("%PDF-1.7 fixture".utf8).write(to: source)
+        let (committed, staged): (NestAttachment, NestAttachment) = try {
+            let store = try NestStore(folder: folder)
+            let committed = try store.importAttachment(from: source, contentType: "com.adobe.pdf")
+            let staged = try store.importAttachment(from: source, contentType: "com.adobe.pdf")
+            var record = NestRecord(module: .documents, title: "Kept PDF")
+            record.attachments = [committed]
+            try store.upsert(record)
+            return (committed, staged)
+        }()
+        let reopened = try NestStore(folder: folder)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: reopened.url(for: committed).path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: reopened.url(for: staged).path))
     }
 }

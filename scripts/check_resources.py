@@ -18,6 +18,18 @@ for lang in plan:
     else:
         assert keys == {k for k, v in found}, lang
     assert "NSCameraUsageDescription" in (loc / "InfoPlist.strings").read_text()
+for name in ("Finance", "Household", "NestAgenda", "NestCapture", "NestSecurity"):
+    # The first foundation snapshot precedes the feature tables; later snapshots must include every locale for every table.
+    english = resources / "en.lproj" / (name + ".strings")
+    if not english.exists():
+        continue
+    for lang in plan:
+        table = resources / (lang + ".lproj") / (name + ".strings")
+        raw = table.read_text()
+        entries = re.findall(r'^"([^"]+)"\s*=\s*"(.*)";$', raw, re.M)
+        expected = set(re.findall(r'^"([^"]+)"\s*=', english.read_text(), re.M))
+        assert entries and all(text for _, text in entries), (lang, name)
+        assert len(entries) == len(expected) and {k for k, _ in entries} == expected, (lang, name)
 for asset in (resources / "Assets.xcassets").glob("*.imageset"):
     for instance in json.loads((asset / "Contents.json").read_text())["images"]:
         assert (asset / instance["filename"]).is_file(), instance
