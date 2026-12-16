@@ -38,7 +38,7 @@ struct DocumentModuleView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button { draft = DocumentDraft(record: NestRecord(module: .documents, title: "")) } label: {
                     Label(tr("Add document"), systemImage: "plus")
-                }
+                }.accessibilityIdentifier("document-add")
             }
             ToolbarItem(placement: .secondaryAction) {
                 Picker(tr("Category"), selection: $category) {
@@ -121,6 +121,7 @@ private struct NestDocumentEditor: View {
 
     var body: some View {
         Form { metadata; costs; attachments; recognition; linkedAssets; deleteAction }
+        .scrollDismissesKeyboard(.interactively)
         .disabled(processing)
         .overlay(alignment: .center) { if processing { ProgressView() } }
         .navigationTitle(tr("Document"))
@@ -138,7 +139,9 @@ private struct NestDocumentEditor: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { discardDraftImports(); dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
-                Button(tr("Save")) { save() }.disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draft.attachments.isEmpty || processing)
+                Button(tr("Save")) { save() }
+                    .disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draft.attachments.isEmpty || processing)
+                    .accessibilityIdentifier("document-save")
             }
         }
         .fileImporter(isPresented: $files, allowedContentTypes: [.pdf, .image]) { result in
@@ -216,7 +219,7 @@ private struct NestDocumentEditor: View {
 
     @ViewBuilder private var metadata: some View {
             Section(tr("Document")) {
-                TextField(tr("Name"), text: $draft.title)
+                TextField(tr("Name"), text: $draft.title).accessibilityIdentifier("document-title")
                 Picker(tr("Category"), selection: Binding(get: { draft.fields["category"] ?? "other" },
                                                       set: { draft.fields["category"] = $0 })) {
                     ForEach(NestDocumentCategory.allCases) { Text($0.label(locale: locale)).tag($0.rawValue) }
@@ -253,6 +256,7 @@ private struct NestDocumentEditor: View {
     @ViewBuilder private var attachments: some View {
             Section(tr("Attachments")) {
                 Button(tr("Import PDF or photo from Files"), systemImage: "folder") { files = true }
+                    .accessibilityIdentifier("document-choose-file")
                 PhotosPicker(selection: $photoItem, matching: .images, preferredItemEncoding: .current) {
                     Label(tr("Choose photo"), systemImage: "photo.on.rectangle")
                 }
