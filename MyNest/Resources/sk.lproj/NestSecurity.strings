@@ -21,3 +21,4 @@
 "backup_unsupported" = "Tento formát alebo verzia zálohy MyNest nie je v systéme iOS podporovaná.";
 "backup_size" = "Záloha prekračuje povolenú veľkosť.";
 "sec_apple_hint" = "Používa Face ID, Touch ID alebo kód zariadenia. MyNest nemá vlastný PIN.";
+"sec_lock_now" = "Zamknúť teraz";

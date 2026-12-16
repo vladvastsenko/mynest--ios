@@ -21,3 +21,4 @@
 "backup_unsupported" = "A MyNest biztonsági mentésének ez a formátuma vagy verziója nem támogatott iOS-en.";
 "backup_size" = "A biztonsági mentés meghaladja a megengedett méretet.";
 "sec_apple_hint" = "Face ID-t, Touch ID-t vagy eszközkódot használ. A MyNestnek nincs külön PIN-kódja.";
+"sec_lock_now" = "Zárolás most";

@@ -21,3 +21,4 @@
 "backup_unsupported" = "Acest format sau această versiune a copiei MyNest nu este acceptată pe iOS.";
 "backup_size" = "Copia de rezervă depășește dimensiunea permisă.";
 "sec_apple_hint" = "Folosește Face ID, Touch ID sau codul dispozitivului. MyNest nu are un PIN separat.";
+"sec_lock_now" = "Blochează acum";

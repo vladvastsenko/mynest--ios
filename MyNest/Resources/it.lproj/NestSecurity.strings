@@ -21,3 +21,4 @@
 "backup_unsupported" = "Questo formato o questa versione del backup di MyNest non è supportata su iOS.";
 "backup_size" = "Il backup supera la dimensione consentita.";
 "sec_apple_hint" = "Usa Face ID, Touch ID o il codice del dispositivo. MyNest non ha un PIN separato.";
+"sec_lock_now" = "Blocca ora";

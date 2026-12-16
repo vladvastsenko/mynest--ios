@@ -21,3 +21,4 @@
 "backup_unsupported" = "Šis „MyNest“ atsarginės kopijos formatas ar versija „iOS“ sistemoje nepalaikomi.";
 "backup_size" = "Atsarginė kopija viršija leidžiamą dydį.";
 "sec_apple_hint" = "Naudojama „Face ID“, „Touch ID“ arba įrenginio kodas. „MyNest“ neturi atskiro PIN kodo.";
+"sec_lock_now" = "Užrakinti dabar";

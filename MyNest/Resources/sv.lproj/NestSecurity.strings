@@ -21,3 +21,4 @@
 "backup_unsupported" = "Det här formatet eller den här versionen av MyNest-säkerhetskopian stöds inte på iOS.";
 "backup_size" = "Säkerhetskopian överskrider den tillåtna storleken.";
 "sec_apple_hint" = "Använder Face ID, Touch ID eller enhetens lösenkod. MyNest har ingen separat PIN-kod.";
+"sec_lock_now" = "Lås nu";

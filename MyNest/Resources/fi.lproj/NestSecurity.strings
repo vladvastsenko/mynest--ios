@@ -21,3 +21,4 @@
 "backup_unsupported" = "MyNest ei tue tätä varmuuskopion muotoa tai versiota iOS:ssä.";
 "backup_size" = "Varmuuskopio ylittää tuetun enimmäiskoon.";
 "sec_apple_hint" = "Käytä Face ID:tä, Touch ID:tä tai laitteen pääsykoodia. MyNestillä ei ole erillistä PIN-koodia.";
+"sec_lock_now" = "Lukitse nyt";

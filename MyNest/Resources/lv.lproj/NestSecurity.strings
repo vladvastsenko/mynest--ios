@@ -21,3 +21,4 @@
 "backup_unsupported" = "Šis MyNest dublējuma formāts vai versija operētājsistēmā iOS netiek atbalstīta.";
 "backup_size" = "Dublējums pārsniedz atļauto lielumu.";
 "sec_apple_hint" = "Tiek izmantots Face ID, Touch ID vai ierīces kods. MyNest nav atsevišķa PIN koda.";
+"sec_lock_now" = "Bloķēt tagad";

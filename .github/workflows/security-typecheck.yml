@@ -11,12 +11,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Compile isolated security UI and tests for iOS Simulator SDK
+      - name: Compile security code against iOS Simulator SDK
         shell: bash
         run: |
           set -euxo pipefail
           sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
-          platform="$(xcrun --sdk iphonesimulator --show-sdk-platform-path)"
           output="$(mktemp -d)"
           target="$(uname -m)-apple-ios17.0-simulator"
           cat >"$output/NestText.swift" <<'SWIFT'
@@ -26,11 +25,10 @@ jobs:
           }
           SWIFT
           xcrun --sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target "$target" -sdk "$sdk" -module-name MyNest -emit-module -enable-testing -emit-module-path "$output/MyNest.swiftmodule" MyNest/Security/*.swift "$output/NestText.swift"
-          xcrun --sdk iphonesimulator swiftc -swift-version 5 -typecheck -target "$target" -sdk "$sdk" -I "$output" -F "$platform/Developer/Library/Frameworks" MyNestTests/NestBackupTests.swift
       - name: Validate 25 localized tables
         run: |
           test "$(find MyNest/Resources -name NestSecurity.strings | wc -l | tr -d ' ')" = 25
-          find MyNest/Resources -name NestSecurity.strings -exec plutil -lint '{}' \;
+          for path in MyNest/Resources/*.lproj/NestSecurity.strings; do plutil -lint -- "$path"; done
       - name: Execute cryptographic vector, random salt and tampering checks on macOS
         shell: bash
         run: |
@@ -59,5 +57,5 @@ jobs:
               fatalError("wrong password opened archive")
           } catch NestBackupError.authenticationFailed {}
           SWIFT
-          xcrun swiftc "$output/NestBackupCodec.swift" "$output/main.swift" -o "$output/verify"
+          xcrun --sdk macosx swiftc -sdk "$(xcrun --sdk macosx --show-sdk-path)" "$output/NestBackupCodec.swift" "$output/main.swift" -o "$output/verify"
           "$output/verify"

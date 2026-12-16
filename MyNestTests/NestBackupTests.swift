@@ -1,8 +1,23 @@
+import CryptoKit
 import Foundation
 import XCTest
 @testable import MyNest
 
 final class NestBackupTests: XCTestCase {
+    func testDeviceDatabaseRejectsWrongKeyTamperingAndPortableFormat() throws {
+        let local = SymmetricKey(size: .bits256)
+        let other = SymmetricKey(size: .bits256)
+        let clear = Data("{\"record\":7}".utf8)
+        let stored = try NestLocalStoreCipher.seal(clear, key: local)
+        XCTAssertEqual(try NestLocalStoreCipher.open(stored, key: local), clear)
+        XCTAssertNil(stored.range(of: clear))
+        XCTAssertThrowsError(try NestLocalStoreCipher.open(stored, key: other))
+        XCTAssertThrowsError(try NestBackupCodec.open(stored, password: "pass"))
+        var damaged = stored
+        damaged[damaged.index(before: damaged.endIndex)] ^= 1
+        XCTAssertThrowsError(try NestLocalStoreCipher.open(damaged, key: local))
+    }
+
     func testAuthenticatedRoundTripAndUniqueSalt() throws {
         let contents = Data("record:\u{2603}; attachment:\u{1F4F7}".utf8)
         let password = "test only : Æ01"

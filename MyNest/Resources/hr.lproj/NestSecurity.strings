@@ -21,3 +21,4 @@
 "backup_unsupported" = "Ovaj format ili verzija sigurnosne kopije MyNest nije podržana na iOS-u.";
 "backup_size" = "Sigurnosna kopija premašuje dopuštenu veličinu.";
 "sec_apple_hint" = "Koristi Face ID, Touch ID ili šifru uređaja. MyNest nema zaseban PIN.";
+"sec_lock_now" = "Zaključaj sada";
