@@ -15,6 +15,15 @@ final class NestBackupTests: XCTestCase {
         XCTAssertEqual(try NestBackupCodec.open(second, password: password), contents)
     }
 
+    func testDecryptsIndependentPBKDF2AndAESGCMVector() throws {
+        // Generated with Python hashlib.pbkdf2_hmac and cryptography AESGCM.
+        // Fixed salt and nonce are fixture-only; app exports generate both randomly.
+        let encoded = "TVlORVNULUlPUwEAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobsFLTahTJca5TsuRXZCTlgmniotoLMiarynFfKs0hRwE="
+        let envelope = try XCTUnwrap(Data(base64Encoded: encoded))
+        XCTAssertEqual(try NestBackupCodec.open(envelope, password: "Fińnish-1234"),
+                       Data("{\"fixture\":true}".utf8))
+    }
+
     func testWrongPasswordAndTamperingFailClosed() throws {
         let envelope = try NestBackupCodec.seal(Data([1, 2, 3]), password: "pass")
         XCTAssertThrowsError(try NestBackupCodec.open(envelope, password: "fail")) { error in
