@@ -59,7 +59,7 @@ struct NestSubscriptionsView: View {
     @State private var purchase = false
     @State private var manage = false
     @State private var delete: NestRecord?
-    @State private var error = false
+    @State private var saveFailed = false
     @State private var chartCurrency = ""
 
     private enum Editor: Identifiable {
@@ -95,6 +95,7 @@ struct NestSubscriptionsView: View {
                 }
                 .accessibilityIdentifier("subscriptions.mynest.plan")
             }
+            if commerce.canWork {
             Section {
                 Button { draft = .new } label: { Label(t("h_subscriptions"), systemImage: "plus") }
                 ForEach(subscriptions) { row in
@@ -140,18 +141,19 @@ struct NestSubscriptionsView: View {
                     Picker(t("currency"), selection: $chartCurrency) {
                         ForEach(currencies, id: \.self) { Text($0).tag($0) }
                     }
-                    Chart {
-                        ForEach(totals, id: \.key) { total in
-                            BarMark(x: .value(t("event_date"), total.key),
-                                    y: .value(t("price"), NSDecimalNumber(decimal: total.value).doubleValue))
-                        }
-                    }.frame(height: 160)
+                    NestSubscriptionChart(points: totals, dateLabel: t("event_date"), priceLabel: t("price"))
                 }
+            }
+            } else {
+                Section { Label(NestText.value("free_needs_internet", locale: locale), systemImage: "wifi.slash") }
             }
         }
         .onAppear { selectCurrency() }
         .onChange(of: currencies) { _ in selectCurrency() }
         .navigationTitle(t("h_subscriptions"))
+        .onChange(of: commerce.canWork) { _, allowed in
+            if !allowed { draft = nil; delete = nil }
+        }
         .sheet(item: $draft) { item in
             switch item {
             case .new: NestSubscriptionEditor()
@@ -163,21 +165,41 @@ struct NestSubscriptionsView: View {
         .manageSubscriptionsSheet(isPresented: $manage)
         .confirmationDialog(t("confirm_delete"), isPresented: Binding(get: { delete != nil }, set: { if !$0 { delete = nil } }),
                             titleVisibility: .visible, presenting: delete) { record in
-            Button(t("delete"), role: .destructive) { do { try store.delete(record); delete = nil } catch { error = true } }
+            Button(t("delete"), role: .destructive) {
+                guard commerce.canWork else { return }
+                do { try store.delete(record); delete = nil } catch { saveFailed = true }
+            }.disabled(!commerce.canWork)
             Button(t("cancel"), role: .cancel) { delete = nil }
         }
-        .alert(t("agenda_save_failed"), isPresented: $error) { Button("OK", role: .cancel) {} }
+        .alert(t("agenda_save_failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
     }
 
     private func selectCurrency() {
         if !currencies.contains(chartCurrency) { chartCurrency = currencies.first ?? "" }
     }
-    private var totals: [(key: String, value: Decimal)] {
+    private var totals: [NestSubscriptionChart.Point] {
         var values: [String: Decimal] = [:]
         for row in history where row.currency == chartCurrency {
             if let date = row.fields["paidOn"], let amount = row.amount { values[String(date.prefix(7)), default: 0] += amount }
         }
-        return values.sorted { $0.key < $1.key }.suffix(12).map { ($0.key, $0.value) }
+        return values.sorted { $0.key < $1.key }.suffix(12).map { NestSubscriptionChart.Point(id: $0.key, total: NSDecimalNumber(decimal: $0.value).doubleValue) }
+    }
+}
+
+private struct NestSubscriptionChart: View {
+    struct Point: Identifiable {
+        let id: String
+        let total: Double
+    }
+    let points: [Point]
+    let dateLabel: String
+    let priceLabel: String
+
+    var body: some View {
+        Chart(points) { point in
+            BarMark(x: .value(dateLabel, point.id), y: .value(priceLabel, point.total))
+        }
+        .frame(height: 160)
     }
 }
 
@@ -198,6 +220,7 @@ private struct NestServiceBadge: View {
 
 private struct NestSubscriptionEditor: View {
     @EnvironmentObject private var store: NestStore
+    @EnvironmentObject private var commerce: NestCommerce
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     let record: NestRecord?
@@ -214,7 +237,7 @@ private struct NestSubscriptionEditor: View {
     @State private var paid = Date()
     @State private var catalog = false
     @State private var query = ""
-    @State private var error = false
+    @State private var saveFailed = false
 
     init(record: NestRecord? = nil, payment: Bool = false) {
         self.record = record
@@ -254,11 +277,12 @@ private struct NestSubscriptionEditor: View {
                     if payment || include { DatePicker(t("event_date"), selection: $paid, in: ...Date(), displayedComponents: .date) }
                 }
             }
+            .disabled(!commerce.canWork)
             .navigationTitle(t(payment ? "h_pay" : "h_subscriptions"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(t("cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(t("save"), action: save).disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || amount == nil)
+                    Button(t("save"), action: save).disabled(!commerce.canWork || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || amount == nil)
                 }
             }
             .sheet(isPresented: $catalog) {
@@ -274,13 +298,13 @@ private struct NestSubscriptionEditor: View {
                     .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("cancel")) { catalog = false } } }
                 }
             }
-            .alert(t("agenda_save_failed"), isPresented: $error) { Button("OK", role: .cancel) {} }
+            .alert(t("agenda_save_failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
             .onAppear { if currency.isEmpty { currency = store.settings.currency } }
         }
     }
 
     private func save() {
-        guard let amount else { return }
+        guard commerce.canWork, let amount else { return }
         do {
             var row = record ?? NestRecord(module: .subscriptions, title: title)
             if !payment {
@@ -324,7 +348,7 @@ private struct NestSubscriptionEditor: View {
                 try store.transact(upserting: records, deleting: [])
             } else { try store.upsert(row) }
             dismiss()
-        } catch { error = true }
+        } catch { saveFailed = true }
     }
 }
 

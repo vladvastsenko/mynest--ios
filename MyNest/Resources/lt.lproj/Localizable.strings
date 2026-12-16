@@ -58,3 +58,4 @@
 "free_needs_internet" = "Nemokamai versijai reikia interneto.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Ištrinti šį įrašą?";
+"error.restoreDestinationChanged" = "Atkūrimas nepavyko. Esami duomenys nepakeisti.";

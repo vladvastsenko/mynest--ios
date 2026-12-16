@@ -46,6 +46,8 @@
 "Correct scan" = "Opraviť sken";
 "Delete document" = "Vymazať";
 "Delete document?" = "Vymazať tento záznam?";
+"Check the receipt values." = "Skontrolujte polia";
+"Add stock from receipt" = "Pridať doklad do zásob";
 "Save" = "Uložiť";
 "Delete" = "Vymazať";
 "Cancel" = "Späť";

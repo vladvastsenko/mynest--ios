@@ -58,3 +58,4 @@
 "free_needs_internet" = "Wersja bezpłatna wymaga internetu.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Usunąć ten wpis?";
+"error.restoreDestinationChanged" = "Przywracanie nie powiodło się. Istniejące dane nie zostały zastąpione.";

@@ -58,3 +58,4 @@
 "free_needs_internet" = "Bezplatná verze vyžaduje internet.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Smazat tento záznam?";
+"error.restoreDestinationChanged" = "Obnovení se nezdařilo. Stávající data nebyla nahrazena.";

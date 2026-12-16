@@ -58,3 +58,4 @@
 "free_needs_internet" = "De gratis versie vereist internet.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Dit item verwijderen?";
+"error.restoreDestinationChanged" = "Herstel mislukt. Bestaande gegevens zijn niet vervangen.";

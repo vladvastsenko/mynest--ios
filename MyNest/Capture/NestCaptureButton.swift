@@ -108,6 +108,9 @@ struct NestCaptureButton: View {
     @Environment(\.locale) private var locale
     @State private var choices = false
     @State private var camera = false
+    @State private var pendingCameraPhoto: Data?
+    @State private var pendingCameraCode: String?
+    @State private var cameraFailed = false
     @State private var usePhotoPicker = false
     @State private var item: PhotosPickerItem?
     @State private var review = false
@@ -156,23 +159,21 @@ struct NestCaptureButton: View {
                 }
             }
         }
-        .fullScreenCover(isPresented: $camera) {
+        .fullScreenCover(isPresented: $camera, onDismiss: handleCameraDismissal) {
             Group {
                 if kind == .barcode && DataScannerViewController.isSupported && DataScannerViewController.isAvailable {
                     NavigationStack {
                         NestLiveBarcodeScanner { code in
+                            pendingCameraCode = code
+                            cameraFailed = code == nil
                             camera = false
-                            if let code {
-                                output = NestCaptureResult(barcode: code)
-                                review = true
-                            } else { error = NestCaptureWords.value("Scan unavailable", locale: locale) }
                         }
                         .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { camera = false } } }
                     }
                 } else {
                     NestStillCamera { result in
+                        pendingCameraPhoto = result
                         camera = false
-                        if let result { run(result) }
                     }
                     .ignoresSafeArea()
                 }
@@ -187,6 +188,18 @@ struct NestCaptureButton: View {
         .alert(tr("Scan unavailable"), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button(tr("OK")) { error = nil }
         } message: { Text(error ?? "") }
+    }
+
+    private func handleCameraDismissal() {
+        defer { pendingCameraCode = nil; pendingCameraPhoto = nil; cameraFailed = false }
+        if let code = pendingCameraCode {
+            output = NestCaptureResult(barcode: code)
+            review = true
+        } else if let photo = pendingCameraPhoto {
+            run(photo)
+        } else if cameraFailed {
+            error = tr("Scan unavailable")
+        }
     }
 
     private func authorizeCamera() {
@@ -266,7 +279,15 @@ struct NestCaptureReview: View {
                 ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(tr("Use reviewed data")) {
-                        do { try onUse(result) }
+                        var review = result
+                        if kind == .receipt {
+                            guard let valid = review.receipt.validated() else {
+                                error = tr("Check the receipt values.")
+                                return
+                            }
+                            review.receipt = valid
+                        }
+                        do { try onUse(review) }
                         catch { self.error = error.localizedDescription }
                     }
                     .disabled(kind == .barcode && result.barcode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

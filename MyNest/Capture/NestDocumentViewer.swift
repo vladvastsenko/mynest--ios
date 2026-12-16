@@ -1,4 +1,5 @@
 import CoreTransferable
+import CryptoKit
 import ImageIO
 import PDFKit
 import SwiftUI
@@ -82,6 +83,20 @@ enum NestDocumentIO {
             try? FileManager.default.removeItem(at: destination)
             throw error
         }
+    }
+
+    static func digest(_ url: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        var digest = SHA256()
+        var bytes = 0
+        while let data = try handle.read(upToCount: 1 << 20), !data.isEmpty {
+            guard data.count <= maxBytes - bytes else { throw NestDocumentIOError.oversized }
+            bytes += data.count
+            digest.update(data: data)
+        }
+        guard bytes > 0 else { throw NestDocumentIOError.invalid }
+        return digest.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     static func thumbnail(_ url: URL, maxPixels: Int = 4096) -> CGImage? {

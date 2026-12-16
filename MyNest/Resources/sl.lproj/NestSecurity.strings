@@ -22,3 +22,4 @@
 "backup_size" = "Varnostna kopija presega dovoljeno velikost.";
 "sec_apple_hint" = "Uporablja Face ID, Touch ID ali kodo naprave. MyNest nima ločene kode PIN.";
 "sec_lock_now" = "Zakleni zdaj";
+"sec_draft_lock_hint" = "Zaklepanje zapre odprta okna za urejanje. Shranjeni zapisi ostanejo, neshranjene spremembe pa se lahko izgubijo.";

@@ -46,6 +46,8 @@
 "Correct scan" = "Διόρθωση σάρωσης";
 "Delete document" = "Διαγραφή";
 "Delete document?" = "Διαγραφή αυτής της εγγραφής;";
+"Check the receipt values." = "Ελέγξτε τα πεδία";
+"Add stock from receipt" = "Προσθήκη απόδειξης στο απόθεμα";
 "Save" = "Αποθήκευση";
 "Delete" = "Διαγραφή";
 "Cancel" = "Πίσω";

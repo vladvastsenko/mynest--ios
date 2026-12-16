@@ -58,3 +58,4 @@
 "free_needs_internet" = "Az ingyenes verzióhoz internet szükséges.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Törli ezt a bejegyzést?";
+"error.restoreDestinationChanged" = "Sikertelen visszaállítás. A meglévő adatok nem lettek lecserélve.";

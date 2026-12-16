@@ -58,3 +58,4 @@
 "free_needs_internet" = "Gratisversjonen krever internett.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Slette denne oppføringen?";
+"error.restoreDestinationChanged" = "Gjenoppretting mislyktes. Eksisterende data ble ikke erstattet.";

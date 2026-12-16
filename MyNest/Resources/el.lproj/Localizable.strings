@@ -58,3 +58,4 @@
 "free_needs_internet" = "Η δωρεάν έκδοση απαιτεί διαδίκτυο.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Διαγραφή αυτής της εγγραφής;";
+"error.restoreDestinationChanged" = "Αποτυχία επαναφοράς. Τα υπάρχοντα δεδομένα δεν αντικαταστάθηκαν.";

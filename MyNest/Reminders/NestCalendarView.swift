@@ -2,12 +2,13 @@ import SwiftUI
 
 struct NestCalendarView: View {
     @EnvironmentObject private var store: NestStore
+    @EnvironmentObject private var commerce: NestCommerce
     @Environment(\.locale) private var locale
     @State private var date = Date()
     @State private var module: NestModule?
     @State private var edit: Draft?
     @State private var deletion: NestRecord?
-    @State private var error = false
+    @State private var saveFailed = false
     @State private var authorizationError = false
 
     init(initialDate: Date = Date()) { _date = State(initialValue: initialDate) }
@@ -36,6 +37,7 @@ struct NestCalendarView: View {
 
     var body: some View {
         List {
+            if commerce.canWork {
             Section {
                 NestMonthPicker(selection: $date, events: events)
                 Picker(t("all_modules"), selection: $module) {
@@ -68,17 +70,28 @@ struct NestCalendarView: View {
                     Task {
                         do {
                             if try await NestReminderScheduler.shared.requestAuthorization() {
-                                await NestReminderScheduler.shared.reconcile(NestReminder.build(from: store.records), message: t("calendar_reminder"))
+                                await NestReminderScheduler.shared.reconcile(
+                                    NestReminder.build(from: store.reminderRecords),
+                                    message: t("calendar_reminder"),
+                                    stockMessage: t("stock_alert")
+                                )
                             } else { authorizationError = true }
                         } catch { authorizationError = true }
                     }
                 }
+            }
+            } else {
+                Section { Label(NestText.value("free_needs_internet", locale: locale), systemImage: "wifi.slash") }
             }
         }
         .navigationTitle(t("agenda_module_calendar"))
         .toolbar {
             Button { edit = .fresh(date) } label: { Label(t("add_event"), systemImage: "plus") }
                 .accessibilityIdentifier("calendar.add")
+                .disabled(!commerce.canWork)
+        }
+        .onChange(of: commerce.canWork) { _, allowed in
+            if !allowed { edit = nil; deletion = nil }
         }
         .sheet(item: $edit) { draft in
             switch draft {
@@ -89,10 +102,13 @@ struct NestCalendarView: View {
         }
         .confirmationDialog(t("confirm_delete"), isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }),
                             titleVisibility: .visible, presenting: deletion) { record in
-            Button(t("delete"), role: .destructive) { do { try store.delete(record); deletion = nil } catch { error = true } }
+            Button(t("delete"), role: .destructive) {
+                guard commerce.canWork else { return }
+                do { try store.delete(record); deletion = nil } catch { saveFailed = true }
+            }.disabled(!commerce.canWork)
             Button(t("cancel"), role: .cancel) { deletion = nil }
         }
-        .alert(t("agenda_save_failed"), isPresented: $error) { Button("OK", role: .cancel) {} }
+        .alert(t("agenda_save_failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
         .alert(t("agenda_notifications_disabled"), isPresented: $authorizationError) { Button("OK", role: .cancel) {} }
     }
 
@@ -166,6 +182,7 @@ private struct NestMonthPicker: View {
 
 private struct NestEventEditor: View {
     @EnvironmentObject private var store: NestStore
+    @EnvironmentObject private var commerce: NestCommerce
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     let record: NestRecord?
@@ -178,7 +195,7 @@ private struct NestEventEditor: View {
     @State private var linkedID: UUID?
     @State private var recurrence: NestRecurrence
     @State private var offsets: String
-    @State private var error = false
+    @State private var saveFailed = false
 
     init(date: Date = Date(), record: NestRecord? = nil, source: NestAgendaEvent? = nil) {
         self.record = record
@@ -212,7 +229,7 @@ private struct NestEventEditor: View {
                         LabeledContent(t("link_record"), value: selected.title)
                     }
                 } else {
-                    TextField(t("agenda_title"), text: $title)
+                    TextField(t("agenda_title"), text: $title).accessibilityIdentifier("calendar.editor.title")
                     DatePicker(t("event_date"), selection: $date, displayedComponents: .date)
                     Picker(t("all_modules"), selection: $module) {
                         Text(t("event_personal")).tag(NestModule?.none)
@@ -237,21 +254,23 @@ private struct NestEventEditor: View {
                 Text(t("reminder_hint")).font(.caption).foregroundStyle(.secondary)
                 if let source, let override = store.records.first(where: { $0.fields["sourceID"] == source.id }) {
                     Button(t("agenda_reset_reminders"), role: .destructive) {
-                        do { try store.delete(override); dismiss() } catch { error = true }
-                    }
+                        guard commerce.canWork else { return }
+                        do { try store.delete(override); dismiss() } catch { saveFailed = true }
+                    }.disabled(!commerce.canWork)
                 }
             }
+            .disabled(!commerce.canWork)
             .navigationTitle(t("agenda_module_calendar"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(t("cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(t("save"), action: save).disabled(!valid) }
+                ToolbarItem(placement: .confirmationAction) { Button(t("save"), action: save).disabled(!valid || !commerce.canWork).accessibilityIdentifier("calendar.editor.save") }
             }
-            .alert(t("agenda_save_failed"), isPresented: $error) { Button("OK", role: .cancel) {} }
+            .alert(t("agenda_save_failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
         }
     }
 
     private func save() {
-        guard let values = NestCivilTime.offsets(offsets) else { return }
+        guard commerce.canWork, let values = NestCivilTime.offsets(offsets) else { return }
         let existingOverride = source.flatMap { event in store.records.first { $0.fields["sourceID"] == event.id } }
         var result = record ?? existingOverride ?? NestRecord(module: .calendar, title: title)
         result.title = source == nil ? title.trimmingCharacters(in: .whitespacesAndNewlines) : "sourceOverride"
@@ -267,12 +286,13 @@ private struct NestEventEditor: View {
             result.fields["linkedID"] = linkedID?.uuidString
             result.fields["recurrence"] = recurrence.rawValue
         }
-        do { try store.upsert(result); dismiss() } catch { error = true }
+        do { try store.upsert(result); dismiss() } catch { saveFailed = true }
     }
 }
 
 struct NestTodayAgenda: View {
     @EnvironmentObject private var store: NestStore
+    @EnvironmentObject private var commerce: NestCommerce
     @Environment(\.locale) private var locale
     var body: some View {
         let now = Date()
@@ -296,6 +316,7 @@ struct NestTodayAgenda: View {
 
 struct NestHomeCalendar: View {
     @EnvironmentObject private var store: NestStore
+    @EnvironmentObject private var commerce: NestCommerce
     @Environment(\.locale) private var locale
     @State private var date = Date()
     var body: some View {
@@ -306,8 +327,11 @@ struct NestHomeCalendar: View {
                 Label(NestText.value("agenda_module_calendar", locale: locale, table: "NestAgenda"), systemImage: "calendar")
                     .font(.headline)
             }
-            NestTodayAgenda()
-            NestMonthPicker(selection: $date, events: NestAgenda.events(from: store.records))
+            .accessibilityIdentifier("calendar.home.open")
+            if commerce.canWork {
+                NestTodayAgenda()
+                NestMonthPicker(selection: $date, events: NestAgenda.events(from: store.records))
+            }
         }
         .padding()
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))

@@ -2,44 +2,52 @@ import SwiftUI
 
 @main
 struct MyNestApp: App {
+    @StateObject private var launch = NestDataLaunch()
+    @StateObject private var commerce = NestCommerce()
     var body: some Scene {
-        WindowGroup { NestLaunchRoot() }
+        WindowGroup { NestLaunchRoot().environmentObject(launch).environmentObject(commerce) }
+    }
+}
+
+@MainActor
+private final class NestDataLaunch: ObservableObject {
+    @Published private(set) var store: NestStore?
+    @Published private(set) var failed = false
+    func open() {
+        guard store == nil else { return }
+        do { store = try NestStore(); failed = false }
+        catch { failed = true }
     }
 }
 
 private struct NestLaunchRoot: View {
-    @State private var store: NestStore?
-    @State private var failed = false
+    @EnvironmentObject private var launch: NestDataLaunch
 
     var body: some View {
         Group {
-            if let store {
+            if let store = launch.store {
                 NestRoot().environmentObject(store)
-            } else if failed {
+            } else if launch.failed {
                 VStack(spacing: 16) {
                     Image(systemName: "lock.trianglebadge.exclamationmark").font(.largeTitle).accessibilityHidden(true)
                     Text("database_unavailable")
-                    Button("retry", action: open).buttonStyle(.borderedProminent)
+                    Button("retry", action: launch.open).buttonStyle(.borderedProminent)
                 }
                 .padding()
             } else {
                 ProgressView()
             }
         }
-        .task { if store == nil && !failed { open() } }
+        .task { if !launch.failed { launch.open() } }
     }
 
-    private func open() {
-        do { store = try NestStore(); failed = false }
-        catch { failed = true }
-    }
 }
 
 private struct NestRoot: View {
     @EnvironmentObject private var store: NestStore
     @State private var greetingVisible = true
     @Environment(\.scenePhase) private var scene
-    @StateObject private var commerce = NestCommerce()
+    @EnvironmentObject private var commerce: NestCommerce
 
     var body: some View {
         let locale = Locale(identifier: (store.settings.language ?? NestText.suggested) + "_" + store.settings.country)

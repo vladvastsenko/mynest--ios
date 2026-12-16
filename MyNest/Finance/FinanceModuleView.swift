@@ -11,6 +11,8 @@ struct FinanceModuleView: View {
     @State private var draft: NestRecord?
     @State private var selectedMeter: NestRecord?
     @State private var stockReceipt: NestRecord?
+    @State private var showShoppingInsights = false
+    @State private var queuedSuggestion: NestRecord?
     @State private var deleting: NestRecord?
     @State private var completing: NestRecord?
     @State private var error: String?
@@ -19,6 +21,7 @@ struct FinanceModuleView: View {
     @State private var currency = ""
     @State private var month = ""
     @State private var showExcluded = false
+    @State private var budgetProposal = false
     @State private var export = false
     @State private var exportFormat = FinanceExport.Format.csv
     @State private var exportData: FinanceReportFile?
@@ -46,7 +49,12 @@ struct FinanceModuleView: View {
 
     private func tr(_ key: String) -> String { NestText.value("finance." + key, locale: locale, table: "Finance") }
     private var rows: [NestRecord] { store.records(in: module) }
-    private var ledgers: [NestRecord] { rows.filter { $0.fields[Field.kind] != "budget" } }
+    private var expenseLedger: [NestRecord] {
+        FinanceLedger.effective(store.records(in: .expenses).filter { $0.fields[Field.kind] != "budget" }, sources: store.records)
+    }
+    private var ledgers: [NestRecord] {
+        module == .expenses ? expenseLedger : rows.filter { $0.fields[Field.kind] != "budget" }
+    }
     private var filterGroups: [String] {
         let field = module == .shopping ? Field.group : Field.category
         return Array(Set(ledgers.compactMap { $0.fields[field] }.filter { !$0.isEmpty })).sorted()
@@ -83,6 +91,9 @@ struct FinanceModuleView: View {
             filterSection
             if module == .expenses || module == .income { overview }
             if module == .shopping {
+                if commerce.isPremium {
+                    Button(tr("shoppingInsights"), systemImage: "chart.bar") { showShoppingInsights = true }
+                }
                 let favorites = rows.filter { $0.fields[Field.favorite] == "true" }
                 if !favorites.isEmpty {
                     Section(tr("favorites")) {
@@ -98,7 +109,10 @@ struct FinanceModuleView: View {
             }
             if visible.isEmpty { Text(tr("empty")).foregroundStyle(.secondary) }
             ForEach(visible) { row in recordRow(row) }
-            if module == .expenses { budgets }
+            if module == .expenses {
+                if commerce.isPremium { forecastSection }
+                budgets
+            }
         }
         .searchable(text: $search, prompt: Text(tr("search")))
         .toolbar {
@@ -113,6 +127,11 @@ struct FinanceModuleView: View {
         }
         .sheet(item: $draft) { row in
             FinanceEntryForm(record: row, afterSave: { draft = nil })
+        }
+        .sheet(isPresented: $showShoppingInsights, onDismiss: {
+            if let idea = queuedSuggestion { draft = idea; queuedSuggestion = nil }
+        }) {
+            FinanceShoppingInsights { idea in queuedSuggestion = idea; showShoppingInsights = false }
         }
         .sheet(item: $stockReceipt) { purchase in
             FinanceReceiptStockView(purchase: purchase)
@@ -136,6 +155,9 @@ struct FinanceModuleView: View {
             }
             Button(tr("cancel"), role: .cancel) { completing = nil }
         } message: { Text(completing?.title ?? "") }
+        .confirmationDialog(tr("createBudgets"), isPresented: $budgetProposal, titleVisibility: .visible) {
+            Button(tr("createBudgets")) { tryAction { try createSuggestedBudgets() } }
+        } message: { Text(tr("budgetHint")) }
         .alert(tr("error"), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button(tr("ok"), role: .cancel) { error = nil }
         } message: { Text(error ?? "") }
@@ -174,7 +196,7 @@ struct FinanceModuleView: View {
             Section(tr("summary")) {
                 ForEach(totals) { total in
                     VStack(alignment: .leading) {
-                        Text(total.value.formatted(.currency(code: total.key).locale(locale))).font(.title3.bold())
+                        Text(money(total.value, code: total.key)).font(.title3.bold())
                         let byMonth = monthly(currency: total.key)
                         if !byMonth.isEmpty {
                             Chart(byMonth) { point in
@@ -184,11 +206,11 @@ struct FinanceModuleView: View {
                             .accessibilityLabel(tr("summary"))
                         }
                         if module == .income {
-                            let spent = store.records(in: .expenses).filter {
+                            let spent = expenseLedger.filter {
                                 $0.currency == total.key && $0.fields[Field.hidden] != "true" && $0.fields[Field.kind] != "budget" &&
                                 (month.isEmpty || day($0).hasPrefix(month + "-"))
                             }.compactMap(\.amount).reduce(0, +)
-                            Text(tr("balance") + ": " + (total.value - spent).formatted(.currency(code: total.key).locale(locale)))
+                            Text(tr("balance") + ": " + money(total.value - spent, code: total.key))
                                 .font(.subheadline)
                         }
                     }
@@ -204,30 +226,94 @@ struct FinanceModuleView: View {
         }
     }
 
+    private var forecastCurrency: String { currency.isEmpty ? store.settings.currency : currency }
+    private var forecast: FinanceForecast.Projection {
+        let scheduledCategories = Set([tr("utilities"), tr("subscriptions"), "utilities", "subscriptions"])
+        let historical = ledgers.compactMap { row -> FinanceForecast.Historical? in
+            guard row.fields[Field.hidden] != "true", let amount = row.amount, let currency = row.currency else { return nil }
+            let category = row.fields[Field.category, default: ""]
+            let source = row.fields["sourceModule"] ?? ""
+            let scheduled = scheduledCategories.contains(category) || ["utilities", "subscriptions"].contains(source)
+                || row.fields[Field.bill] != nil || row.fields["paymentKey"] != nil
+            return .init(day: day(row), amount: amount, currency: currency, category: category, scheduleSource: scheduled)
+        }
+        let utilities = store.records(in: .utilities).compactMap { row -> FinanceForecast.FuturePayment? in
+            guard row.fields[Field.kind] == "bill", row.fields[Field.inactive] != "true", let amount = row.amount, let code = row.currency else { return nil }
+            return .init(day: day(row), months: Int(row.fields[Field.months, default: "0"]) ?? 0,
+                         anchor: Int(row.fields[Field.anchor, default: "1"]) ?? 1, amount: amount,
+                         currency: code, category: tr("utilities"))
+        }
+        let subscriptions = store.records(in: .subscriptions).compactMap { row -> FinanceForecast.FuturePayment? in
+            guard row.fields["kind"] != "paymentReceipt", row.fields["active"] != "false", let due = row.fields["dueDate"],
+                  let amount = row.amount, let code = row.currency else { return nil }
+            return .init(day: due, months: Int(row.fields["months", default: "0"]) ?? 0,
+                         anchor: Int(row.fields["anchor", default: "1"]) ?? 1, amount: amount,
+                         currency: code, category: tr("subscriptions"))
+        }
+        return FinanceForecast.project(history: historical, payments: utilities + subscriptions, currency: forecastCurrency, today: Date())
+    }
+
+    @ViewBuilder private var forecastSection: some View {
+        let result = forecast
+        if !result.totals.isEmpty {
+            Section(tr("forecast")) {
+                Text(result.month + " · " + money(result.totals.values.reduce(Decimal.zero, +), code: forecastCurrency))
+                    .font(.headline)
+                Text(tr("forecastHint")).font(.footnote).foregroundStyle(.secondary)
+                ForEach(result.totals.keys.sorted(), id: \.self) { category in
+                    LabeledContent(category.isEmpty ? tr("uncategorized") : category,
+                                   value: money(result.totals[category, default: Decimal.zero], code: forecastCurrency))
+                }
+                Button(tr("createBudgets"), systemImage: "plus.circle") { budgetProposal = true }
+            }
+        }
+    }
+
+    private func createSuggestedBudgets() throws {
+        let result = forecast
+        let existing = rows.filter { $0.fields[Field.kind] == "budget" && $0.currency == forecastCurrency &&
+            day($0).hasPrefix(result.month + "-") }
+        let used = Set(existing.map { $0.fields[Field.category, default: ""] })
+        let additions: [NestRecord] = result.totals.compactMap { key, amount in
+            guard !key.isEmpty, !used.contains(key), amount > 0 else { return nil }
+            var budget = NestRecord(module: .expenses, title: key)
+            budget.amount = amount; budget.currency = forecastCurrency
+            budget.fields = [Field.kind: "budget", Field.category: key, Field.date: result.month + "-01"]
+            return budget
+        }
+        if !additions.isEmpty { try store.transact(upserting: additions, deleting: []) }
+    }
+
     @ViewBuilder private var budgets: some View {
         Section(tr("budget")) {
-            ForEach(rows.filter { $0.fields[Field.kind] == "budget" }) { budget in
-                Button {
-                    draft = budget
-                } label: {
-                    let range = String(day(budget).prefix(7))
-                    let group = budget.fields[Field.category, default: ""]
-                    let code = budget.currency ?? "EUR"
-                    let used = ledgers.filter {
-                        $0.currency == code && day($0).hasPrefix(range + "-") &&
-                        (group.isEmpty || $0.fields[Field.category] == group) && $0.fields[Field.hidden] != "true"
-                    }.compactMap(\.amount).reduce(0, +)
-                    VStack(alignment: .leading) {
-                        Text(budget.title)
-                        Text(range + " · " + used.formatted(.currency(code: code).locale(locale)) + " / " +
-                             (budget.amount ?? 0).formatted(.currency(code: code).locale(locale)))
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                }
-                .swipeActions { Button(tr("delete"), role: .destructive) { deleting = budget } }
-            }
+            ForEach(rows.filter { $0.fields[Field.kind] == "budget" }) { budget in budgetRow(budget) }
             Button(tr("addBudget"), systemImage: "plus.circle") { add(kind: "budget") }
         }
+    }
+
+    private func money(_ amount: Decimal, code: String) -> String {
+        FinanceRules.display(amount, locale: locale, currency: code)
+    }
+
+    private func budgetRow(_ budget: NestRecord) -> some View {
+        let range = String(day(budget).prefix(7))
+        let group = budget.fields[Field.category, default: ""]
+        let code = budget.currency ?? store.settings.currency
+        var used: Decimal = 0
+        for row in ledgers where row.currency == code && day(row).hasPrefix(range + "-") {
+            if row.fields[Field.hidden] != "true" && (group.isEmpty || row.fields[Field.category] == group) {
+                used += row.amount ?? 0
+            }
+        }
+        let usedText = money(used, code: code)
+        let limitText = money(budget.amount ?? 0, code: code)
+        let details = "\(range) · \(usedText) / \(limitText)"
+        return Button { draft = budget } label: {
+            VStack(alignment: .leading) {
+                Text(budget.title)
+                Text(details).font(.footnote).foregroundStyle(.secondary)
+            }
+        }.swipeActions { Button(tr("delete"), role: .destructive) { deleting = budget } }
     }
 
     private func add(kind: String) {
@@ -244,6 +330,7 @@ struct FinanceModuleView: View {
                     Button {
                         var changed = row
                         changed.fields[Field.done] = isDone ? "false" : "true"
+                        changed.fields["finance.purchased_on"] = isDone ? nil : FinanceRules.day(Date())
                         tryAction { try store.upsert(changed) }
                     } label: { Image(systemName: isDone ? "checkmark.circle.fill" : "circle") }
                     .buttonStyle(.borderless)
@@ -284,7 +371,7 @@ struct FinanceModuleView: View {
         } else if row.fields[Field.kind] == "meter" {
             if let unit = row.fields[Field.unit], !unit.isEmpty { components.append(unit) }
         } else { components.append(day(row)) }
-        if let amount = row.amount, let code = row.currency { components.append(amount.formatted(.currency(code: code).locale(locale))) }
+        if let amount = row.amount, let code = row.currency { components.append(money(amount, code: code)) }
         return components.joined(separator: " · ")
     }
 

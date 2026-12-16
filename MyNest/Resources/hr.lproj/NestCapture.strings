@@ -46,6 +46,8 @@
 "Correct scan" = "Ispravi sken";
 "Delete document" = "Izbriši";
 "Delete document?" = "Izbrisati ovaj zapis?";
+"Check the receipt values." = "Provjerite polja";
+"Add stock from receipt" = "Dodaj račun zalihama";
 "Save" = "Spremi";
 "Delete" = "Izbriši";
 "Cancel" = "Natrag";

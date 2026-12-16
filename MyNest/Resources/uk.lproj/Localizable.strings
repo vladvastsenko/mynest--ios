@@ -58,3 +58,4 @@
 "free_needs_internet" = "Для Free потрібне підключення до інтернету.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Видалити цей запис?";
+"error.restoreDestinationChanged" = "Помилка відновлення. Поточні дані не замінено.";

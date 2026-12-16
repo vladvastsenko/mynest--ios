@@ -1,4 +1,5 @@
 import Foundation
+import CoreFoundation
 
 struct NestReceiptLine: Identifiable, Codable, Equatable, Sendable {
     var id = UUID()
@@ -19,6 +20,57 @@ struct NestReceiptScan: Codable, Equatable, Sendable {
         guard let total = Self.amount(total), !lines.isEmpty else { return false }
         let amounts = lines.compactMap { Self.amount($0.amount) }
         return amounts.count == lines.count && amounts.reduce(Decimal.zero, +) != total
+    }
+
+    func validated() -> NestReceiptScan? {
+        var review = self
+        review.merchant = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
+        review.date = date.trimmingCharacters(in: .whitespacesAndNewlines)
+        review.currency = currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        if !review.date.isEmpty {
+            let time = ISO8601DateFormatter()
+            time.formatOptions = [.withFullDate]
+            guard let value = time.date(from: review.date), time.string(from: value) == review.date else { return nil }
+        }
+        let amounts = [total] + lines.flatMap { [$0.unitPrice, $0.amount] }
+        let moneyPresent = amounts.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        var fractionDigits: Int32 = 2
+        var increment = 0.0
+        if moneyPresent || !review.currency.isEmpty {
+            guard NSLocale.isoCurrencyCodes.contains(review.currency),
+                  CFNumberFormatterGetDecimalInfoForCurrencyCode(review.currency as CFString, &fractionDigits, &increment)
+            else { return nil }
+        }
+        let scale = Int(fractionDigits)
+        guard (0...4).contains(scale), lines.count <= 100 else { return nil }
+        func money(_ string: String) -> String? {
+            guard !string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return "" }
+            guard let amount = Self.amount(string) else { return nil }
+            var input = amount
+            var rounded = Decimal()
+            NSDecimalRound(&rounded, &input, scale, .plain)
+            var minor = rounded
+            for _ in 0..<scale { minor *= 10 }
+            guard rounded == amount, minor <= Decimal(Int64.max), minor >= Decimal(Int64.min) else { return nil }
+            return NSDecimalNumber(decimal: amount).stringValue
+        }
+        guard let normalized = money(total) else { return nil }
+        review.total = normalized
+        for index in lines.indices {
+            var line = lines[index]
+            line.name = line.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !line.name.isEmpty, let price = money(line.unitPrice), let amount = money(line.amount) else { return nil }
+            let units = line.quantity.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
+            if !units.isEmpty {
+                guard units.range(of: #"^[0-9]{1,9}(?:\.[0-9]{1,6})?$"#, options: .regularExpression) != nil,
+                      let quantity = Decimal(string: units, locale: Locale(identifier: "en_US_POSIX")), quantity > 0 else { return nil }
+                line.quantity = NSDecimalNumber(decimal: quantity).stringValue
+            } else { line.quantity = "" }
+            line.unitPrice = price
+            line.amount = amount
+            review.lines[index] = line
+        }
+        return review
     }
 
     static func amount(_ value: String) -> Decimal? {

@@ -46,6 +46,8 @@
 "Correct scan" = "Labot skenējumu";
 "Delete document" = "Dzēst";
 "Delete document?" = "Dzēst šo ierakstu?";
+"Check the receipt values." = "Pārbaudiet laukus";
+"Add stock from receipt" = "Pievienot čeku krājumiem";
 "Save" = "Saglabāt";
 "Delete" = "Dzēst";
 "Cancel" = "Atpakaļ";

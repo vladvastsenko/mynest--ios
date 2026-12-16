@@ -39,6 +39,7 @@ final class NestStore: ObservableObject {
     static let maxBackupBytes: Int64 = 256 * 1024 * 1024
 
     @Published private var state: NestDatabaseState
+    private var revision = UUID()
     let folder: URL
     private let attachmentRoot: URL
     private let container: ModelContainer
@@ -253,7 +254,18 @@ final class NestStore: ObservableObject {
         return try encoder.encode(NestPortableArchive(state: activeState, attachmentData: files, checksums: checksums))
     }
 
-    func restoreBackup(_ data: Data) throws {
+    func prepareBackupRestore() -> @MainActor (Data) throws -> Void {
+        let expectedHouseholdID = activeHouseholdID
+        let expectedRevision = revision
+        return { [weak self] data in
+            guard let self, self.activeHouseholdID == expectedHouseholdID, self.revision == expectedRevision else {
+                throw NestDataError.restoreDestinationChanged
+            }
+            try self.applyBackup(data)
+        }
+    }
+
+    private func validatedArchive(_ data: Data) throws -> NestPortableArchive {
         guard data.count <= Int(Self.maxBackupBytes * 2) else { throw NestDataError.limitExceeded }
         let archive = try JSONDecoder().decode(NestPortableArchive.self, from: data)
         guard archive.version <= NestDatabaseState.currentVersion else { throw NestDataError.futureVersion }
@@ -264,12 +276,28 @@ final class NestStore: ObservableObject {
         let index = attachmentIndex(archive.state)
         guard Set(archive.attachmentData.keys) == Set(index.keys),
               Set(archive.checksums.keys) == Set(index.keys) else { throw NestDataError.damagedBackup }
+        guard index.values.reduce(Int64.zero, { $0 + $1.byteCount }) <= Self.maxBackupBytes else {
+            throw NestDataError.limitExceeded
+        }
+        for (name, attachment) in index {
+            guard let bytes = archive.attachmentData[name], Int64(bytes.count) == attachment.byteCount,
+                  archive.checksums[name] == Self.digest(bytes) else { throw NestDataError.damagedBackup }
+        }
+        return archive
+    }
+
+    func validateBackup(_ data: Data) throws {
+        _ = try validatedArchive(data)
+    }
+
+    private func applyBackup(_ data: Data) throws {
+        let archive = try validatedArchive(data)
+        let index = attachmentIndex(archive.state)
         // Never overwrite an existing file before the DB commits; reusable names require identical bytes.
         var newFiles: Set<String> = []
         do {
             for (name, attachment) in index {
-                guard let bytes = archive.attachmentData[name], Int64(bytes.count) == attachment.byteCount,
-                      archive.checksums[name] == Self.digest(bytes) else { throw NestDataError.damagedBackup }
+                guard let bytes = archive.attachmentData[name] else { throw NestDataError.damagedBackup }
                 let destination = url(for: attachment)
                 if FileManager.default.fileExists(atPath: destination.path) {
                     let original = try Data(contentsOf: destination, options: .mappedIfSafe)
@@ -328,6 +356,7 @@ final class NestStore: ObservableObject {
             container.mainContext.rollback()
             throw error
         }
+        revision = UUID()
         state = next
     }
 

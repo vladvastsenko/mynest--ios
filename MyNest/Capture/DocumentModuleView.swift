@@ -38,7 +38,7 @@ struct DocumentModuleView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button { draft = DocumentDraft(record: NestRecord(module: .documents, title: "")) } label: {
                     Label(tr("Add document"), systemImage: "plus")
-                }
+                }.accessibilityIdentifier("document-add")
             }
             ToolbarItem(placement: .secondaryAction) {
                 Picker(tr("Category"), selection: $category) {
@@ -102,10 +102,14 @@ private struct NestDocumentEditor: View {
     @State private var processing = false
     @State private var error: String?
     @State private var scanPage = 1
+    @State private var pdfPageCount = 1
     @State private var receiptReview = false
     @State private var receipt = NestCaptureResult()
+    @State private var stagedReceiptDigest: String?
+    @State private var stagedReceiptAttachmentID: UUID?
     @State private var correction: DocumentScanDraft?
     @State private var ocrLanguage = ""
+    @State private var stockSource: DocumentDraft?
     @State private var newlyImported: [NestAttachment] = []
 
     init(initial: NestRecord) {
@@ -119,14 +123,27 @@ private struct NestDocumentEditor: View {
 
     var body: some View {
         Form { metadata; costs; attachments; recognition; linkedAssets; deleteAction }
+        .scrollDismissesKeyboard(.interactively)
         .disabled(processing)
         .overlay(alignment: .center) { if processing { ProgressView() } }
         .navigationTitle(tr("Document"))
+        .task(id: draft.attachments.first?.id) {
+            scanPage = 1
+            guard let attachment = draft.attachments.first, attachment.contentType == UTType.pdf.identifier else {
+                pdfPageCount = 1
+                return
+            }
+            let url = store.url(for: attachment)
+            let count = await Task.detached(priority: .userInitiated) { PDFDocument(url: url)?.pageCount ?? 0 }.value
+            if !Task.isCancelled { pdfPageCount = max(1, count) }
+        }
         .interactiveDismissDisabled(!newlyImported.isEmpty)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { discardDraftImports(); dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
-                Button(tr("Save")) { save() }.disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draft.attachments.isEmpty || processing)
+                Button(tr("Save")) { save() }
+                    .disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draft.attachments.isEmpty || processing)
+                    .accessibilityIdentifier("document-save")
             }
         }
         .fileImporter(isPresented: $files, allowedContentTypes: [.pdf, .image]) { result in
@@ -176,9 +193,17 @@ private struct NestDocumentEditor: View {
                 Task { await appendOCR(corrected) }
             }
         }
+        .sheet(item: $stockSource) { source in
+            FinanceReceiptStockView(purchase: source.record)
+        }
         .sheet(isPresented: $receiptReview) {
             NestCaptureReview(kind: .receipt, result: $receipt) { output in
                 draft.fields["receipt"] = String(decoding: try JSONEncoder().encode(output.receipt), as: UTF8.self)
+                if let digest = stagedReceiptDigest, let attachment = stagedReceiptAttachmentID,
+                   draft.attachments.first?.id == attachment {
+                    draft.fields["finance.receipt_sha256"] = digest
+                    draft.fields["receiptAttachmentID"] = attachment.uuidString
+                }
                 draft.fields["recognizedText"] = output.text
                 draft.fields["category"] = "receipt"
                 // Suggest receipt amount only when cost is empty; never post it without opt-in.
@@ -201,7 +226,7 @@ private struct NestDocumentEditor: View {
 
     @ViewBuilder private var metadata: some View {
             Section(tr("Document")) {
-                TextField(tr("Name"), text: $draft.title)
+                TextField(tr("Name"), text: $draft.title).accessibilityIdentifier("document-title")
                 Picker(tr("Category"), selection: Binding(get: { draft.fields["category"] ?? "other" },
                                                       set: { draft.fields["category"] = $0 })) {
                     ForEach(NestDocumentCategory.allCases) { Text($0.label(locale: locale)).tag($0.rawValue) }
@@ -238,6 +263,7 @@ private struct NestDocumentEditor: View {
     @ViewBuilder private var attachments: some View {
             Section(tr("Attachments")) {
                 Button(tr("Import PDF or photo from Files"), systemImage: "folder") { files = true }
+                    .accessibilityIdentifier("document-choose-file")
                 PhotosPicker(selection: $photoItem, matching: .images, preferredItemEncoding: .current) {
                     Label(tr("Choose photo"), systemImage: "photo.on.rectangle")
                 }
@@ -265,7 +291,7 @@ private struct NestDocumentEditor: View {
             if let attachment = draft.attachments.first {
                 Section(tr("Recognized text")) {
                     if attachment.contentType == UTType.pdf.identifier {
-                        Stepper(value: $scanPage, in: 1...pageCount(for: attachment)) {
+                        Stepper(value: $scanPage, in: 1...pdfPageCount) {
                             LabeledContent(tr("PDF page"), value: scanPage.formatted())
                         }
                     }
@@ -279,6 +305,11 @@ private struct NestDocumentEditor: View {
                     Button(tr("Correct scan")) { recognize(attachment, correct: true) }
                     TextEditor(text: field("recognizedText")).frame(minHeight: 100).accessibilityLabel(tr("Recognized text"))
                     Button(tr("Review receipt")) { reviewReceipt() }
+                    if let review = initial.fields["receipt"], review == draft.fields["receipt"],
+                       let receipt = try? JSONDecoder().decode(NestReceiptScan.self, from: Data(review.utf8)),
+                       !receipt.lines.isEmpty, !receipt.date.isEmpty {
+                        Button(tr("Add stock from receipt")) { prepareStockSource() }
+                    }
                 }
             }
     }
@@ -328,11 +359,20 @@ private struct NestDocumentEditor: View {
             let currency = currencyText.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
             let defaultCurrency = store.settings.currency
             let useCurrency = currency.isEmpty ? defaultCurrency : currency
-            guard (raw.isEmpty && !draft.addToExpenses) || (NestReceiptScan.amount(raw) != nil
-                && NSLocale.isoCurrencyCodes.contains(useCurrency)) else { throw NestDocumentError.cost }
-            draft.amount = NestReceiptScan.amount(raw)
+            let amount = FinanceRules.money(raw, currency: useCurrency, locale: locale)
+                ?? FinanceRules.money(raw, currency: useCurrency, locale: Locale(identifier: "en_US_POSIX"))
+            guard (raw.isEmpty && !draft.addToExpenses) || amount != nil else { throw NestDocumentError.cost }
+            draft.amount = amount
             draft.currency = draft.amount == nil ? nil : useCurrency
             draft.title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let latest = store.records(in: .documents).first(where: { $0.id == draft.id }) {
+                // Receipt-to-stock commits its marker separately and it must survive editing this sheet.
+                draft.fields["finance.stock_receipt_id"] = latest.fields["finance.stock_receipt_id"]
+            }
+            if draft.fields["receiptAttachmentID"] != draft.attachments.first?.id.uuidString {
+                draft.fields.removeValue(forKey: "finance.receipt_sha256")
+                draft.fields.removeValue(forKey: "receiptAttachmentID")
+            }
             try store.upsert(draft)
             discardDraftImports(keepingSaved: true)
             for attachment in initial.attachments where !draft.attachments.contains(where: { $0.id == attachment.id }) {
@@ -372,10 +412,6 @@ private struct NestDocumentEditor: View {
         }
     }
 
-    private func pageCount(for attachment: NestAttachment) -> Int {
-        max(1, PDFDocument(url: store.url(for: attachment))?.pageCount ?? 0)
-    }
-
     private func recognize(_ attachment: NestAttachment, correct: Bool) {
         let url = store.url(for: attachment)
         let page = scanPage
@@ -409,13 +445,45 @@ private struct NestDocumentEditor: View {
     }
 
     private func reviewReceipt() {
+        guard let attachment = draft.attachments.first else { return }
+        let url = store.url(for: attachment)
         let text = draft.fields["recognizedText"] ?? ""
         let receiptLocale = ocrLanguage.isEmpty ? locale : Locale(identifier: ocrLanguage)
         let review = draft.fields["receipt"].flatMap { try? JSONDecoder().decode(NestReceiptScan.self, from: Data($0.utf8)) }
             ?? NestScanHints.receipt(text, totalLabel: NestCaptureWords.value("Total", locale: receiptLocale),
                                      merchantLabel: NestCaptureWords.value("Merchant", locale: receiptLocale))
-        receipt = NestCaptureResult(text: text, receipt: review)
-        receiptReview = true
+        processing = true
+        Task {
+            defer { processing = false }
+            do {
+                stagedReceiptDigest = try await Task.detached(priority: .userInitiated) { try NestDocumentIO.digest(url) }.value
+                stagedReceiptAttachmentID = attachment.id
+                receipt = NestCaptureResult(text: text, receipt: review)
+                receiptReview = true
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+
+    private func prepareStockSource() {
+        guard var source = store.records(in: .documents).first(where: { $0.id == initial.id }),
+              let attachment = source.attachments.first,
+              !source.fields["receipt", default: ""].isEmpty else { return }
+        let url = store.url(for: attachment)
+        processing = true
+        Task {
+            defer { processing = false }
+            do {
+                let digest: String
+                if let known = source.fields["finance.receipt_sha256"], source.fields["receiptAttachmentID"] == attachment.id.uuidString {
+                    digest = known
+                } else {
+                    digest = try await Task.detached(priority: .userInitiated) { try NestDocumentIO.digest(url) }.value
+                }
+                source.fields["finance.receipt_sha256"] = digest
+                source.fields["finance.receipt_review"] = source.fields["receipt"]
+                stockSource = DocumentDraft(record: source)
+            } catch { self.error = error.localizedDescription }
+        }
     }
 
     private func prepareShare(_ attachment: NestAttachment) {

@@ -1,4 +1,5 @@
 import Foundation
+import CoreFoundation
 
 enum FinanceRules {
     static func parse(_ raw: String, locale: Locale) -> Decimal? {
@@ -12,14 +13,38 @@ enum FinanceRules {
 
     static func money(_ raw: String, currency: String, locale: Locale) -> Decimal? {
         let code = currency.uppercased()
-        guard Locale.commonISOCurrencies.contains(code), let value = parse(raw, locale: locale), value > 0 else { return nil }
-        let format = NumberFormatter()
-        format.numberStyle = .currency
-        format.currencyCode = code
+        guard NSLocale.isoCurrencyCodes.contains(code), let value = parse(raw, locale: locale), value > 0 else { return nil }
+        guard let digits = currencyFractionDigits(code) else { return nil }
         var rounded = Decimal()
         var copy = value
-        NSDecimalRound(&rounded, &copy, format.maximumFractionDigits, .plain)
+        NSDecimalRound(&rounded, &copy, digits, .plain)
         return rounded == value ? value : nil
+    }
+
+    static func currencyFractionDigits(_ currency: String) -> Int? {
+        var digits: Int32 = 0
+        var increment = 0.0
+        guard CFNumberFormatterGetDecimalInfoForCurrencyCode(currency as CFString, &digits, &increment),
+              (0...4).contains(digits) else { return nil }
+        return Int(digits)
+    }
+
+    static func display(_ value: Decimal, locale: Locale, currency: String? = nil) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = locale
+        if let currency {
+            formatter.numberStyle = .currency
+            formatter.currencyCode = currency
+            if let digits = currencyFractionDigits(currency) {
+                formatter.minimumFractionDigits = digits
+                formatter.maximumFractionDigits = digits
+            }
+        } else {
+            formatter.numberStyle = .decimal
+            formatter.maximumFractionDigits = 8
+        }
+        let number = NSDecimalNumber(decimal: value)
+        return formatter.string(from: number) ?? number.stringValue
     }
 
     static func wire(_ value: Decimal) -> String { NSDecimalNumber(decimal: value).stringValue }

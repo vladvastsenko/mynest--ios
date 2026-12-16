@@ -46,6 +46,8 @@
 "Correct scan" = "Beolvasás javítása";
 "Delete document" = "Törlés";
 "Delete document?" = "Törli ezt a bejegyzést?";
+"Check the receipt values." = "Ellenőrizze a mezőket";
+"Add stock from receipt" = "Nyugta hozzáadása a készlethez";
 "Save" = "Mentés";
 "Delete" = "Törlés";
 "Cancel" = "Vissza";

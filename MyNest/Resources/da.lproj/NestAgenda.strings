@@ -27,7 +27,7 @@
 "cancel" = "Tilbage";
 "commerce_catalog" = "Populære abonnementer";
 "commerce_debug_free" = "Gratis med annoncer";
-"commerce_debug_lock" = "Kun test-APK. Bekræft enhedsgodkendelse. Simulering opretter intet køb.";
+"commerce_debug_lock" = "Bekræft enhedsgodkendelse. Simulering opretter intet køb.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "System";
 "commerce_debug_title" = "Udviklertesttilstand";

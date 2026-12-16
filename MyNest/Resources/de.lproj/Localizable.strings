@@ -58,3 +58,4 @@
 "free_needs_internet" = "Die Gratisversion benötigt Internet.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Diesen Eintrag löschen?";
+"error.restoreDestinationChanged" = "Wiederherstellung fehlgeschlagen. Bestehende Daten wurden nicht ersetzt.";

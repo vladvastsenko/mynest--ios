@@ -58,3 +58,4 @@
 "free_needs_internet" = "Tasuta versioon vajab internetti.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Kustuta see kirje?";
+"error.restoreDestinationChanged" = "Taastamine ebaõnnestus. Olemasolevaid andmeid ei asendatud.";

@@ -58,3 +58,4 @@
 "free_needs_internet" = "Gratisversionen kräver internet.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Ta bort posten?";
+"error.restoreDestinationChanged" = "Återställning misslyckades. Befintliga data ersattes inte.";

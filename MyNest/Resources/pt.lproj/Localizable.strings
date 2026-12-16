@@ -58,3 +58,4 @@
 "free_needs_internet" = "A versão gratuita requer Internet.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Eliminar este registo?";
+"error.restoreDestinationChanged" = "Falha no restauro. Os dados existentes não foram substituídos.";

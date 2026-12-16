@@ -27,7 +27,7 @@
 "cancel" = "Terug";
 "commerce_catalog" = "Populaire abonnementen";
 "commerce_debug_free" = "Gratis met advertenties";
-"commerce_debug_lock" = "Alleen test-APK. Bevestig apparaatauthenticatie. Simulatie maakt geen aankoop.";
+"commerce_debug_lock" = "Bevestig apparaatauthenticatie. Simulatie maakt geen aankoop.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Systeem";
 "commerce_debug_title" = "Ontwikkelaarstestmodus";

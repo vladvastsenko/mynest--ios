@@ -27,7 +27,7 @@
 "cancel" = "Tagasi";
 "commerce_catalog" = "Populaarsed tellimused";
 "commerce_debug_free" = "Tasuta reklaamidega";
-"commerce_debug_lock" = "Ainult test-APK. Kinnita seadme autentimine. Simulatsioon ei loo ostu.";
+"commerce_debug_lock" = "Kinnita seadme autentimine. Simulatsioon ei loo ostu.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Süsteemne";
 "commerce_debug_title" = "Arendaja testrežiim";

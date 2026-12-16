@@ -58,7 +58,7 @@ struct NestSettings: Codable, Equatable {
 }
 
 enum NestDataError: LocalizedError {
-    case invalidRecord, invalidFile, fileTooLarge, damagedBackup, futureVersion, limitExceeded
+    case invalidRecord, invalidFile, fileTooLarge, damagedBackup, futureVersion, limitExceeded, restoreDestinationChanged
     var errorDescription: String? {
         switch self {
         case .invalidRecord: String(localized: "error.invalidRecord")
@@ -67,6 +67,7 @@ enum NestDataError: LocalizedError {
         case .damagedBackup: String(localized: "error.damagedBackup")
         case .futureVersion: String(localized: "error.futureVersion")
         case .limitExceeded: String(localized: "error.limitExceeded")
+        case .restoreDestinationChanged: String(localized: "error.restoreDestinationChanged")
         }
     }
 }

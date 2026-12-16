@@ -58,3 +58,4 @@
 "free_needs_internet" = "Для Free необходимо подключение к интернету.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Удалить эту запись?";
+"error.restoreDestinationChanged" = "Ошибка восстановления. Текущие данные не заменены.";

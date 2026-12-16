@@ -78,7 +78,7 @@ enum HouseholdPDF {
                     if row.module == .belongings && row.householdKind == "record" {
                         for asset in row.attachments { addImage(asset) }
                         let linked = Set(row.h("documentIDs").split(separator: ",").map(String.init))
-                        for document in documents where linked.contains(document.id.uuidString) {
+                        for document in documents where linked.contains(document.id.uuidString) || HouseholdRules.documentLinkIDs(document).contains(row.id.uuidString) {
                             append(document.title, font: body)
                             for asset in document.attachments { addImage(asset) }
                         }

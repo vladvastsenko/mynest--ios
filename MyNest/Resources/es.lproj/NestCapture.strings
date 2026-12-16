@@ -46,6 +46,8 @@
 "Correct scan" = "Corregir escaneo";
 "Delete document" = "Eliminar";
 "Delete document?" = "¿Eliminar este registro?";
+"Check the receipt values." = "Revisa los campos";
+"Add stock from receipt" = "Añadir recibo a existencias";
 "Save" = "Guardar";
 "Delete" = "Eliminar";
 "Cancel" = "Atrás";

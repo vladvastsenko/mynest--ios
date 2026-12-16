@@ -146,7 +146,14 @@ struct HouseholdModuleView: View {
 
     private func remove(_ row: NestRecord) {
         let linked = HouseholdRules.children(of: row, records).filter { row.module != .maintenance || $0.householdKind != "careLog" }
-        do { try store.transact(upserting: [], deleting: linked + [row]) }
+        let docs = row.module == .belongings ? store.records(in: .documents).compactMap { document -> NestRecord? in
+            var related = HouseholdRules.documentLinkIDs(document)
+            guard related.remove(row.id.uuidString) != nil else { return nil }
+            var changed = document
+            changed.fields["linkedItems"] = related.sorted().joined(separator: ",")
+            return changed
+        } : []
+        do { try store.transact(upserting: docs, deleting: linked + [row]) }
         catch { self.error = t("The change could not be saved.") }
         deleting = nil
     }
@@ -214,7 +221,7 @@ private struct HouseholdDetail: View {
                     }
                 }
                 .navigationTitle(row.title)
-                .toolbar { Button(t("Edit")) { draft = HouseholdDraft(record: row) } }
+                .toolbar { Button(t("Edit")) { draft = HouseholdDraft(record: row) }.accessibilityIdentifier("household-edit") }
                 .sheet(isPresented: $showLinks) { HouseholdDocumentLinks(record: row) }
             } else {
                 ContentUnavailableView(t("This record is no longer available."), systemImage: "tray")
@@ -349,7 +356,9 @@ private struct HouseholdDetail: View {
 
     private func linkedDocuments(_ row: NestRecord) -> [NestRecord] {
         let ids = Set(row.h("documentIDs").split(separator: ",").map(String.init))
-        return store.records(in: .documents).filter { ids.contains($0.id.uuidString) }
+        return store.records(in: .documents).filter {
+            ids.contains($0.id.uuidString) || (row.module == .belongings && HouseholdRules.documentLinkIDs($0).contains(row.id.uuidString))
+        }
     }
 
     private func display(_ row: NestRecord, _ field: HouseholdField) -> String {
@@ -517,7 +526,13 @@ private struct HouseholdRecordForm: View {
             NestCaptureButton(kind: .label) { result in
                 let value = result.serialNumber
                 if !value.isEmpty { draft.fields["serialNumber"] = value }
-                if let attached = try result.withPhotoURL({ try store.importAttachment(from: $0, contentType: UTType.jpeg.identifier) }) { add(attached) }
+                if !result.model.isEmpty { draft.fields["model"] = result.model }
+                if let image = result.photo {
+                    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
+                    defer { try? FileManager.default.removeItem(at: url) }
+                    try image.write(to: url, options: [.atomic, .completeFileProtection])
+                    add(try store.importAttachment(from: url, contentType: UTType.jpeg.identifier))
+                }
             }
         }
         if draft.module == .stock, draft.householdKind == "record" {
@@ -726,6 +741,7 @@ private struct HouseholdDocumentLinks: View {
     @Environment(\.dismiss) private var dismiss
     @State private var IDs: Set<String>
     @State private var error = false
+    @State private var loaded = false
     let record: NestRecord
 
     init(record: NestRecord) {
@@ -742,13 +758,40 @@ private struct HouseholdDocumentLinks: View {
                     }))
                 }
             }.navigationTitle(t("Link documents"))
+                .onAppear {
+                    guard !loaded else { return }
+                    loaded = true
+                    if record.module == .belongings {
+                        IDs.formUnion(store.records(in: .documents).filter {
+                            HouseholdRules.documentLinkIDs($0).contains(record.id.uuidString)
+                        }.map { $0.id.uuidString })
+                    }
+                }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(t("Cancel")) { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
                         Button(t("Save")) {
                             guard var row = store.records(in: record.module).first(where: { $0.id == record.id }) else { error = true; return }
-                            row.fields["documentIDs"] = IDs.sorted().joined(separator: ",")
-                            do { try store.upsert(row); dismiss() } catch { self.error = true }
+                            do {
+                                if row.module == .belongings {
+                                    row.fields.removeValue(forKey: "documentIDs")
+                                    let changes = store.records(in: .documents).compactMap { document -> NestRecord? in
+                                        var related = HouseholdRules.documentLinkIDs(document)
+                                        let wasLinked = related.contains(row.id.uuidString)
+                                        let shouldLink = IDs.contains(document.id.uuidString)
+                                        guard wasLinked != shouldLink else { return nil }
+                                        if shouldLink { related.insert(row.id.uuidString) } else { related.remove(row.id.uuidString) }
+                                        var updated = document
+                                        updated.fields["linkedItems"] = related.sorted().joined(separator: ",")
+                                        return updated
+                                    }
+                                    try store.transact(upserting: changes + [row], deleting: [])
+                                } else {
+                                    row.fields["documentIDs"] = IDs.sorted().joined(separator: ",")
+                                    try store.upsert(row)
+                                }
+                                dismiss()
+                            } catch { self.error = true }
                         }
                     }
                 }

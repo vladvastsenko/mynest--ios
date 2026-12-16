@@ -46,6 +46,8 @@
 "Correct scan" = "Ret scanning";
 "Delete document" = "Slet";
 "Delete document?" = "Slet denne post?";
+"Check the receipt values." = "Kontrollér felterne";
+"Add stock from receipt" = "Føj kvittering til lager";
 "Save" = "Gem";
 "Delete" = "Slet";
 "Cancel" = "Tilbage";

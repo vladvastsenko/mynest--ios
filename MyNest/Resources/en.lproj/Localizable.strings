@@ -58,3 +58,4 @@
 "free_needs_internet" = "Free requires an internet connection.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Delete this record?";
+"error.restoreDestinationChanged" = "Restore failed. Existing data was not replaced.";

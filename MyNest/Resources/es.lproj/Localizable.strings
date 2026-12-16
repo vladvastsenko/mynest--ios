@@ -58,3 +58,4 @@
 "free_needs_internet" = "La versión gratuita requiere Internet.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "¿Eliminar este registro?";
+"error.restoreDestinationChanged" = "Error de restauración. Los datos existentes no se reemplazaron.";

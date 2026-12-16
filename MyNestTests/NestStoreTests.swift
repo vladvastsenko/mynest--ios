@@ -30,10 +30,30 @@ final class NestStoreTests: XCTestCase {
         let store = try NestStore(folder: folder)
         try store.upsert(NestRecord(module: .shopping, title: "Tea"))
         let archive = try store.backupData()
-        XCTAssertThrowsError(try store.restoreBackup(Data("garbage".utf8)))
+        XCTAssertThrowsError(try store.prepareBackupRestore()(Data("garbage".utf8)))
         XCTAssertEqual(store.records(in: .shopping).map(\.title), ["Tea"])
         try store.upsert(NestRecord(module: .shopping, title: "Coffee"))
-        try store.restoreBackup(archive)
+        try store.prepareBackupRestore()(archive)
         XCTAssertEqual(store.records(in: .shopping).map(\.title), ["Tea"])
+    }
+    @MainActor func testRestoreRejectsStaleHouseholdAndConcurrentEdits() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try NestStore(folder: folder)
+        let first = store.activeHouseholdID
+        try store.upsert(NestRecord(module: .shopping, title: "First home"))
+        let archive = try store.backupData()
+        let other = NestHousehold(name: "Other")
+        try store.saveHousehold(other)
+        let confirmed = store.prepareBackupRestore()
+        try store.selectHousehold(other.id)
+        try store.upsert(NestRecord(module: .shopping, title: "Second home"))
+        XCTAssertThrowsError(try confirmed(archive))
+        XCTAssertEqual(store.records(in: .shopping).map(\.title), ["Second home"])
+        try store.selectHousehold(first)
+        let confirmedAgain = store.prepareBackupRestore()
+        try store.upsert(NestRecord(module: .shopping, title: "Newer entry"))
+        XCTAssertThrowsError(try confirmedAgain(archive))
+        XCTAssertEqual(Set(store.records(in: .shopping).map(\.title)), Set(["First home", "Newer entry"]))
     }
 }

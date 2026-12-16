@@ -27,7 +27,7 @@
 "cancel" = "Takaisin";
 "commerce_catalog" = "Suositut tilaukset";
 "commerce_debug_free" = "Ilmainen mainoksilla";
-"commerce_debug_lock" = "Vain testi-APK. Vahvista laitteen tunnistus. Simulaatio ei luo ostosta.";
+"commerce_debug_lock" = "Vahvista laitteen tunnistus. Simulaatio ei luo ostosta.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Järjestelmä";
 "commerce_debug_title" = "Kehittäjän testitila";

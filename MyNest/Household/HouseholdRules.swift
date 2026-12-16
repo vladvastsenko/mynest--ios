@@ -134,6 +134,10 @@ enum HouseholdRules {
         return (row, Array(pending.dropFirst()))
     }
 
+    static func documentLinkIDs(_ document: NestRecord) -> Set<String> {
+        Set(document.h("linkedItems").split(separator: ",").map(String.init))
+    }
+
     static func children(of parent: NestRecord, _ records: [NestRecord]) -> [NestRecord] {
         records.filter { $0.h("parentID") == parent.id.uuidString }
     }

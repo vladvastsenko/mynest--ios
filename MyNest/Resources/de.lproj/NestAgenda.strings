@@ -27,7 +27,7 @@
 "cancel" = "Zurück";
 "commerce_catalog" = "Beliebte Abonnements";
 "commerce_debug_free" = "Gratis mit Werbung";
-"commerce_debug_lock" = "Nur Test-APK. Geräteauthentifizierung bestätigen. Simulation erzeugt keinen Kauf.";
+"commerce_debug_lock" = "Geräteauthentifizierung bestätigen. Simulation erzeugt keinen Kauf.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "System";
 "commerce_debug_title" = "Entwicklertestmodus";

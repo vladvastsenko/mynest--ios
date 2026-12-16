@@ -58,3 +58,4 @@
 "free_needs_internet" = "Versiunea gratuită necesită internet.";
 "reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Ștergi această înregistrare?";
+"error.restoreDestinationChanged" = "Restaurare eșuată. Datele existente nu au fost înlocuite.";

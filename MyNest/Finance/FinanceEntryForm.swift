@@ -54,7 +54,7 @@ struct FinanceEntryForm: View {
                         TextField(tr("amount"), text: $amount).keyboardType(.decimalPad)
                         Picker(tr("currency"), selection: $currency) {
                             Text(localeCurrency).tag("")
-                            ForEach(Locale.commonISOCurrencies.sorted(), id: \.self) { Text($0).tag($0) }
+                            ForEach(NSLocale.isoCurrencyCodes.sorted(), id: \.self) { Text($0).tag($0) }
                         }
                     }
                 }
@@ -141,7 +141,7 @@ struct FinanceEntryForm: View {
         let receipt = output.receipt
         if draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft.title = receipt.merchant }
         if let scannedDate = FinanceRules.date(receipt.date) { day = scannedDate }
-        if !receipt.currency.isEmpty, Locale.commonISOCurrencies.contains(receipt.currency) { currency = receipt.currency }
+        if !receipt.currency.isEmpty, NSLocale.isoCurrencyCodes.contains(receipt.currency) { currency = receipt.currency }
         if !receipt.total.isEmpty { amount = receipt.total.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".") }
         if let json = try? JSONEncoder().encode(receipt), let value = String(data: json, encoding: .utf8) {
             draft.fields["finance.receipt_review"] = value
@@ -237,15 +237,7 @@ struct FinanceMeterView: View {
                 }
                 Section(tr("readings")) {
                     if readings.isEmpty { Text(tr("empty")).foregroundStyle(.secondary) }
-                    ForEach(Array(readings.reversed())) { row in
-                        Button { reading = row } label: {
-                            VStack(alignment: .leading) {
-                                Text(row.fields[Field.date, default: ""])
-                                let value = decimal(row)?.formatted(.number.locale(locale)) ?? "–"
-                                Text(value + " " + meter.fields[Field.unit, default: ""]).foregroundStyle(.secondary)
-                            }
-                        }.swipeActions { Button(tr("delete"), role: .destructive) { removing = row } }
-                    }
+                    ForEach(Array(readings.reversed())) { row in readingRow(row) }
                 }
             }
             .navigationTitle(meter.title)
@@ -273,6 +265,19 @@ struct FinanceMeterView: View {
             }
             .alert(tr("error"), isPresented: $error) { Button(tr("ok"), role: .cancel) {} } message: { Text(tr("failure")) }
         }
+    }
+
+    private func readingRow(_ row: NestRecord) -> some View {
+        let recorded = row.fields[Field.date, default: ""]
+        let value = decimal(row).map { FinanceRules.display($0, locale: locale) } ?? "–"
+        let unit = meter.fields[Field.unit, default: ""]
+        let formatted = [value, unit].filter { !$0.isEmpty }.joined(separator: " ")
+        return Button { reading = row } label: {
+            VStack(alignment: .leading) {
+                Text(recorded)
+                Text(formatted).foregroundStyle(.secondary)
+            }
+        }.swipeActions { Button(tr("delete"), role: .destructive) { removing = row } }
     }
 
     private func decimal(_ row: NestRecord) -> Decimal? {
