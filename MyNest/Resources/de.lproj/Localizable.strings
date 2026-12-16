@@ -52,3 +52,9 @@
 "theme" = "Design";
 "units" = "Einheiten";
 "upcoming" = "Anstehende Ereignisse";
+"households" = "Haushalte";
+"addHousehold" = "Haushalte";
+"delete" = "Löschen";
+"free_needs_internet" = "Die Gratisversion benötigt Internet.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Diesen Eintrag löschen?";

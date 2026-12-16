@@ -52,3 +52,9 @@
 "theme" = "Motyw";
 "units" = "Jednostki";
 "upcoming" = "Nadchodzące wydarzenia";
+"households" = "Gospodarstwa domowe";
+"addHousehold" = "Gospodarstwa domowe";
+"delete" = "Usuń";
+"free_needs_internet" = "Wersja bezpłatna wymaga internetu.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Usunąć ten wpis?";

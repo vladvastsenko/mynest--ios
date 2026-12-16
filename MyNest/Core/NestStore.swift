@@ -45,6 +45,7 @@ final class NestStore: ObservableObject {
     private let row: NestDatabaseSnapshot
     private let encoder = JSONEncoder()
     var records: [NestRecord] { state.byHousehold[state.activeID] ?? [] }
+    var reminderRecords: [NestRecord] { state.byHousehold.values.flatMap { $0 } }
     var settings: NestSettings { state.settings }
     var households: [NestHousehold] { state.households }
     var activeHouseholdID: UUID { state.activeID }
@@ -73,8 +74,10 @@ final class NestStore: ObservableObject {
         self.container = container
         let saved = try context.fetch(FetchDescriptor<NestDatabaseSnapshot>())
         if let existing = saved.first {
-            guard saved.count == 1, existing.key == "state" else { throw NestDataError.damagedBackup }
-            let decoded = try JSONDecoder().decode(NestDatabaseState.self, from: existing.payload)
+            guard saved.count == 1, existing.key.hasPrefix("state:"),
+                  UUID(uuidString: String(existing.key.dropFirst(6))) != nil else { throw NestDataError.damagedBackup }
+            let clear = try NestLocalStoreCipher.open(existing.payload, account: existing.key)
+            let decoded = try JSONDecoder().decode(NestDatabaseState.self, from: clear)
             guard decoded.version <= NestDatabaseState.currentVersion else { throw NestDataError.futureVersion }
             try Self.validate(decoded)
             state = decoded
@@ -82,7 +85,9 @@ final class NestStore: ObservableObject {
         } else {
             let initial = NestDatabaseState()
             state = initial
-            let fresh = NestDatabaseSnapshot(key: "state", payload: try JSONEncoder().encode(initial))
+            let account = "state:" + UUID().uuidString
+            let sealed = try NestLocalStoreCipher.seal(JSONEncoder().encode(initial), allowKeyCreation: true, account: account)
+            let fresh = NestDatabaseSnapshot(key: account, payload: sealed)
             row = fresh
             context.insert(fresh)
             try context.save()
@@ -116,6 +121,19 @@ final class NestStore: ObservableObject {
             next.households.append(household)
         }
         try save(next)
+    }
+
+    func deleteHousehold(_ household: NestHousehold) throws {
+        guard households.count > 1, households.contains(where: { $0.id == household.id }) else {
+            throw NestDataError.invalidRecord
+        }
+        let previous = Set(attachmentIndex(state).keys)
+        var next = state
+        next.households.removeAll { $0.id == household.id }
+        next.byHousehold.removeValue(forKey: household.id)
+        if next.activeID == household.id { next.activeID = next.households[0].id }
+        try save(next)
+        prune(previous.subtracting(attachmentIndex(next).keys))
     }
 
     func upsert(_ record: NestRecord) throws { try transact(upserting: [record], deleting: []) }
@@ -272,7 +290,12 @@ final class NestStore: ObservableObject {
 
     func eraseAllData() throws {
         let previous = Set(attachmentIndex(state).keys)
-        try save(NestDatabaseState())
+        let previousKey = row.key
+        let freshKey = "state:" + UUID().uuidString
+        do { try save(NestDatabaseState(), freshKey: freshKey) }
+        catch { try? NestLocalStoreCipher.eraseKey(account: freshKey); throw error }
+        try NestLocalStoreCipher.eraseKey(account: previousKey)
+        UserDefaults.standard.removeObject(forKey: NestSecurity.lockPreference)
         prune(previous)
         for file in try FileManager.default.contentsOfDirectory(at: attachmentRoot, includingPropertiesForKeys: nil) {
             try FileManager.default.removeItem(at: file)
@@ -286,13 +309,15 @@ final class NestStore: ObservableObject {
         }
     }
 
-    private func save(_ next: NestDatabaseState) throws {
+    private func save(_ next: NestDatabaseState, freshKey: String? = nil) throws {
         try Self.validate(next)
         for attachment in attachmentIndex(next).values {
             let attrs = try? FileManager.default.attributesOfItem(atPath: url(for: attachment).path)
             guard (attrs?[.size] as? NSNumber)?.int64Value == attachment.byteCount else { throw NestDataError.invalidFile }
         }
-        let value = try encoder.encode(next)
+        let account = freshKey ?? row.key
+        let value = try NestLocalStoreCipher.seal(encoder.encode(next), allowKeyCreation: freshKey != nil, account: account)
+        row.key = account
         row.payload = value
         do {
             try container.mainContext.save()
@@ -311,6 +336,8 @@ final class NestStore: ObservableObject {
               data.settings.userName.count <= 200,
               data.settings.language.map({ NestText.languages.contains($0) }) ?? true,
               ["system", "light", "dark"].contains(data.settings.theme),
+              ["metric", "imperial"].contains(data.settings.units),
+              Set(data.settings.dashboard).count == data.settings.dashboard.count,
               NSLocale.isoCurrencyCodes.contains(data.settings.currency) else { throw NestDataError.invalidRecord }
         var globalAttachment: [String: NestAttachment] = [:]
         for rows in data.byHousehold.values {

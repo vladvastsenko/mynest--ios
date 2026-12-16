@@ -52,3 +52,9 @@
 "theme" = "Tema";
 "units" = "Enheter";
 "upcoming" = "Kommende hendelser";
+"households" = "Husholdninger";
+"addHousehold" = "Husholdninger";
+"delete" = "Slett";
+"free_needs_internet" = "Gratisversjonen krever internett.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Slette denne oppføringen?";

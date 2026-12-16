@@ -52,3 +52,9 @@
 "theme" = "Тема";
 "units" = "Единици";
 "upcoming" = "Предстоящи събития";
+"households" = "Домакинства";
+"addHousehold" = "Домакинства";
+"delete" = "Изтрий";
+"free_needs_internet" = "Безплатната версия изисква интернет.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Да се изтрие ли записът?";

@@ -52,3 +52,9 @@
 "theme" = "Tema";
 "units" = "Enheder";
 "upcoming" = "Kommende begivenheder";
+"households" = "Husstande";
+"addHousehold" = "Husstande";
+"delete" = "Slet";
+"free_needs_internet" = "Gratisversionen kræver internet.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Slet denne post?";

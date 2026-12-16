@@ -52,3 +52,9 @@
 "theme" = "Thema";
 "units" = "Eenheden";
 "upcoming" = "Komende gebeurtenissen";
+"households" = "Huishoudens";
+"addHousehold" = "Huishoudens";
+"delete" = "Verwijderen";
+"free_needs_internet" = "De gratis versie vereist internet.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Dit item verwijderen?";

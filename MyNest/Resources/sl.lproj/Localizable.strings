@@ -52,3 +52,9 @@
 "theme" = "Tema";
 "units" = "Enote";
 "upcoming" = "Prihajajoči dogodki";
+"households" = "Gospodinjstva";
+"addHousehold" = "Gospodinjstva";
+"delete" = "Izbriši";
+"free_needs_internet" = "Brezplačna različica zahteva internet.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Izbrisati ta zapis?";

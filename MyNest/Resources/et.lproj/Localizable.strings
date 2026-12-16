@@ -52,3 +52,9 @@
 "theme" = "Teema";
 "units" = "Ühikud";
 "upcoming" = "Tulevased sündmused";
+"households" = "Majapidamised";
+"addHousehold" = "Majapidamised";
+"delete" = "Kustuta";
+"free_needs_internet" = "Tasuta versioon vajab internetti.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Kustuta see kirje?";

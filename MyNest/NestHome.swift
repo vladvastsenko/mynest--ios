@@ -2,6 +2,7 @@ import SwiftUI
 
 struct NestHome: View {
     @EnvironmentObject private var store: NestStore
+    @EnvironmentObject private var commerce: NestCommerce
     @Environment(\.locale) private var locale
     @State private var showSettings = false
     @State private var search = ""
@@ -18,7 +19,12 @@ struct NestHome: View {
                             Text("tagline").foregroundStyle(.secondary)
                         }
                     }
-                    #if MYNEST_FULL
+                    if !commerce.canWork {
+                        Label(NestText.value("free_needs_internet", locale: locale),
+                              systemImage: "wifi.slash")
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(10)
+                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    }
                     NestHomeCalendar()
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 145), spacing: 12)], spacing: 12) {
                         ForEach(shownModules) { module in
@@ -38,9 +44,9 @@ struct NestHome: View {
                                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("home-module-\(module.rawValue)")
                         }
                     }
-                    #endif
                 }.frame(maxWidth: 1000).padding(20).frame(maxWidth: .infinity)
             }
             .navigationTitle("my_home")
@@ -50,15 +56,12 @@ struct NestHome: View {
                         .accessibilityIdentifier("homeSettings")
                 }
             }
-            #if MYNEST_FULL
             .searchable(text: $search, prompt: Text("search"))
             .navigationDestination(for: NestModule.self, destination: destination)
-            #endif
             .sheet(isPresented: $showSettings) { NavigationStack { NestSettingsView() } }
         }
     }
 
-    #if MYNEST_FULL
     private var shownModules: [NestModule] {
         let ordered = store.settings.dashboard + NestModule.homeOrder.filter { !store.settings.dashboard.contains($0) }
         return ordered.filter {
@@ -68,6 +71,18 @@ struct NestHome: View {
     }
 
     @ViewBuilder private func destination(_ module: NestModule) -> some View {
+        if !commerce.canWork && module != .subscriptions {
+            List {
+                Label(NestText.value("free_needs_internet", locale: locale), systemImage: "wifi.slash")
+                NavigationLink("module.subscriptions") { NestSubscriptionsView() }
+            }
+            .navigationTitle(NestText.value(module.key, locale: locale))
+        } else {
+            moduleView(module)
+        }
+    }
+
+    @ViewBuilder private func moduleView(_ module: NestModule) -> some View {
         switch module {
         case .calendar: NestCalendarView()
         case .subscriptions: NestSubscriptionsView()
@@ -76,16 +91,20 @@ struct NestHome: View {
         case .belongings, .transport, .stock, .maintenance, .medicine, .pets: HouseholdModuleView(module: module)
         }
     }
-    #endif
 }
 
 struct NestSettingsView: View {
     @EnvironmentObject private var store: NestStore
+    @EnvironmentObject private var commerce: NestCommerce
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var failed = false
     @State private var eraseOpen = false
+    @State private var householdEditor = false
+    @State private var householdName = ""
+    @State private var householdDelete: NestHousehold?
+    @State private var remindersFailed = false
 
     var body: some View {
         Form {
@@ -113,7 +132,6 @@ struct NestSettingsView: View {
                     ForEach(["metric", "imperial"], id: \.self) { Text(NestText.value($0, locale: locale)).tag($0) }
                 }
             }
-            #if MYNEST_FULL
             Section("dashboard_settings") {
                 ForEach(store.settings.dashboard.filter { $0 != .calendar }) { module in
                     HStack {
@@ -127,7 +145,24 @@ struct NestSettingsView: View {
                 }
                 Button("reset_layout") { save { $0.dashboard = NestModule.homeOrder; $0.hidden = [] } }
             }
-            #endif
+            profiles
+            NestSecuritySettingsView()
+            NestBackupSettingsView(export: store.backupData, restore: store.restoreBackup,
+                                   canExport: commerce.isPremium, canRestore: commerce.canWork)
+            Section {
+                Button("reminderPermission") {
+                    Task {
+                        do {
+                            if try await NestReminderScheduler.shared.requestAuthorization() {
+                                await NestReminderScheduler.shared.reconcile(
+                                    NestReminder.build(from: store.reminderRecords),
+                                    message: NestText.value("calendar_reminder", locale: locale, table: "NestAgenda")
+                                )
+                            } else { remindersFailed = true }
+                        } catch { remindersFailed = true }
+                    }
+                }
+            }
             Section("local_only") {
                 Button("eraseAll", role: .destructive) { eraseOpen = true }
             }
@@ -135,12 +170,59 @@ struct NestSettingsView: View {
         .navigationTitle("settings")
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("done") { dismiss() } } }
         .onAppear { name = store.settings.userName }
+        .alert("name", isPresented: $householdEditor) {
+            TextField("name", text: $householdName)
+            Button("save") {
+                do {
+                    let profile = NestHousehold(name: householdName)
+                    try store.saveHousehold(profile)
+                    try store.selectHousehold(profile.id)
+                } catch { failed = true }
+            }
+            Button("cancel", role: .cancel) {}
+        }
+        .confirmationDialog("deleteHouseholdConfirm", isPresented: Binding(get: { householdDelete != nil },
+            set: { if !$0 { householdDelete = nil } }), titleVisibility: .visible) {
+            Button("delete", role: .destructive) {
+                if let profile = householdDelete {
+                    do { try store.deleteHousehold(profile) } catch { failed = true }
+                }
+                householdDelete = nil
+            }
+            Button("cancel", role: .cancel) { householdDelete = nil }
+        }
+        .alert("save_failed", isPresented: $remindersFailed) { Button("cancel", role: .cancel) {} }
         .alert("save_failed", isPresented: $failed) { Button("cancel", role: .cancel) {} }
         .confirmationDialog("eraseAllConfirm", isPresented: $eraseOpen, titleVisibility: .visible) {
             Button("eraseAll", role: .destructive) {
                 do { try store.eraseAllData(); dismiss() } catch { failed = true }
             }
             Button("cancel", role: .cancel) {}
+        }
+    }
+
+    private var profiles: some View {
+        Section("households") {
+            ForEach(store.households) { profile in
+                HStack {
+                    Button {
+                        do { try store.selectHousehold(profile.id) } catch { failed = true }
+                    } label: {
+                        if profile.name.isEmpty { Text("my_home") } else { Text(profile.name) }
+                        if profile.id == store.activeHouseholdID { Image(systemName: "checkmark") }
+                    }
+                    .buttonStyle(.borderless)
+                    Spacer()
+                    if commerce.hasVerifiedPremium && store.households.count > 1 {
+                        Button(role: .destructive) { householdDelete = profile } label: {
+                            Label("delete", systemImage: "trash").labelStyle(.iconOnly)
+                        }.buttonStyle(.borderless)
+                    }
+                }
+            }
+            if commerce.isPremium {
+                Button("addHousehold") { householdName = ""; householdEditor = true }
+            }
         }
     }
 

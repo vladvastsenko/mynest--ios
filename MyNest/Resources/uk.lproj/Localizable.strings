@@ -52,3 +52,9 @@
 "theme" = "Тема";
 "units" = "Одиниці";
 "upcoming" = "Найближчі події";
+"households" = "Домогосподарства";
+"addHousehold" = "Домогосподарства";
+"delete" = "Видалити";
+"free_needs_internet" = "Для Free потрібне підключення до інтернету.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Видалити цей запис?";

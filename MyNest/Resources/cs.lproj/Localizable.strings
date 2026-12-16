@@ -52,3 +52,9 @@
 "theme" = "Motiv";
 "units" = "Jednotky";
 "upcoming" = "Nadcházející události";
+"households" = "Domácnosti";
+"addHousehold" = "Domácnosti";
+"delete" = "Smazat";
+"free_needs_internet" = "Bezplatná verze vyžaduje internet.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Smazat tento záznam?";

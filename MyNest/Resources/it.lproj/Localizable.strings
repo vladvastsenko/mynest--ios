@@ -52,3 +52,9 @@
 "theme" = "Tema";
 "units" = "Unità";
 "upcoming" = "Prossimi eventi";
+"households" = "Abitazioni";
+"addHousehold" = "Abitazioni";
+"delete" = "Elimina";
+"free_needs_internet" = "La versione gratuita richiede Internet.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Eliminare questa voce?";

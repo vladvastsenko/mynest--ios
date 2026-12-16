@@ -52,3 +52,9 @@
 "theme" = "Θέμα";
 "units" = "Μονάδες";
 "upcoming" = "Προσεχείς εκδηλώσεις";
+"households" = "Νοικοκυριά";
+"addHousehold" = "Νοικοκυριά";
+"delete" = "Διαγραφή";
+"free_needs_internet" = "Η δωρεάν έκδοση απαιτεί διαδίκτυο.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Διαγραφή αυτής της εγγραφής;";

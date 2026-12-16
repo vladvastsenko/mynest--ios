@@ -52,3 +52,9 @@
 "theme" = "Theme";
 "units" = "Units";
 "upcoming" = "Upcoming events";
+"households" = "Households";
+"addHousehold" = "Households";
+"delete" = "Delete";
+"free_needs_internet" = "Free requires an internet connection.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Delete this record?";

@@ -52,3 +52,9 @@
 "theme" = "Tema";
 "units" = "Vienetai";
 "upcoming" = "Artimiausi įvykiai";
+"households" = "Namų ūkiai";
+"addHousehold" = "Namų ūkiai";
+"delete" = "Ištrinti";
+"free_needs_internet" = "Nemokamai versijai reikia interneto.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Ištrinti šį įrašą?";

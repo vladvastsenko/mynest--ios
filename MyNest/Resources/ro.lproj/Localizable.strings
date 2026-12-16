@@ -52,3 +52,9 @@
 "theme" = "Temă";
 "units" = "Unități";
 "upcoming" = "Evenimente viitoare";
+"households" = "Gospodării";
+"addHousehold" = "Gospodării";
+"delete" = "Șterge";
+"free_needs_internet" = "Versiunea gratuită necesită internet.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Ștergi această înregistrare?";

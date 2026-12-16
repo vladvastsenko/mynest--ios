@@ -52,3 +52,9 @@
 "theme" = "Motīvs";
 "units" = "Mērvienības";
 "upcoming" = "Gaidāmie notikumi";
+"households" = "Mājsaimniecības";
+"addHousehold" = "Mājsaimniecības";
+"delete" = "Dzēst";
+"free_needs_internet" = "Bezmaksas versijai nepieciešams internets.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Dzēst šo ierakstu?";

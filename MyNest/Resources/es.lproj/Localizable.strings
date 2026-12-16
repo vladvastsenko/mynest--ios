@@ -52,3 +52,9 @@
 "theme" = "Tema";
 "units" = "Unidades";
 "upcoming" = "Próximos eventos";
+"households" = "Hogares";
+"addHousehold" = "Hogares";
+"delete" = "Eliminar";
+"free_needs_internet" = "La versión gratuita requiere Internet.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "¿Eliminar este registro?";

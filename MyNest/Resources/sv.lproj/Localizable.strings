@@ -52,3 +52,9 @@
 "theme" = "Tema";
 "units" = "Enheter";
 "upcoming" = "Kommande händelser";
+"households" = "Hushåll";
+"addHousehold" = "Hushåll";
+"delete" = "Ta bort";
+"free_needs_internet" = "Gratisversionen kräver internet.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Ta bort posten?";

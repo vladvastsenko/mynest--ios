@@ -52,3 +52,9 @@
 "theme" = "Tema";
 "units" = "Jedinice";
 "upcoming" = "Nadolazeći događaji";
+"households" = "Kućanstva";
+"addHousehold" = "Kućanstva";
+"delete" = "Izbriši";
+"free_needs_internet" = "Besplatna verzija zahtijeva internet.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Izbrisati ovaj zapis?";

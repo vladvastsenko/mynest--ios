@@ -39,14 +39,33 @@ private struct NestRoot: View {
     @EnvironmentObject private var store: NestStore
     @State private var greetingVisible = true
     @Environment(\.scenePhase) private var scene
+    @StateObject private var commerce = NestCommerce()
 
     var body: some View {
-        let locale = Locale(identifier: store.settings.language ?? NestText.suggested)
-        entry
+        let locale = Locale(identifier: (store.settings.language ?? NestText.suggested) + "_" + store.settings.country)
+        NestPrivacyGate { entry }
+            .environmentObject(commerce)
             .environment(\.locale, locale)
+            .task {
+                #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("--ui-test-bypass-work-gate") { commerce.debugPlan = .premium }
+                #endif
+                commerce.start()
+            }
+            .task(id: store.reminderRecords) { await updateReminders(locale) }
+            .onChange(of: store.settings.language) { _, _ in Task { await updateReminders(locale) } }
+            .onChange(of: scene) { _, phase in
+                guard phase == .active else { return }
+                Task { await commerce.refresh(); await updateReminders(locale) }
+            }
             .tint(Color(red: 0.27, green: 0.44, blue: 0.35))
             .preferredColorScheme(store.settings.theme == "dark" ? .dark : (store.settings.theme == "light" ? .light : nil))
             .animation(.easeInOut(duration: 0.2), value: greetingVisible)
+    }
+
+    private func updateReminders(_ locale: Locale) async {
+        let local = NestText.value("calendar_reminder", locale: locale, table: "NestAgenda")
+        await NestReminderScheduler.shared.reconcile(NestReminder.build(from: store.reminderRecords), message: local)
     }
 
     @ViewBuilder private var entry: some View {

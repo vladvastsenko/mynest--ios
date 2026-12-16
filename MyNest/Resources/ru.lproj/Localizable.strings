@@ -52,3 +52,9 @@
 "theme" = "Тема";
 "units" = "Единицы";
 "upcoming" = "Ближайшие события";
+"households" = "Домашние хозяйства";
+"addHousehold" = "Домашние хозяйства";
+"delete" = "Удалить";
+"free_needs_internet" = "Для Free необходимо подключение к интернету.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Удалить эту запись?";

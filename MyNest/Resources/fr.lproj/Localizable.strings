@@ -52,3 +52,9 @@
 "theme" = "Thème";
 "units" = "Unités";
 "upcoming" = "Événements à venir";
+"households" = "Foyers";
+"addHousehold" = "Foyers";
+"delete" = "Supprimer";
+"free_needs_internet" = "La version gratuite nécessite Internet.";
+"reminderPermission" = "Notifications";
+"deleteHouseholdConfirm" = "Supprimer cet élément ?";
