@@ -29,6 +29,9 @@ struct NestBackupSettingsView: View {
 
     let export: @MainActor () throws -> Data
     let restore: @MainActor (Data) throws -> Void
+    let canExport: Bool
+    let canRestore: Bool
+    @State private var operation: Task<Void, Never>?
     @State private var mode: Mode?
     @State private var busy = false
     @State private var password = ""
@@ -43,8 +46,13 @@ struct NestBackupSettingsView: View {
 
     var body: some View {
         Section(t("sec_backup")) {
-            Button(t("sec_create_backup")) { resetEntry(); mode = .export }.disabled(busy)
-            Button(t("sec_restore")) { resetEntry(); choosing = true }.disabled(busy)
+            Button { resetEntry(); mode = .export } label: {
+                HStack {
+                    Text(t("sec_create_backup"))
+                    if !canExport { Text("Premium").font(.caption) }
+                }
+            }.disabled(!canExport || busy)
+            Button(t("sec_restore")) { resetEntry(); choosing = true }.disabled(!canRestore || busy)
             Text(t("sec_backup_hint"))
                 .font(.footnote).foregroundStyle(.secondary)
             if let mode {
@@ -85,7 +93,13 @@ struct NestBackupSettingsView: View {
         } message: {
             Text(t("sec_restore_warning"))
         }
-        .onDisappear { resetEntry() }
+        .onDisappear { cancelOperation() }
+        .onChange(of: canExport) { allowed in
+            if !allowed, mode?.isExport == true { cancelOperation() }
+        }
+        .onChange(of: canRestore) { allowed in
+            if !allowed, mode?.isExport == false { cancelOperation() }
+        }
     }
 
     @MainActor private func resetEntry() {
@@ -95,15 +109,20 @@ struct NestBackupSettingsView: View {
         notice = nil
     }
 
+    @MainActor private func cancelOperation() {
+        operation?.cancel()
+        resetEntry()
+    }
+
     @MainActor private func run(_ selectedMode: Mode) {
-        guard !busy else { return }
+        guard !busy, selectedMode.isExport ? canExport : canRestore else { return }
         busy = true
         let key = password
         password = ""
         repeated = ""
         notice = nil
-        Task { @MainActor in
-            defer { busy = false }
+        operation = Task { @MainActor in
+            defer { busy = false; operation = nil }
             do {
                 switch selectedMode {
                 case .export:
@@ -111,6 +130,7 @@ struct NestBackupSettingsView: View {
                     let protected = try await Task.detached(priority: .userInitiated) {
                         try NestBackupCodec.seal(original, password: key)
                     }.value
+                    try Task.checkCancellation()
                     file = NestBackupDocument(data: protected)
                     mode = nil
                     saving = true
@@ -118,10 +138,13 @@ struct NestBackupSettingsView: View {
                     let opened = try await Task.detached(priority: .userInitiated) {
                         try NestBackupCodec.open(NestBackupCodec.readEnvelope(url), password: key)
                     }.value
+                    try Task.checkCancellation()
                     try restore(opened)
                     mode = nil
                     notice = "sec_restore_done"
                 }
+            } catch is CancellationError {
+                // No file export or data replacement happens after cancellation.
             } catch NestBackupError.authenticationFailed {
                 notice = "backup_wrong"
             } catch NestBackupError.unsupportedVersion {
