@@ -238,6 +238,19 @@ final class NestStore: ObservableObject {
         if FileManager.default.fileExists(atPath: candidate.path) { try FileManager.default.removeItem(at: candidate) }
     }
 
+    /// Internal migration preflight only. No package is written or imported.
+    func prepareMigrationInventory() throws -> NestMigrationDraft {
+        try Self.validate(state)
+        let expected = revision
+        let groups = state.households.map { home in
+            NestMigrationInventory.Household(id: home.id, name: home.name, records: state.byHousehold[home.id] ?? [])
+        }
+        return try NestMigrationDraft(activeHouseholdID: state.activeID, households: groups,
+                                      preferences: .init(state.settings), locateOriginal: url(for:)) { [weak self] in
+            self?.revision == expected
+        }
+    }
+
     func backupData() throws -> Data {
         // A portable backup contains one household. Never disclose other household records implicitly.
         var activeState = state
