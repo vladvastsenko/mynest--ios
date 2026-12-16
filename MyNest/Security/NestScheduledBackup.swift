@@ -161,11 +161,20 @@ enum NestScheduledBackupWriter {
         let target = folder.appendingPathComponent(filename, isDirectory: false)
         let fd = Darwin.open(target.path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, mode_t(S_IRUSR | S_IWUSR))
         guard fd >= 0 else { throw NestScheduledBackupError.fileCreateFailed }
+        var created = stat()
+        guard fstat(fd, &created) == 0 else {
+            _ = Darwin.close(fd)
+            throw NestScheduledBackupError.fileCreateFailed
+        }
         var committed = false
         let writer = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
         defer {
             try? writer.close()
-            if !committed { try? FileManager.default.removeItem(at: target) }
+            var current = stat()
+            if !committed, Darwin.lstat(target.path, &current) == 0,
+               current.st_dev == created.st_dev, current.st_ino == created.st_ino {
+                try? FileManager.default.removeItem(at: target)
+            }
         }
         try writer.write(contentsOf: sealed)
         try writer.synchronize()
@@ -195,10 +204,14 @@ enum NestScheduledBackupWriter {
 
     private static func readExactFile(_ file: URL, count: Int) throws -> Data {
         guard count >= 0, count <= NestBackupCodec.maxEnvelope else { throw NestBackupError.sizeLimit }
-        let fd = Darwin.open(file.path, O_RDONLY | O_NOFOLLOW)
+        let fd = Darwin.open(file.path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK)
         guard fd >= 0 else { throw NestScheduledBackupError.folderUnavailable }
         let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
         defer { try? handle.close() }
+        var status = stat()
+        guard fstat(fd, &status) == 0,
+              (status.st_mode & mode_t(S_IFMT)) == mode_t(S_IFREG),
+              status.st_size == Int64(count) else { throw NestScheduledBackupError.incompatibleFile }
         var result = Data()
         while let chunk = try handle.read(upToCount: min(1 << 20, count - result.count + 1)), !chunk.isEmpty {
             guard chunk.count <= count - result.count else { throw NestBackupError.sizeLimit }
