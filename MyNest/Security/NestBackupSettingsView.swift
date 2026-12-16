@@ -21,6 +21,7 @@ private struct NestBackupDocument: FileDocument {
 }
 
 struct NestBackupSettingsView: View {
+    @Environment(\.locale) private var locale
     private enum Mode {
         case export, restore(URL)
         var isExport: Bool { if case .export = self { return true }; return false }
@@ -36,51 +37,53 @@ struct NestBackupSettingsView: View {
     @State private var saving = false
     @State private var file: NestBackupDocument?
     @State private var confirmingRestore = false
-    @State private var notice: LocalizedStringKey?
+    @State private var notice: String?
+
+    private func t(_ key: String) -> String { NestSecurityText.value(key, locale: locale) }
 
     var body: some View {
-        Section("Encrypted backups") {
-            Button("Create backup") { resetEntry(); mode = .export }.disabled(busy)
-            Button("Choose backup to restore") { resetEntry(); choosing = true }.disabled(busy)
-            Text("Save an encrypted copy to Files or iCloud Drive. Keep the password: there is no way to recover it.")
+        Section(t("sec_backup")) {
+            Button(t("sec_create_backup")) { resetEntry(); mode = .export }.disabled(busy)
+            Button(t("sec_restore")) { resetEntry(); choosing = true }.disabled(busy)
+            Text(t("sec_backup_hint"))
                 .font(.footnote).foregroundStyle(.secondary)
             if let mode {
-                SecureField("Backup password", text: $password)
+                SecureField(t("sec_password"), text: $password)
                     .textContentType(mode.isExport ? .newPassword : .password)
                 if mode.isExport {
-                    SecureField("Repeat backup password", text: $repeated).textContentType(.newPassword)
-                    Text("Use at least four characters. A longer unique password is safer.")
+                    SecureField(t("backup_repeat"), text: $repeated).textContentType(.newPassword)
+                    Text(t("sec_password_hint"))
                         .font(.footnote).foregroundStyle(.secondary)
-                    Button("Encrypt and save") { run(mode) }
+                    Button(t("sec_confirm")) { run(mode) }
                         .disabled(password.count < 4 || password != repeated || busy)
                 } else {
-                    Button("Restore backup", role: .destructive) { confirmingRestore = true }
+                    Button(t("sec_restore"), role: .destructive) { confirmingRestore = true }
                         .disabled(password.count < 4 || busy)
                 }
-                Button("Cancel", role: .cancel) { resetEntry() }.disabled(busy)
+                Button(t("cancel"), role: .cancel) { resetEntry() }.disabled(busy)
             }
             if busy { ProgressView() }
-            if let notice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
+            if let notice { Text(t(notice)).font(.footnote).foregroundStyle(.secondary) }
         }
         .fileImporter(isPresented: $choosing, allowedContentTypes: [NestBackupCodec.fileType, .data]) { result in
             switch result {
             case .success(let url): mode = .restore(url)
-            case .failure: notice = "Could not open the selected backup."
+            case .failure: notice = "sec_restore_failed"
             }
         }
         .fileExporter(isPresented: $saving, document: file, contentType: NestBackupCodec.fileType,
                       defaultFilename: "MyNest-backup") { result in
             file = nil
             switch result {
-            case .success: notice = "Encrypted backup saved."
-            case .failure: notice = "Could not save the encrypted backup."
+            case .success: notice = "sec_backup_done"
+            case .failure: notice = "sec_backup_failed"
             }
         }
-        .confirmationDialog("Replace MyNest data?", isPresented: $confirmingRestore, titleVisibility: .visible) {
-            Button("Replace with backup", role: .destructive) { if let mode { run(mode) } }
-            Button("Cancel", role: .cancel) {}
+        .confirmationDialog(t("sec_restore"), isPresented: $confirmingRestore, titleVisibility: .visible) {
+            Button(t("sec_confirm"), role: .destructive) { if let mode { run(mode) } }
+            Button(t("cancel"), role: .cancel) {}
         } message: {
-            Text("A successful restore replaces your current records, files, and settings. It does not merge them.")
+            Text(t("sec_restore_warning"))
         }
         .onDisappear { resetEntry() }
     }
@@ -117,18 +120,18 @@ struct NestBackupSettingsView: View {
                     }.value
                     try restore(opened)
                     mode = nil
-                    notice = "Backup restored."
+                    notice = "sec_restore_done"
                 }
             } catch NestBackupError.authenticationFailed {
-                notice = "Wrong password or damaged backup. Your current data was not changed."
+                notice = "backup_wrong"
             } catch NestBackupError.unsupportedVersion {
-                notice = "This backup needs a newer MyNest version."
+                notice = "backup_unsupported"
             } catch NestBackupError.unsupportedFormat {
-                notice = "This is not a supported MyNest iOS backup."
+                notice = "backup_unsupported"
             } catch NestBackupError.sizeLimit {
-                notice = "This backup exceeds the supported size."
+                notice = "backup_size"
             } catch {
-                notice = selectedMode.isExport ? "Could not create a backup." : "Could not restore the backup. Your current data was not changed."
+                notice = selectedMode.isExport ? "sec_backup_failed" : "sec_restore_failed"
             }
         }
     }

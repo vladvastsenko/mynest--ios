@@ -11,12 +11,53 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Typecheck all security UI, crypto and backup tests for iOS Simulator
+      - name: Compile isolated security UI and tests for iOS Simulator SDK
         shell: bash
         run: |
           set -euxo pipefail
           sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+          platform="$(xcrun --sdk iphonesimulator --show-sdk-platform-path)"
           output="$(mktemp -d)"
           target="$(uname -m)-apple-ios17.0-simulator"
-          xcrun --sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target "$target" -sdk "$sdk" -module-name MyNest -emit-module -enable-testing -emit-module-path "$output/MyNest.swiftmodule" MyNest/Security/*.swift
-          xcrun --sdk iphonesimulator swiftc -swift-version 5 -typecheck -target "$target" -sdk "$sdk" -I "$output" MyNestTests/NestBackupTests.swift
+          cat >"$output/NestText.swift" <<'SWIFT'
+          import Foundation
+          enum NestText {
+              static func value(_ key: String, locale: Locale, table: String? = nil) -> String { key }
+          }
+          SWIFT
+          xcrun --sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target "$target" -sdk "$sdk" -module-name MyNest -emit-module -enable-testing -emit-module-path "$output/MyNest.swiftmodule" MyNest/Security/*.swift "$output/NestText.swift"
+          xcrun --sdk iphonesimulator swiftc -swift-version 5 -typecheck -target "$target" -sdk "$sdk" -I "$output" -F "$platform/Developer/Library/Frameworks" MyNestTests/NestBackupTests.swift
+      - name: Validate 25 localized tables
+        run: |
+          test "$(find MyNest/Resources -name NestSecurity.strings | wc -l | tr -d ' ')" = 25
+          find MyNest/Resources -name NestSecurity.strings -exec plutil -lint '{}' \;
+      - name: Execute cryptographic vector, random salt and tampering checks on macOS
+        shell: bash
+        run: |
+          set -euxo pipefail
+          output="$(mktemp -d)"
+          sed '/^enum NestProtectedFiles/,$d' MyNest/Security/NestBackupCodec.swift > "$output/NestBackupCodec.swift"
+          cat > "$output/main.swift" <<'SWIFT'
+          import Foundation
+          let known = Data(base64Encoded: "TVlORVNULUlPUwEAAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobsFLTahTJca5TsuRXZCTlgmniotoLMiarynFfKs0hRwE=")!
+          let expected = Data("{\"fixture\":true}".utf8)
+          let fromVector = try NestBackupCodec.open(known, password: "Fińnish-1234")
+          precondition(fromVector == expected)
+          let first = try NestBackupCodec.seal(expected, password: "long-password")
+          let second = try NestBackupCodec.seal(expected, password: "long-password")
+          precondition(first != second)
+          let clear = try NestBackupCodec.open(first, password: "long-password")
+          precondition(clear == expected)
+          var tampered = second
+          tampered[tampered.index(before: tampered.endIndex)] ^= 1
+          do {
+              _ = try NestBackupCodec.open(tampered, password: "long-password")
+              fatalError("tampered archive opened")
+          } catch NestBackupError.authenticationFailed {}
+          do {
+              _ = try NestBackupCodec.open(first, password: "other-password")
+              fatalError("wrong password opened archive")
+          } catch NestBackupError.authenticationFailed {}
+          SWIFT
+          xcrun swiftc "$output/NestBackupCodec.swift" "$output/main.swift" -o "$output/verify"
+          "$output/verify"
