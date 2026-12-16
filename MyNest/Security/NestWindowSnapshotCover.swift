@@ -22,14 +22,18 @@ final class SnapshotAnchor: UIView {
         guard let scene else { return }
         observedScene = scene
         let events = NotificationCenter.default
-        events.addObserver(self, selector: #selector(conceal), name: UIScene.willDeactivateNotification, object: scene)
-        events.addObserver(self, selector: #selector(conceal), name: UIScene.didEnterBackgroundNotification, object: scene)
-        events.addObserver(self, selector: #selector(reveal), name: UIScene.didActivateNotification, object: scene)
-        events.addObserver(self, selector: #selector(disconnect), name: UIScene.didDisconnectNotification, object: scene)
+        events.addObserver(self, selector: #selector(sceneWillHide(_:)), name: UIScene.willDeactivateNotification, object: scene)
+        events.addObserver(self, selector: #selector(sceneWillHide(_:)), name: UIScene.didEnterBackgroundNotification, object: scene)
+        events.addObserver(self, selector: #selector(sceneDidActivate(_:)), name: UIScene.didActivateNotification, object: scene)
+        events.addObserver(self, selector: #selector(sceneDidDisconnect(_:)), name: UIScene.didDisconnectNotification, object: scene)
         if scene.activationState != .foregroundActive { conceal() }
     }
 
-    @objc private func conceal() {
+    @objc private func sceneWillHide(_ notification: Notification) { conceal() }
+    @objc private func sceneDidActivate(_ notification: Notification) { reveal() }
+    @objc private func sceneDidDisconnect(_ notification: Notification) { disconnect() }
+
+    private func conceal() {
         guard let scene = observedScene else { return }
         for window in scene.windows where !window.isHidden {
             let identity = ObjectIdentifier(window)
@@ -41,12 +45,12 @@ final class SnapshotAnchor: UIView {
         }
     }
 
-    @objc private func reveal() {
+    private func reveal() {
         covers.values.forEach { $0.removeFromSuperview() }
         covers.removeAll()
     }
 
-    @objc func disconnect() {
+    func disconnect() {
         NotificationCenter.default.removeObserver(self)
         observedScene = nil
         reveal()
