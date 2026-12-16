@@ -1,0 +1,8 @@
+"auto_backup_title" = "Backup cifrati programmati";
+"auto_backup_last" = "Ultimo backup riuscito";
+"auto_backup_now" = "Esegui backup ora";
+"auto_backup_stop" = "Interrompi backup programmati";
+"auto_backup_folder" = "Scegli cartella e frequenza";
+"auto_daily" = "Ogni giorno";
+"auto_weekly" = "Ogni settimana";
+"auto_foreground" = "Le copie in scadenza vengono create all’apertura di MyNest. Serve Premium verificato. I file precedenti vengono conservati.";

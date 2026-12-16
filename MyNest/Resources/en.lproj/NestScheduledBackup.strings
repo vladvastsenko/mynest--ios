@@ -1,0 +1,8 @@
+"auto_backup_title" = "Scheduled encrypted backups";
+"auto_backup_last" = "Last successful backup";
+"auto_backup_now" = "Run backup now";
+"auto_backup_stop" = "Stop scheduled backups";
+"auto_backup_folder" = "Choose backup folder and schedule";
+"auto_daily" = "Daily";
+"auto_weekly" = "Weekly";
+"auto_foreground" = "Due copies are made when you open MyNest. Verified Premium is required. Previous files are kept.";

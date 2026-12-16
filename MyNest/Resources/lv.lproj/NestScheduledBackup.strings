@@ -1,0 +1,8 @@
+"auto_backup_title" = "Plānotas šifrētas kopijas";
+"auto_backup_last" = "Pēdējā veiksmīgā kopija";
+"auto_backup_now" = "Veidot kopiju tagad";
+"auto_backup_stop" = "Apturēt plānotās kopijas";
+"auto_backup_folder" = "Izvēlēties mapi un grafiku";
+"auto_daily" = "Katru dienu";
+"auto_weekly" = "Katru nedēļu";
+"auto_foreground" = "Kopijas, kurām pienācis termiņš, izveido, atverot MyNest. Nepieciešams verificēts Premium. Iepriekšējie faili tiek saglabāti.";

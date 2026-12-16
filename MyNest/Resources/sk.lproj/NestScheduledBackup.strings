@@ -1,0 +1,8 @@
+"auto_backup_title" = "Plánované šifrované zálohy";
+"auto_backup_last" = "Posledná úspešná záloha";
+"auto_backup_now" = "Zálohovať teraz";
+"auto_backup_stop" = "Zastaviť plánované zálohy";
+"auto_backup_folder" = "Vybrať priečinok a plán";
+"auto_daily" = "Denne";
+"auto_weekly" = "Týždenne";
+"auto_foreground" = "Naplánované kópie sa po uplynutí intervalu vytvoria pri otvorení MyNest. Vyžaduje sa overené Premium. Staršie súbory sa zachovajú.";

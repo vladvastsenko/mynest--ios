@@ -1,0 +1,8 @@
+"auto_backup_title" = "Geplante verschlüsselte Sicherungen";
+"auto_backup_last" = "Letzte erfolgreiche Sicherung";
+"auto_backup_now" = "Jetzt sichern";
+"auto_backup_stop" = "Geplante Sicherungen stoppen";
+"auto_backup_folder" = "Ordner und Zeitplan wählen";
+"auto_daily" = "Täglich";
+"auto_weekly" = "Wöchentlich";
+"auto_foreground" = "Fällige Kopien werden beim Öffnen von MyNest erstellt. Verifiziertes Premium ist erforderlich. Frühere Dateien bleiben erhalten.";

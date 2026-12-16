@@ -1,0 +1,8 @@
+"auto_backup_title" = "Ajastatud krüpteeritud varukoopiad";
+"auto_backup_last" = "Viimane edukas koopia";
+"auto_backup_now" = "Varunda kohe";
+"auto_backup_stop" = "Peata ajastatud koopiad";
+"auto_backup_folder" = "Vali kaust ja ajakava";
+"auto_daily" = "Iga päev";
+"auto_weekly" = "Iga nädal";
+"auto_foreground" = "Tähtajaks vajalik koopia luuakse MyNesti avamisel. Vajalik on kinnitatud Premium. Varasemad failid säilivad.";

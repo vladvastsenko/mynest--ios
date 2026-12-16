@@ -1,0 +1,8 @@
+"auto_backup_title" = "Ajastetut salatut varmuuskopiot";
+"auto_backup_last" = "Viimeisin onnistunut kopio";
+"auto_backup_now" = "Varmuuskopioi nyt";
+"auto_backup_stop" = "Lopeta ajastetut kopiot";
+"auto_backup_folder" = "Valitse kansio ja aikataulu";
+"auto_daily" = "Päivittäin";
+"auto_weekly" = "Viikoittain";
+"auto_foreground" = "Erääntyneet kopiot tehdään, kun avaat MyNestin. Tarvitaan vahvistettu Premium. Aiemmat tiedostot säilyvät.";
