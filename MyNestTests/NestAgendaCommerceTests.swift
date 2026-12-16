@@ -59,4 +59,12 @@ final class NestAgendaCommerceTests: XCTestCase {
         XCTAssertFalse(lease.valid(now: now.addingTimeInterval(7 * 86_400), currentUptime: 60_000 + 7 * 86_400))
         XCTAssertTrue(lease.valid(now: now.addingTimeInterval(2 * 86_400), currentUptime: 300))
     }
+
+    func testStoreKitNeedsAuthoritativeNegativeBeforeRevokingVerifiedLease() {
+        let configured: Set<String> = ["monthly", "yearly"]
+        XCTAssertFalse(NestStoreReview.canRevokeLease(configured: configured, checked: ["monthly"], verifiedStatuses: true))
+        XCTAssertFalse(NestStoreReview.canRevokeLease(configured: configured, checked: configured, verifiedStatuses: false))
+        XCTAssertFalse(NestStoreReview.canRevokeLease(configured: [], checked: [], verifiedStatuses: true))
+        XCTAssertTrue(NestStoreReview.canRevokeLease(configured: configured, checked: configured, verifiedStatuses: true))
+    }
 }
