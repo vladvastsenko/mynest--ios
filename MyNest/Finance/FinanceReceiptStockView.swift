@@ -26,7 +26,11 @@ struct FinanceReceiptStockView: View {
     private var stock: [NestRecord] { store.records(in: .stock) }
     private var products: [NestRecord] { stock.filter { $0.householdKind == "record" } }
     private var receiptID: String { purchase.fields["finance.receipt_sha256"] ?? purchase.id.uuidString }
-    private var receivedBefore: Bool { (stock + store.records(in: .shopping)).contains { $0.fields["finance.stock_receipt_id"] == receiptID } }
+    private var receivedBefore: Bool {
+        (stock + store.records(in: .shopping) + store.records(in: .documents)).contains {
+            $0.fields["finance.stock_receipt_id"] == receiptID
+        }
+    }
     private let newProduct = "__new"
 
     var body: some View {
@@ -136,7 +140,9 @@ struct FinanceReceiptStockView: View {
                 writes.append(row)
             }
             // Commit the purchase marker alongside stock and movements. It survives later stock deletions.
-            if var current = store.records(in: .shopping).first(where: { $0.id == purchase.id }) {
+            guard var current = store.records(in: purchase.module).first(where: { $0.id == purchase.id })
+            else { throw NestDataError.invalidRecord }
+            do {
                 if let change = writes.firstIndex(where: { $0.id == purchase.id }) {
                     writes[change].fields["finance.stock_receipt_id"] = receiptID
                 } else {

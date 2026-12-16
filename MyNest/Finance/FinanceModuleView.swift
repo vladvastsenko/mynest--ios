@@ -11,6 +11,8 @@ struct FinanceModuleView: View {
     @State private var draft: NestRecord?
     @State private var selectedMeter: NestRecord?
     @State private var stockReceipt: NestRecord?
+    @State private var showShoppingInsights = false
+    @State private var queuedSuggestion: NestRecord?
     @State private var deleting: NestRecord?
     @State private var completing: NestRecord?
     @State private var error: String?
@@ -83,6 +85,9 @@ struct FinanceModuleView: View {
             filterSection
             if module == .expenses || module == .income { overview }
             if module == .shopping {
+                if commerce.isPremium {
+                    Button(tr("shoppingInsights"), systemImage: "chart.bar") { showShoppingInsights = true }
+                }
                 let favorites = rows.filter { $0.fields[Field.favorite] == "true" }
                 if !favorites.isEmpty {
                     Section(tr("favorites")) {
@@ -113,6 +118,11 @@ struct FinanceModuleView: View {
         }
         .sheet(item: $draft) { row in
             FinanceEntryForm(record: row, afterSave: { draft = nil })
+        }
+        .sheet(isPresented: $showShoppingInsights, onDismiss: {
+            if let idea = queuedSuggestion { draft = idea; queuedSuggestion = nil }
+        }) {
+            FinanceShoppingInsights { idea in queuedSuggestion = idea; showShoppingInsights = false }
         }
         .sheet(item: $stockReceipt) { purchase in
             FinanceReceiptStockView(purchase: purchase)
@@ -244,6 +254,7 @@ struct FinanceModuleView: View {
                     Button {
                         var changed = row
                         changed.fields[Field.done] = isDone ? "false" : "true"
+                        changed.fields["finance.purchased_on"] = isDone ? nil : FinanceRules.day(Date())
                         tryAction { try store.upsert(changed) }
                     } label: { Image(systemName: isDone ? "checkmark.circle.fill" : "circle") }
                     .buttonStyle(.borderless)
