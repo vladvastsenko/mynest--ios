@@ -22,3 +22,4 @@
 "backup_size" = "Die Sicherung überschreitet die zulässige Größe.";
 "sec_apple_hint" = "Verwendet Face ID, Touch ID oder den Gerätecode. MyNest hat keine separate PIN.";
 "sec_lock_now" = "Jetzt sperren";
+"sec_draft_lock_hint" = "Beim Sperren werden offene Bearbeitungsansichten geschlossen. Gespeicherte Einträge bleiben erhalten, ungespeicherte Änderungen können verloren gehen.";

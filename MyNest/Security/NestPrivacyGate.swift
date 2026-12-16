@@ -78,7 +78,9 @@ struct NestPrivacyGate<Content: View>: View {
 
     var body: some View {
         ZStack {
-            content().accessibilityHidden(covered).allowsHitTesting(!covered)
+            if !requiresUnlock {
+                content().accessibilityHidden(covered).allowsHitTesting(!covered)
+            }
             if covered {
                 ZStack {
                     Color(uiColor: .systemBackground).ignoresSafeArea()
@@ -88,6 +90,7 @@ struct NestPrivacyGate<Content: View>: View {
                         if scenePhase == .active && requiresUnlock {
                             Button(NestSecurityText.value("sec_unlock", locale: locale)) { Task { await unlock() } }
                                 .buttonStyle(.borderedProminent).disabled(authenticating)
+                                .accessibilityIdentifier("privacyUnlock")
                             if unavailable {
                                 Text(NestSecurityText.value("sec_auth_failed", locale: locale))
                                     .multilineTextAlignment(.center)
@@ -98,22 +101,29 @@ struct NestPrivacyGate<Content: View>: View {
                 .accessibilityAddTraits(.isModal)
             }
         }
-        .background(NestWindowSnapshotCover().allowsHitTesting(false))
+        .transaction { if requiresUnlock { $0.disablesAnimations = true } }
+        .background(
+            NestWindowSnapshotCover(
+                swiftUISceneActive: scenePhase == .active, lockEnabled: enabled,
+                protectedContentMounted: !requiresUnlock, onBackground: lock
+            )
+            .allowsHitTesting(false)
+        )
         .onChange(of: scenePhase) { phase in
-            if phase == .background {
-                backgroundGeneration &+= 1
-                unlocked = false
-                unavailable = false
-            }
+            if phase == .background && enabled { lock() }
         }
         .onChange(of: enabled) { newValue in
             if !newValue { unlocked = false }
         }
         .onReceive(NotificationCenter.default.publisher(for: NestSecurity.lockRequested)) { _ in
-            backgroundGeneration &+= 1
-            unlocked = false
-            unavailable = false
+            lock()
         }
+    }
+
+    @MainActor private func lock() {
+        backgroundGeneration &+= 1
+        unlocked = false
+        unavailable = false
     }
 
     @MainActor private func unlock() async {
@@ -142,6 +152,8 @@ struct NestSecuritySettingsView: View {
             Text(NestSecurityText.value("sec_apple_hint", locale: locale))
                 .font(.footnote).foregroundStyle(.secondary)
             if enabled {
+                Text(NestSecurityText.value("sec_draft_lock_hint", locale: locale))
+                    .font(.footnote).foregroundStyle(.secondary)
                 Button(NestSecurityText.value("sec_lock_now", locale: locale)) {
                     NotificationCenter.default.post(name: NestSecurity.lockRequested, object: nil)
                 }

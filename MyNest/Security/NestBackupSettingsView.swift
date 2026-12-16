@@ -28,7 +28,7 @@ struct NestBackupSettingsView: View {
     }
 
     let export: @MainActor () throws -> Data
-    let restore: @MainActor (Data) throws -> Void
+    let prepareRestore: @MainActor () -> (@MainActor (Data) throws -> Void)
     let canExport: Bool
     let canRestore: Bool
     @State private var operation: Task<Void, Never>?
@@ -118,6 +118,8 @@ struct NestBackupSettingsView: View {
         guard !busy, selectedMode.isExport ? canExport : canRestore else { return }
         busy = true
         let key = password
+        // Capture the active target at destructive confirmation, before any async read.
+        let applyRestore: (@MainActor (Data) throws -> Void)? = selectedMode.isExport ? nil : prepareRestore()
         password = ""
         repeated = ""
         notice = nil
@@ -139,7 +141,8 @@ struct NestBackupSettingsView: View {
                         try NestBackupCodec.open(NestBackupCodec.readEnvelope(url), password: key)
                     }.value
                     try Task.checkCancellation()
-                    try restore(opened)
+                    guard let applyRestore else { return }
+                    try applyRestore(opened)
                     mode = nil
                     notice = "sec_restore_done"
                 }
