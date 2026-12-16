@@ -42,10 +42,15 @@ final class NestForegroundShieldTests: XCTestCase {
 
         let sheet = UIViewController()
         sheet.modalPresentationStyle = .pageSheet
-        await withCheckedContinuation { (completed: CheckedContinuation<Void, Never>) in
-            host.present(sheet, animated: false) { completed.resume() }
+        host.present(sheet, animated: false)
+        for _ in 0..<20 {
+            if host.presentedViewController === sheet { break }
+            try await Task.sleep(nanoseconds: 50_000_000)
         }
-        XCTAssertTrue(host.presentedViewController === sheet)
+        guard host.presentedViewController === sheet else {
+            XCTFail("Could not present the fixture sheet in the foreground scene")
+            return
+        }
         anchor.configure(swiftUISceneActive: true, lockEnabled: true,
                          protectedContentMounted: false, onBackground: {})
         XCTAssertEqual(window.subviews.last?.accessibilityLabel, "MyNest",
