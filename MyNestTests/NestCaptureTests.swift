@@ -1,5 +1,3 @@
-import CoreImage
-import CoreImage.CIFilterBuiltins
 import Foundation
 import PDFKit
 import UIKit
@@ -65,19 +63,23 @@ final class NestCaptureTests: XCTestCase {
         XCTAssertEqual(NestScanHints.plate("9877822", modelLabel: "Model", serialLabel: "Serial").serial, "")
     }
 
-    func testOnDeviceVisionReadsQRFromGalleryImage() throws {
-        let wanted = "MyNest stock fixture"
-        let filter = CIFilter.qrCodeGenerator()
-        filter.message = Data(wanted.utf8)
-        let qr = try XCTUnwrap(filter.outputImage)
-        let enlarged = qr.transformed(by: CGAffineTransform(scaleX: 16, y: 16))
-        let paddedExtent = enlarged.extent.insetBy(dx: -32, dy: -32)
-        let padded = enlarged.composited(over: CIImage(color: .white).cropped(to: paddedExtent))
-        let bitmap = try XCTUnwrap(CIContext().createCGImage(padded, from: paddedExtent))
-        let imageData = try XCTUnwrap(UIImage(cgImage: bitmap).pngData())
-        let result = try NestVisionCapture.scan(imageData, kind: .barcode, locale: Locale(identifier: "en"),
+    func testOnDeviceBarcodeScanReadsQRFromGalleryImage() throws {
+        // Fixed QR version 2/M with 12 integral pixels per module and a 6-module quiet
+        // zone. Independently decoded with ZXing, not Apple Core Image (decoder under test).
+        let fixture = """
+        iVBORw0KGgoAAAANSUhEUgAAAbwAAAG8AQAAAACNyy1yAAACDklEQVR4nO3cXW6kMBBG0a9GeTc7mP0vq3dgr6DyYANljaNJAIWf
+        vqUo6cYcGaRSYQyOuTZF+bPNSUAgEAgEAoFAIBAIBALPh7bEJBVTMZvUfmLTBQ4V+JbwY/2Ycv1r7atLUjH/t2lXj0DgAXCpnPbX
+        lxLatnRF9bAegcBvx8eXLcW+bNrVIxB4KCzm7kreRgK/0CMQ+J/o6mrMS0vZi3kdr/ZN+3oEArdFyNV40U/ZJEtuyS3l0XjgRucI
+        fAZcc7WrnMW8mKRaV0fjgBudI/AZUD7HOjRN7nmes0r99iXyjc4R+DToWTVjY6J6Dk3z/NVRPQKBP4q1rko1M2uirhlb95mbqKvA
+        k6DCZT2momICt6+ZXAWeCNd7K0tuksokhYpam+rT1W6u9UbnCHwG7OasXLLkLV0lk5YtPu+wu0cgcGPEeYA2KK2x3Fh5uM9iDAA8
+        DXbPrWy+yreKGn4f1yMQuDEG86vLJEAcoNbJAeZXgafBkH4haqLGe/+6J2MA4BVgfPnfX+Yvs6mV0/rBzIbw9w8V+JZwvC7A1kmA
+        rHm86qwLAF4Gri//L5MAL1OxWlGpq8CLwuRtPJDbhm5G61KHCnxnWEKWJvcsfxnPrYCnwvG6AF+GrGWylEcrWW50jsBnwPG6gHnZ
+        dbb5dWt1N1Z7egQCt4WNnkl9I/iflkAgEAgEAoFAIBAIBN4PfgINTEM83jnKuAAAAABJRU5ErkJggg==
+        """
+        let data = try XCTUnwrap(Data(base64Encoded: fixture, options: .ignoreUnknownCharacters))
+        let result = try NestVisionCapture.scan(data, kind: .barcode, locale: Locale(identifier: "en"),
                                                modelLabel: "", serialLabel: "", totalLabel: "", merchantLabel: "")
-        XCTAssertEqual(result.barcode, wanted)
+        XCTAssertEqual(result.barcode, "MyNest stock fixture")
         XCTAssertNotNil(result.photo)
     }
 
