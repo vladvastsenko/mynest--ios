@@ -320,6 +320,7 @@ private struct HouseholdRecordForm: View {
     @State private var imported = false
     @State private var error: String?
     @State private var consumeMaterials = false
+    @State private var formOpen = true
 
     init(draft: HouseholdDraft) {
         source = draft
@@ -372,6 +373,7 @@ private struct HouseholdRecordForm: View {
                     do {
                         guard let data = try await selected.loadTransferable(type: Data.self),
                               data.count <= 100 * 1024 * 1024 else { throw HouseholdRules.Problem.details }
+                        guard formOpen else { return }
                         let type = selected.supportedContentTypes.first { $0.conforms(to: .image) } ?? .jpeg
                         let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
                             .appendingPathExtension(type.preferredFilenameExtension ?? "jpg")
@@ -383,6 +385,7 @@ private struct HouseholdRecordForm: View {
                 }
             }
             .onDisappear {
+                formOpen = false
                 for attachment in staged { try? store.discardUnreferencedAttachment(attachment) }
             }
         }
@@ -396,6 +399,7 @@ private struct HouseholdRecordForm: View {
             NestCaptureButton(kind: .label) { result in
                 let value = result.serialNumber
                 if !value.isEmpty { draft.fields["serialNumber"] = value }
+                if let attached = try result.withPhotoURL({ try store.importAttachment(from: $0, contentType: UTType.jpeg.identifier) }) { add(attached) }
             }
         }
         if draft.module == .stock, draft.householdKind == "record" {
@@ -456,7 +460,7 @@ private struct HouseholdRecordForm: View {
     private var costs: some View {
         Section(t("Cost")) {
             TextField(t("Amount"), text: $costText).keyboardType(.decimalPad)
-            Picker(t("Currency"), selection: Binding(get: { draft.currency ?? "EUR" }, set: { draft.currency = $0 })) {
+            Picker(t("Currency"), selection: Binding(get: { draft.currency ?? store.settings.currency }, set: { draft.currency = $0 })) {
                 ForEach(Locale.commonISOCurrencyCodes.sorted(), id: \.self) { code in Text(code).tag(code) }
             }
             Toggle(t("Add to expenses"), isOn: $draft.addToExpenses)
@@ -501,7 +505,7 @@ private struct HouseholdRecordForm: View {
             try HouseholdSchema.validate(row, siblings: entries)
             if !costText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 row.amount = try HouseholdRules.quantity(costText)
-                row.currency = row.currency ?? "EUR"
+                row.currency = row.currency ?? store.settings.currency
             } else {
                 row.amount = nil; row.addToExpenses = false
             }
