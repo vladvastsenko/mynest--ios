@@ -1,0 +1,237 @@
+import CoreTransferable
+import ImageIO
+import PDFKit
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct NestDocumentImportPhoto: Transferable, Sendable {
+    let directory: URL
+    let url: URL
+    let type: UTType
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(importedContentType: .image) { incoming in
+            let type = try incoming.file.resourceValues(forKeys: [.contentTypeKey]).contentType
+                ?? UTType(filenameExtension: incoming.file.pathExtension) ?? .image
+            guard type.conforms(to: .image) else { throw NestDocumentIOError.invalid }
+            let directory = try NestDocumentIO.privateTemporaryDirectory()
+            do {
+                let name = incoming.file.lastPathComponent
+                let url = directory.appendingPathComponent(name.isEmpty ? "Photo" : name)
+                try NestDocumentIO.copyBounded(from: incoming.file, to: url)
+                return Self(directory: directory, url: url, type: type)
+            } catch {
+                try? FileManager.default.removeItem(at: directory)
+                throw error
+            }
+        }
+    }
+}
+
+enum NestDocumentIOError: LocalizedError {
+    case oversized, invalid
+    var errorDescription: String? {
+        switch self {
+        case .oversized: String(localized: "The file exceeds 100 MB.")
+        case .invalid: String(localized: "Document unavailable")
+        }
+    }
+}
+
+enum NestDocumentIO {
+    static let maxBytes = 100 * 1024 * 1024
+    /// All exported plaintext is staged only after the user presses Share.
+    static func privateTemporaryDirectory() throws -> URL {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("mynest-staging", isDirectory: true)
+        let fm = FileManager.default
+        try fm.createDirectory(at: root, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.complete])
+        let children = (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: [.creationDateKey], options: [.skipsHiddenFiles])) ?? []
+        for child in children where UUID(uuidString: child.lastPathComponent) != nil {
+            if let created = try? child.resourceValues(forKeys: [.creationDateKey]).creationDate,
+               Date().timeIntervalSince(created) > 10 * 60 { try? fm.removeItem(at: child) }
+        }
+        let directory = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try fm.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.protectionKey: FileProtectionType.complete])
+        return directory
+    }
+
+    /// Fail closed even if file provider metadata is absent or inaccurate. Callers remove the
+    /// private staging directory on every error and immediately after import or sharing.
+    static func copyBounded(from source: URL, to destination: URL, limit: Int = maxBytes) throws {
+        if let size = try? source.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > limit {
+            throw NestDocumentIOError.oversized
+        }
+        let input = try FileHandle(forReadingFrom: source)
+        defer { try? input.close() }
+        guard FileManager.default.createFile(atPath: destination.path, contents: nil,
+                                             attributes: [.protectionKey: FileProtectionType.complete]) else {
+            throw NestDocumentIOError.invalid
+        }
+        do {
+            let output = try FileHandle(forWritingTo: destination)
+            defer { try? output.close() }
+            var count = 0
+            while let chunk = try input.read(upToCount: 1 << 20), !chunk.isEmpty {
+                guard chunk.count <= limit - count else { throw NestDocumentIOError.oversized }
+                try output.write(contentsOf: chunk)
+                count += chunk.count
+            }
+            guard count > 0 else { throw NestDocumentIOError.invalid }
+            try output.synchronize()
+        } catch {
+            try? FileManager.default.removeItem(at: destination)
+            throw error
+        }
+    }
+
+    static func thumbnail(_ url: URL, maxPixels: Int = 4096) -> CGImage? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+        return CGImageSourceCreateThumbnailAtIndex(source, 0,
+            [kCGImageSourceCreateThumbnailFromImageAlways: true,
+             kCGImageSourceCreateThumbnailWithTransform: true,
+             kCGImageSourceThumbnailMaxPixelSize: maxPixels] as CFDictionary)
+    }
+}
+
+struct NestDocumentPresentation: Identifiable {
+    let id = UUID()
+    let url: URL
+    let name: String
+    var temporaryDirectory: URL?
+    var isPDF: Bool {
+        if url.pathExtension.lowercased() == "pdf" || name.lowercased().hasSuffix(".pdf") { return true }
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
+        defer { try? handle.close() }
+        return (try? handle.read(upToCount: 5)) == Data("%PDF-".utf8)
+    }
+
+    static func shareCopy(url: URL, name: String) throws -> Self {
+        let directory = try NestDocumentIO.privateTemporaryDirectory()
+        let basename = ((name.replacingOccurrences(of: "\\", with: "/")) as NSString).lastPathComponent
+        let valid = !basename.isEmpty && basename != "." && basename != ".."
+        let copy = directory.appendingPathComponent(valid ? basename : "Document")
+        do {
+            try NestDocumentIO.copyBounded(from: url, to: copy)
+            return Self(url: copy, name: copy.lastPathComponent, temporaryDirectory: directory)
+        } catch {
+            try? FileManager.default.removeItem(at: directory)
+            throw error
+        }
+    }
+
+    func cleanUp() { if let temporaryDirectory { try? FileManager.default.removeItem(at: temporaryDirectory) } }
+}
+
+struct NestShareSheet: UIViewControllerRepresentable {
+    let presentation: NestDocumentPresentation
+    func makeCoordinator() -> Coordinator { Coordinator(presentation) }
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: [presentation.url], applicationActivities: nil)
+        let copy = presentation
+        controller.completionWithItemsHandler = { _, _, _, _ in copy.cleanUp() }
+        return controller
+    }
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+    static func dismantleUIViewController(_ controller: UIActivityViewController, coordinator: Coordinator) {
+        coordinator.presentation.cleanUp()
+    }
+    final class Coordinator {
+        let presentation: NestDocumentPresentation
+        init(_ presentation: NestDocumentPresentation) { self.presentation = presentation }
+    }
+}
+
+struct NestDocumentViewer: View {
+    let presentation: NestDocumentPresentation
+    @Environment(\.dismiss) private var dismiss
+    @State private var document: PDFDocument?
+    @State private var image: CGImage?
+    @State private var error = false
+    @State private var passwordPrompt = false
+    @State private var password = ""
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let document, !document.isLocked {
+                    NestPDFViewport(document: document)
+                } else if let image {
+                    NestImageViewport(image: UIImage(cgImage: image))
+                } else if document?.isLocked == true {
+                    Button("Unlock PDF") { passwordPrompt = true }
+                } else if error {
+                    Label("Document unavailable", systemImage: "doc.badge.ellipsis")
+                } else { ProgressView() }
+            }
+            .navigationTitle(presentation.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+        }
+        .task {
+            if presentation.isPDF {
+                document = PDFDocument(url: presentation.url)
+                error = document == nil
+            } else {
+                image = NestDocumentIO.thumbnail(presentation.url)
+                error = image == nil
+            }
+        }
+        .alert("PDF password", isPresented: $passwordPrompt) {
+            SecureField("Password", text: $password)
+            Button("Cancel", role: .cancel) { password = "" }
+            Button("Unlock") {
+                if let current = document, current.unlock(withPassword: password) {
+                    document = nil
+                    Task { document = current }
+                } else { error = true }
+                password = ""
+            }
+        } message: { if error { Text("The password did not unlock this PDF.") } }
+    }
+}
+
+private struct NestPDFViewport: UIViewRepresentable {
+    let document: PDFDocument
+    func makeUIView(context: Context) -> PDFView {
+        let view = PDFView()
+        view.backgroundColor = .secondarySystemBackground
+        view.displayMode = .singlePageContinuous
+        view.displayDirection = .vertical
+        view.document = document
+        view.autoScales = true
+        view.maxScaleFactor = 8
+        return view
+    }
+    func updateUIView(_ view: PDFView, context: Context) {}
+}
+
+private struct NestImageViewport: UIViewRepresentable {
+    let image: UIImage
+    func makeCoordinator() -> Coordinator { Coordinator(image: image) }
+    func makeUIView(context: Context) -> UIScrollView {
+        let view = UIScrollView()
+        view.maximumZoomScale = 8
+        view.delegate = context.coordinator
+        let graphic = context.coordinator.graphic
+        graphic.translatesAutoresizingMaskIntoConstraints = false
+        graphic.contentMode = .scaleAspectFit
+        graphic.isAccessibilityElement = true
+        graphic.accessibilityLabel = String(localized: "Photo")
+        view.addSubview(graphic)
+        NSLayoutConstraint.activate([
+            graphic.leadingAnchor.constraint(equalTo: view.contentLayoutGuide.leadingAnchor),
+            graphic.trailingAnchor.constraint(equalTo: view.contentLayoutGuide.trailingAnchor),
+            graphic.topAnchor.constraint(equalTo: view.contentLayoutGuide.topAnchor),
+            graphic.bottomAnchor.constraint(equalTo: view.contentLayoutGuide.bottomAnchor),
+            graphic.widthAnchor.constraint(equalTo: view.frameLayoutGuide.widthAnchor),
+            graphic.heightAnchor.constraint(equalTo: view.frameLayoutGuide.heightAnchor)
+        ])
+        return view
+    }
+    func updateUIView(_ view: UIScrollView, context: Context) {}
+    final class Coordinator: NSObject, UIScrollViewDelegate {
+        let graphic: UIImageView
+        init(image: UIImage) { graphic = UIImageView(image: image) }
+        func viewForZooming(in scrollView: UIScrollView) -> UIView? { graphic }
+    }
+}
