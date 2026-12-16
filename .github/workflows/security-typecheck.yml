@@ -1,0 +1,22 @@
+name: MyNest security Swift typecheck
+on:
+  push:
+    branches: [qa/mynest-ios-security]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  security-swift:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Typecheck all security UI, crypto and backup tests for iOS Simulator
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+          output="$(mktemp -d)"
+          target="$(uname -m)-apple-ios17.0-simulator"
+          xcrun --sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target "$target" -sdk "$sdk" -module-name MyNest -emit-module -enable-testing -emit-module-path "$output/MyNest.swiftmodule" MyNest/Security/*.swift
+          xcrun --sdk iphonesimulator swiftc -swift-version 5 -typecheck -target "$target" -sdk "$sdk" -I "$output" MyNestTests/NestBackupTests.swift
