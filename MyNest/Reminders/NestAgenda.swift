@@ -30,7 +30,29 @@ enum NestCivilTime {
     static func combine(_ date: Date, clock: String, calendar c: Calendar = calendar()) -> Date? {
         let p = clock.split(separator: ":", omittingEmptySubsequences: false)
         guard p.count == 2, let h = Int(p[0]), let m = Int(p[1]), (0...23).contains(h), (0...59).contains(m) else { return nil }
-        return c.date(bySettingHour: h, minute: m, second: 0, of: date, matchingPolicy: .nextTimePreservingSmallerComponents, repeatedTimePolicy: .first)
+        let ordinary = c.date(bySettingHour: h, minute: m, second: 0, of: date, matchingPolicy: .nextTime, repeatedTimePolicy: .first)
+        if let ordinary, c.isDate(ordinary, inSameDayAs: date),
+           c.component(.hour, from: ordinary) == h, c.component(.minute, from: ordinary) == m {
+            return ordinary
+        }
+        // java.time LocalDateTime.atZone advances a nonexistent time by the entire gap:
+        // 03:30 becomes 04:30, not 04:00. Foundation may snap to the transition boundary.
+        guard let interval = c.dateInterval(of: .day, for: date),
+              let transition = c.timeZone.nextDaylightSavingTimeTransition(after: interval.start.addingTimeInterval(-1)),
+              transition < interval.end else { return ordinary }
+        let priorOffset = c.timeZone.secondsFromGMT(for: transition.addingTimeInterval(-1))
+        let newOffset = c.timeZone.secondsFromGMT(for: transition)
+        guard newOffset > priorOffset else { return ordinary }
+        let neutral = NestCivilTime.calendar(timeZone: TimeZone(secondsFromGMT: 0) ?? .current)
+        var civil = c.dateComponents([.year, .month, .day], from: date)
+        civil.hour = h
+        civil.minute = m
+        civil.second = 0
+        guard let requested = neutral.date(from: civil) else { return ordinary }
+        let gapStart = transition.addingTimeInterval(TimeInterval(priorOffset))
+        let gapEnd = transition.addingTimeInterval(TimeInterval(newOffset))
+        guard requested >= gapStart, requested < gapEnd else { return ordinary }
+        return requested.addingTimeInterval(-TimeInterval(priorOffset))
     }
     static func offsets(_ raw: String) -> [Int]? {
         if raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return [] }

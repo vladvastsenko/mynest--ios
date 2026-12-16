@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreImage
 import CoreTransferable
 import ImageIO
 import PhotosUI
@@ -66,9 +67,7 @@ enum NestVisionCapture {
         var result = NestCaptureResult()
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         if kind == .barcode {
-            let request = VNDetectBarcodesRequest()
-            try handler.perform([request])
-            let values = Set((request.results ?? []).compactMap(\.payloadStringValue))
+            let values = try barcodeValues(in: image, handler: handler)
             if values.count == 1 { result.barcode = values.first ?? "" }
             if values.count > 1 { result.text = values.sorted().joined(separator: "\n") }
         } else {
@@ -100,6 +99,30 @@ enum NestVisionCapture {
         }
         return result
     }
+    private static func barcodeValues(in image: CGImage, handler: VNImageRequestHandler) throws -> Set<String> {
+        let request = VNDetectBarcodesRequest()
+        var visionFailure: Error?
+        do {
+            try handler.perform([request])
+            let recognized = Set((request.results ?? []).compactMap(\.payloadStringValue).filter { !$0.isEmpty })
+            if !recognized.isEmpty { return recognized }
+        } catch { visionFailure = error }
+
+        // Some OS/device combinations return no Vision observation for valid QR images.
+        // Core Image supplies a second on-device QR decoder; Vision remains primary for
+        // linear and other 2D barcode formats as well as successful QR reads.
+        let context = CIContext(options: [.useSoftwareRenderer: true])
+        if let detector = CIDetector(ofType: CIDetectorTypeQRCode, context: context,
+                                     options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]) {
+            let recognized = Set(detector.features(in: CIImage(cgImage: image)).compactMap {
+                ($0 as? CIQRCodeFeature)?.messageString
+            }.filter { !$0.isEmpty })
+            if !recognized.isEmpty { return recognized }
+        }
+        if let visionFailure { throw visionFailure }
+        return []
+    }
+
 }
 
 struct NestCaptureButton: View {

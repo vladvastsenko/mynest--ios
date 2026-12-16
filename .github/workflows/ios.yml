@@ -18,6 +18,15 @@ jobs:
           command -v xcodegen || brew install xcodegen
           python3 scripts/check_resources.py
           python3 tools/check-quick-guide.py
+          python3 - <<'PYCI'
+          from pathlib import Path
+          project = Path("project.yml")
+          source = project.read_text()
+          key = "        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon"
+          assert source.count(key) == 1
+          simulator_key = "        CODE_SIGN_ENTITLEMENTS: scripts/ci/SimulatorKeychain.entitlements"
+          project.write_text(source.replace(key, key + "\n" + simulator_key))
+          PYCI
           xcodegen generate
       - name: Build native iPhone simulator test bundles
         id: simulator_build
@@ -26,16 +35,18 @@ jobs:
           mkdir -p Artifacts
           DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; j=json.load(sys.stdin)["devices"]; print(next(d["udid"] for r in sorted(j,reverse=True) if "iOS-26" in r for d in j[r] if "iPhone" in d["name"]))')"
           echo "NEST_SIMULATOR=$DEVICE" >> "$GITHUB_ENV"
-          xcodebuild -project MyNest.xcodeproj -scheme MyNest -destination "id=$DEVICE" -derivedDataPath DerivedData build-for-testing CODE_SIGNING_ALLOWED=NO
+          xcodebuild -project MyNest.xcodeproj -scheme MyNest -destination "id=$DEVICE" -derivedDataPath DerivedData build-for-testing CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
+          codesign --verify DerivedData/Build/Products/Debug-iphonesimulator/MyNest.app
+          codesign -d --entitlements :- DerivedData/Build/Products/Debug-iphonesimulator/MyNest.app 2>/dev/null | grep -q '0000000000.fi.vladi.mynest'
       - name: Run native iPhone simulator unit tests
         timeout-minutes: 8
         run: |
-          xcodebuild -project MyNest.xcodeproj -scheme MyNest -destination "id=$NEST_SIMULATOR" -derivedDataPath DerivedData -resultBundlePath Artifacts/MyNest-Unit.xcresult -parallel-testing-enabled NO -only-testing:MyNestTests test-without-building CODE_SIGNING_ALLOWED=NO
+          xcodebuild -project MyNest.xcodeproj -scheme MyNest -destination "id=$NEST_SIMULATOR" -derivedDataPath DerivedData -resultBundlePath Artifacts/MyNest-Unit.xcresult -parallel-testing-enabled NO -only-testing:MyNestTests test-without-building CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
       - name: Run native iPhone simulator UI entry flows
         if: always() && !cancelled() && steps.simulator_build.outcome == 'success'
         timeout-minutes: 12
         run: |
-          xcodebuild -project MyNest.xcodeproj -scheme MyNest -destination "id=$NEST_SIMULATOR" -derivedDataPath DerivedData -resultBundlePath Artifacts/MyNest-UI.xcresult -parallel-testing-enabled NO -only-testing:MyNestUITests test-without-building CODE_SIGNING_ALLOWED=NO
+          xcodebuild -project MyNest.xcodeproj -scheme MyNest -destination "id=$NEST_SIMULATOR" -derivedDataPath DerivedData -resultBundlePath Artifacts/MyNest-UI.xcresult -parallel-testing-enabled NO -only-testing:MyNestUITests test-without-building CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
       - uses: actions/upload-artifact@v4
         if: always()
         with:
