@@ -314,6 +314,8 @@ struct NestTodayAgenda: View {
 }
 
 
+struct NestCalendarRoute: Hashable { let date: Date }
+
 struct NestHomeCalendar: View {
     @EnvironmentObject private var store: NestStore
     @EnvironmentObject private var commerce: NestCommerce
@@ -321,9 +323,7 @@ struct NestHomeCalendar: View {
     @State private var date = Date()
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            NavigationLink {
-                NestCalendarView(initialDate: date)
-            } label: {
+            NavigationLink(value: NestCalendarRoute(date: date)) {
                 Label(NestText.value("agenda_module_calendar", locale: locale, table: "NestAgenda"), systemImage: "calendar")
                     .font(.headline)
             }

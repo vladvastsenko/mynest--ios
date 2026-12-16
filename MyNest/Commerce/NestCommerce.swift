@@ -77,6 +77,7 @@ final class NestCommerce: ObservableObject {
     let configuration: NestCommerceConfiguration
     @Published private(set) var products: [Product] = []
     @Published private(set) var verifiedPremium = false
+    @Published private(set) var storeVerifiedFree = false
     @Published private(set) var internetAvailable = false
     @Published private(set) var pendingPurchase = false
     @Published private(set) var busy = false
@@ -111,6 +112,13 @@ final class NestCommerce: ObservableObject {
         return verifiedPremium
     }
     var canWork: Bool { isPremium || internetAvailable }
+    var adsEligible: Bool {
+        guard internetAvailable, !isPremium, !busy, !pendingPurchase, issue == nil else { return false }
+        #if DEBUG
+        if debugPlan != .store { return debugPlan == .free }
+        #endif
+        return storeVerifiedFree
+    }
     var canManage: Bool { verifiedPremium || pendingPurchase }
     var configured: Bool { !configuration.productIDs.isEmpty }
 
@@ -123,6 +131,7 @@ final class NestCommerce: ObservableObject {
             Task { @MainActor in
                 guard let self, self.monitor != nil else { return }
                 self.internetAvailable = connected
+                if !connected { self.storeVerifiedFree = false }
                 self.applyLease()
                 if connected { await self.refresh() }
             }
@@ -157,6 +166,7 @@ final class NestCommerce: ObservableObject {
             products = offerings
             var best: (String, Date)?
             var checkedGroups = Set<String>()
+            var verificationFailed = false
             var completed = false
             for offer in offerings {
                 guard let info = offer.subscription, checkedGroups.insert(info.subscriptionGroupID).inserted else { continue }
@@ -164,8 +174,11 @@ final class NestCommerce: ObservableObject {
                 completed = true
                 for status in statuses {
                     guard case .verified(let transaction) = status.transaction,
-                          case .verified(let renewal) = status.renewalInfo,
-                          configuration.productIDs.contains(transaction.productID),
+                          case .verified(let renewal) = status.renewalInfo else {
+                        verificationFailed = true
+                        continue
+                    }
+                    guard configuration.productIDs.contains(transaction.productID),
                           transaction.revocationDate == nil, !transaction.isUpgraded else { continue }
                     let end: Date?
                     if status.state == .subscribed { end = transaction.expirationDate }
@@ -177,10 +190,15 @@ final class NestCommerce: ObservableObject {
                 }
             }
             guard internetAvailable, revision == statusRevision else { return }
+            let allConfiguredPlansChecked = completed && !verificationFailed &&
+                Set(offerings.map(\.id)) == configuration.productIDs
             if let best { grant(best.0, expiry: best.1); pendingPurchase = false }
-            else if completed { revoke() }
+            else if allConfiguredPlansChecked { revoke() }
+            storeVerifiedFree = allConfiguredPlansChecked && best == nil && !pendingPurchase
             if offerings.isEmpty { issue = .unavailable }
+            else if !verificationFailed, issue == .unavailable { issue = nil }
         } catch {
+            storeVerifiedFree = false
             // A failed StoreKit request isn't authoritative; don't revoke a verified offline lease.
             if products.isEmpty { issue = .unavailable }
         }
@@ -229,6 +247,7 @@ final class NestCommerce: ObservableObject {
         guard case .verified(let transaction) = result else { issue = .couldNotVerify; return }
         guard configuration.productIDs.contains(transaction.productID) else { return }
         statusRevision &+= 1
+        storeVerifiedFree = false
         if transaction.revocationDate != nil || transaction.isUpgraded {
             if lease?.productID == transaction.productID { revoke() }
         } else if let end = transaction.expirationDate, end > Date(), internetAvailable {

@@ -4,11 +4,20 @@ struct NestHome: View {
     @EnvironmentObject private var store: NestStore
     @EnvironmentObject private var commerce: NestCommerce
     @Environment(\.locale) private var locale
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var ads = NestAds()
+    @State private var path = NavigationPath()
     @State private var showSettings = false
     @State private var search = ""
+    @State private var bannerWidth: CGFloat = 0
+
+    private var adContext: NestAdContext {
+        NestAdContext(verifiedFree: commerce.adsEligible, network: commerce.internetAvailable,
+                      cleanHome: path.isEmpty && !showSettings && search.isEmpty, foreground: scenePhase == .active)
+    }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     HStack(spacing: 12) {
@@ -26,6 +35,9 @@ struct NestHome: View {
                             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
                     }
                     NestHomeCalendar()
+                    if ads.ready && adContext.mayPresent {
+                        NestAdsBanner(ads: ads, availableWidth: bannerWidth)
+                    }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 145), spacing: 12)], spacing: 12) {
                         ForEach(shownModules) { module in
                             NavigationLink(value: module) {
@@ -58,7 +70,47 @@ struct NestHome: View {
             }
             .searchable(text: $search, prompt: Text("search"))
             .navigationDestination(for: NestModule.self, destination: destination)
-            .sheet(isPresented: $showSettings) { NavigationStack { NestSettingsView() } }
+            .navigationDestination(for: NestCalendarRoute.self) { calendar in
+                NestCalendarView(initialDate: calendar.date)
+            }
+            .background {
+                GeometryReader { geo in
+                    Color.clear.onAppear { bannerWidth = max(0, geo.size.width - 40) }
+                        .onChange(of: geo.size.width) { _, value in bannerWidth = max(0, value - 40) }
+                }
+            }
+            .sheet(isPresented: $showSettings) {
+                NavigationStack { NestSettingsView() }
+                    .safeAreaInset(edge: .bottom) {
+                        if ads.privacyRequired && commerce.internetAvailable {
+                            Button(NestText.value("ad_privacy", locale: locale)) { Task { await ads.openPrivacyOptions() } }
+                                .disabled(ads.showingPrivacy)
+                                .padding(.horizontal).padding(.bottom, 8)
+                        }
+                    }
+                    .alert(NestText.value("save_failed", locale: locale),
+                           isPresented: Binding(get: { ads.privacyFormFailed }, set: { if !$0 { ads.clearPrivacyError() } })) {
+                        Button("OK", role: .cancel) { ads.clearPrivacyError() }
+                    }
+            }
+        }
+        .background(NestAdsAnchor(ads: ads))
+        .task(id: adContext) {
+            // Disabling is immediate; delay enabling UI until navigation geometry is attached.
+            let expected = adContext
+            if expected.mayPresent { try? await Task.sleep(for: .milliseconds(260)) }
+            guard !Task.isCancelled, adContext == expected else { return }
+            await ads.update(expected)
+        }
+        .onChange(of: path.count) { before, after in
+            guard before > 0, after == 0 else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(400))
+                guard adContext.mayPresent else { return }
+                await ads.update(adContext)
+                guard adContext.mayPresent else { return }
+                ads.returnedFromModule()
+            }
         }
     }
 

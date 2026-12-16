@@ -4,3 +4,7 @@ DerivedData/
 xcuserdata/
 .build/
 Artifacts/
+
+# Local opt-in AdMob XcodeGen overlay (never include in CI or version control)
+/MyNestAds.local.plist
+/project.ads.local.yml
