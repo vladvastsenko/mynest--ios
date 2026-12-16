@@ -36,6 +36,12 @@ struct NestPremiumLease: Codable, Equatable {
     }
 }
 
+enum NestStoreReview {
+    static func canRevokeLease(configured: Set<String>, checked: Set<String>, verifiedStatuses: Bool) -> Bool {
+        !configured.isEmpty && checked == configured && verifiedStatuses
+    }
+}
+
 private struct NestLeaseVault {
     let service = "fi.vladi.mynest.storekit"
     let account = "verified-subscription-v1"
@@ -157,15 +163,24 @@ final class NestCommerce: ObservableObject {
             products = offerings
             var best: (String, Date)?
             var checkedGroups = Set<String>()
-            var completed = false
+            var checkedProducts = Set<String>()
+            var verifiedStatuses = true
             for offer in offerings {
-                guard let info = offer.subscription, checkedGroups.insert(info.subscriptionGroupID).inserted else { continue }
+                guard let info = offer.subscription else { continue }
+                if !checkedGroups.insert(info.subscriptionGroupID).inserted {
+                    checkedProducts.insert(offer.id)
+                    continue
+                }
                 let statuses = try await info.status
-                completed = true
+                checkedProducts.insert(offer.id)
                 for status in statuses {
                     guard case .verified(let transaction) = status.transaction,
-                          case .verified(let renewal) = status.renewalInfo,
-                          configuration.productIDs.contains(transaction.productID),
+                          case .verified(let renewal) = status.renewalInfo else {
+                        // An unverifiable status is not proof the user's subscription ended.
+                        verifiedStatuses = false
+                        continue
+                    }
+                    guard configuration.productIDs.contains(transaction.productID),
                           transaction.revocationDate == nil, !transaction.isUpgraded else { continue }
                     let end: Date?
                     if status.state == .subscribed { end = transaction.expirationDate }
@@ -178,8 +193,14 @@ final class NestCommerce: ObservableObject {
             }
             guard internetAvailable, revision == statusRevision else { return }
             if let best { grant(best.0, expiry: best.1); pendingPurchase = false }
-            else if completed { revoke() }
-            if offerings.isEmpty { issue = .unavailable }
+            else if NestStoreReview.canRevokeLease(configured: configuration.productIDs,
+                                                    checked: checkedProducts, verifiedStatuses: verifiedStatuses) {
+                revoke()
+                if issue == .couldNotVerify || issue == .unavailable { issue = nil }
+            } else {
+                // Incomplete catalog or unverifiable data preserves the existing bounded lease.
+                issue = verifiedStatuses ? .unavailable : .couldNotVerify
+            }
         } catch {
             // A failed StoreKit request isn't authoritative; don't revoke a verified offline lease.
             if products.isEmpty { issue = .unavailable }
