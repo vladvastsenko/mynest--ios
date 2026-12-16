@@ -44,14 +44,14 @@ struct FinanceEntryForm: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField(tr("title"), text: $draft.title).disabled(projected)
+                TextField(tr("title"), text: $draft.title).disabled(projected).accessibilityIdentifier("finance-title")
                 if !meter && !shopping {
                     DatePicker(tr("date"), selection: $day, displayedComponents: .date).disabled(projected)
                 }
                 if !meter {
                     TextField(tr("category"), text: field(Field.category))
                     if !projected {
-                        TextField(tr("amount"), text: $amount).keyboardType(.decimalPad)
+                        TextField(tr("amount"), text: $amount).keyboardType(.decimalPad).accessibilityIdentifier("finance-amount")
                         Picker(tr("currency"), selection: $currency) {
                             Text(localeCurrency).tag("")
                             ForEach(NSLocale.isoCurrencyCodes.sorted(), id: \.self) { Text($0).tag($0) }
@@ -76,7 +76,7 @@ struct FinanceEntryForm: View {
                     Toggle(tr("favorite"), isOn: toggle(Field.favorite))
                     Toggle(tr("markBought"), isOn: toggle(Field.done))
                     if !amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        Toggle(tr("addExpense"), isOn: $draft.addToExpenses)
+                        Toggle(tr("addExpense"), isOn: $draft.addToExpenses).accessibilityIdentifier("finance-add-expense")
                     }
                     Section(tr("receipt")) {
                         NestCaptureButton(kind: .receipt, onUse: useReceipt)
@@ -104,7 +104,7 @@ struct FinanceEntryForm: View {
             .navigationTitle(tr("edit"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(tr("cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(tr("save"), action: save) }
+                ToolbarItem(placement: .confirmationAction) { Button(tr("save"), action: save).accessibilityIdentifier("finance-save") }
             }
             .alert(tr("error"), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
                 Button(tr("ok"), role: .cancel) { error = nil }
