@@ -1,0 +1,30 @@
+# MyNest iOS security and portable backup
+
+## Threat model
+
+MyNest stores records locally. Core file protection is iOS Data Protection (`NSFileProtectionComplete`); primary storage must be outside Files sharing and excluded from automatic backup. This is not SQLCipher or a separate app-level database cipher. Device passcode configuration and locked-device behavior must be checked on physical hardware. Keychain helpers support non-synchronizing, unlocked-only, device-bound secrets; do not make a portable backup depend on a Keychain secret. The optional app lock prompts LocalAuthentication for Face ID, Touch ID or the device passcode, not an app PIN. Sensitive UI is obscured while a scene is inactive/backgrounded and re-authentication is required after backgrounding while the app lock is enabled. This does not block voluntary screenshots while the app is in use.
+
+## Portable format V1
+
+Binary fields, in order:
+
+1. ASCII `MYNEST-IOS`, exactly 10 bytes.
+2. Version byte `0x01`.
+3. Sixteen random salt bytes.
+4. CryptoKit AES-256-GCM combined representation (12-byte random nonce, ciphertext, 16-byte tag).
+
+Use PBKDF2-HMAC-SHA256 with 600,000 iterations and a 32-byte derived key, password bytes encoded as UTF-8 exactly as entered. Authenticate the entire header (items 1–3) as AEAD associated data. No archive data may be applied unless authentication succeeds and the snapshot passes store-level schema, identifier and relationship checks. Restore replaces, does not merge. No password is persisted or placed in logs, and no plaintext backup is written to Files. The current bounded, in-memory codec permits 256 MiB of snapshot payload (including serialized attachment overhead); it does not yet support arbitrarily large household archives. Tighter limits may be appropriate for low-memory hardware after measurement.
+
+Suggested filename extension: `.mynestios`; exported UTType `fi.vladi.mynest.encrypted-backup` should declare it in Info.plist, conforming to `public.data`. Use the native Files picker for export/import; choosing iCloud Drive is optional and user-directed.
+
+## Android migration status
+
+Examined Android source at `72414bac2015b8c8240a01ee4655567a4872fbe5`. Android's `.mynest` authenticates a sequence of 64 KiB AES-GCM frames with a mandatory terminal tag and uses backup schema versions 11–16 carried in a SQL data/settings payload. Its PBKDF2 algorithm is shared, but framing and payload are not. Direct restore of Android exports is not supported by this iOS codec. A compatible future bridge must use an authenticated Android reader, an explicit allowlisted mapping per Android schema, validated attachment/media digests and remapped UUID links, then stage and atomically apply the converted snapshot only on success. Keep originals unchanged; test against synthetic source archives from each supported Android schema. Do not copy subscriptions/receipts, biometrics lock state, consent, keys or QA entitlements in portable copies. Here “subscriptions/receipts” refers to StoreKit/Play billing, not the user-entered subscription or purchase records.
+
+## Device checks before calling this released
+
+- Create an encrypted backup in Files, save to local and iCloud locations, reinstall, then restore entries, relationships, attachments and settings into a disposable dataset.
+- Interrupt restore and try wrong passwords, corrupted file, changed header/version, oversized payload, full storage and app force-quit. Confirm no existing data was lost and no plaintext archive remains.
+- Check Face ID, Touch ID where available, passcode fallback, cancel/retry and no passcode case. Verify app switcher redaction, app lock after background/relaunch and device-file protection on locked hardware.
+- Check app data remains unavailable to ordinary Files browsing, Keychain entries do not sync, and device-specific keys do not appear in test exports.
+- Reconcile local notifications only after a successful data commit. Test platform notification delivery on iPhone/Apple Watch separately.
