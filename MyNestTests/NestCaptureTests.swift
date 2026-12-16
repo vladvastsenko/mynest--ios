@@ -36,6 +36,15 @@ final class NestCaptureTests: XCTestCase {
         XCTAssertNil(NestReceiptScan.amount("123,45EUR"))
     }
 
+    func testManualReceiptPreservesUnknownsButRejectsInvalidMoneyAndQuantities() {
+        XCTAssertNotNil(NestReceiptScan().validated())
+        XCTAssertNil(NestReceiptScan(currency: "", total: "9.50").validated())
+        XCTAssertNil(NestReceiptScan(currency: "JPY", total: "9.25").validated())
+        XCTAssertNil(NestReceiptScan(date: "2026-02-31").validated())
+        XCTAssertNil(NestReceiptScan(lines: [.init(name: "Item", quantity: "-2")]).validated())
+        XCTAssertEqual(NestReceiptScan(currency: " eur ", total: "9,50").validated()?.total, "9.5")
+    }
+
     func testReceiptRecognizesIsoAndUnambiguousUSDates() {
         for date in ["2026-09-17", "09/17/2026"] {
             let receipt = NestScanHints.receipt("\(date)\nTotal 12.35 USD", totalLabel: "Total", merchantLabel: "Store")

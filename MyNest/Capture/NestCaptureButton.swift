@@ -279,7 +279,15 @@ struct NestCaptureReview: View {
                 ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(tr("Use reviewed data")) {
-                        do { try onUse(result) }
+                        var review = result
+                        if kind == .receipt {
+                            guard let valid = review.receipt.validated() else {
+                                error = tr("Check the receipt values.")
+                                return
+                            }
+                            review.receipt = valid
+                        }
+                        do { try onUse(review) }
                         catch { self.error = error.localizedDescription }
                     }
                     .disabled(kind == .barcode && result.barcode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

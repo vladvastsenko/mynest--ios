@@ -105,6 +105,8 @@ private struct NestDocumentEditor: View {
     @State private var pdfPageCount = 1
     @State private var receiptReview = false
     @State private var receipt = NestCaptureResult()
+    @State private var stagedReceiptDigest: String?
+    @State private var stagedReceiptAttachmentID: UUID?
     @State private var correction: DocumentScanDraft?
     @State private var ocrLanguage = ""
     @State private var stockSource: DocumentDraft?
@@ -197,6 +199,11 @@ private struct NestDocumentEditor: View {
         .sheet(isPresented: $receiptReview) {
             NestCaptureReview(kind: .receipt, result: $receipt) { output in
                 draft.fields["receipt"] = String(decoding: try JSONEncoder().encode(output.receipt), as: UTF8.self)
+                if let digest = stagedReceiptDigest, let attachment = stagedReceiptAttachmentID,
+                   draft.attachments.first?.id == attachment {
+                    draft.fields["finance.receipt_sha256"] = digest
+                    draft.fields["receiptAttachmentID"] = attachment.uuidString
+                }
                 draft.fields["recognizedText"] = output.text
                 draft.fields["category"] = "receipt"
                 // Suggest receipt amount only when cost is empty; never post it without opt-in.
@@ -362,6 +369,10 @@ private struct NestDocumentEditor: View {
                 // Receipt-to-stock commits its marker separately and it must survive editing this sheet.
                 draft.fields["finance.stock_receipt_id"] = latest.fields["finance.stock_receipt_id"]
             }
+            if draft.fields["receiptAttachmentID"] != draft.attachments.first?.id.uuidString {
+                draft.fields.removeValue(forKey: "finance.receipt_sha256")
+                draft.fields.removeValue(forKey: "receiptAttachmentID")
+            }
             try store.upsert(draft)
             discardDraftImports(keepingSaved: true)
             for attachment in initial.attachments where !draft.attachments.contains(where: { $0.id == attachment.id }) {
@@ -434,13 +445,23 @@ private struct NestDocumentEditor: View {
     }
 
     private func reviewReceipt() {
+        guard let attachment = draft.attachments.first else { return }
+        let url = store.url(for: attachment)
         let text = draft.fields["recognizedText"] ?? ""
         let receiptLocale = ocrLanguage.isEmpty ? locale : Locale(identifier: ocrLanguage)
         let review = draft.fields["receipt"].flatMap { try? JSONDecoder().decode(NestReceiptScan.self, from: Data($0.utf8)) }
             ?? NestScanHints.receipt(text, totalLabel: NestCaptureWords.value("Total", locale: receiptLocale),
                                      merchantLabel: NestCaptureWords.value("Merchant", locale: receiptLocale))
-        receipt = NestCaptureResult(text: text, receipt: review)
-        receiptReview = true
+        processing = true
+        Task {
+            defer { processing = false }
+            do {
+                stagedReceiptDigest = try await Task.detached(priority: .userInitiated) { try NestDocumentIO.digest(url) }.value
+                stagedReceiptAttachmentID = attachment.id
+                receipt = NestCaptureResult(text: text, receipt: review)
+                receiptReview = true
+            } catch { self.error = error.localizedDescription }
+        }
     }
 
     private func prepareStockSource() {
@@ -452,7 +473,12 @@ private struct NestDocumentEditor: View {
         Task {
             defer { processing = false }
             do {
-                let digest = try await Task.detached(priority: .userInitiated) { try NestDocumentIO.digest(url) }.value
+                let digest: String
+                if let known = source.fields["finance.receipt_sha256"], source.fields["receiptAttachmentID"] == attachment.id.uuidString {
+                    digest = known
+                } else {
+                    digest = try await Task.detached(priority: .userInitiated) { try NestDocumentIO.digest(url) }.value
+                }
                 source.fields["finance.receipt_sha256"] = digest
                 source.fields["finance.receipt_review"] = source.fields["receipt"]
                 stockSource = DocumentDraft(record: source)
