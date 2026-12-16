@@ -36,5 +36,11 @@ for asset in (resources / "Assets.xcassets").glob("*.imageset"):
 with (root / "MyNest/Info.plist").open("rb") as f:
     assert plistlib.load(f)["CFBundleIdentifier"] == "$(PRODUCT_BUNDLE_IDENTIFIER)"
 with (root / "MyNest/PrivacyInfo.xcprivacy").open("rb") as f:
-    assert not plistlib.load(f)["NSPrivacyTracking"]
+    privacy = plistlib.load(f)
+    assert not privacy["NSPrivacyTracking"]
+    reasons = {item["NSPrivacyAccessedAPIType"]: set(item["NSPrivacyAccessedAPITypeReasons"])
+               for item in privacy["NSPrivacyAccessedAPITypes"]}
+    assert "35F9.1" in reasons["NSPrivacyAccessedAPICategorySystemBootTime"]
+    assert {"C617.1", "3B52.1"}.issubset(reasons["NSPrivacyAccessedAPICategoryFileTimestamp"])
+    assert "CA92.1" in reasons["NSPrivacyAccessedAPICategoryUserDefaults"]
 print(f"{len(plan)} locales, {len(keys)} core strings each, branded image and plist validation passed")

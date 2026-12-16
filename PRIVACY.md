@@ -9,3 +9,5 @@ MyNest does not require an app account. Home records and documents are designed 
 - Use app-specific privacy permission prompts for camera, photo reading when appropriate, notifications and Face ID. The Privacy Manifest must reflect the actual compiled first- and third-party APIs and any data collection; this document is not a substitute for the App Store declarations.
 
 Production privacy copy and actual store disclosures are release items. See [Apple user privacy](https://developer.apple.com/support/user-privacy-and-data-use/) and [required reason APIs](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api). No edits to vladi.fi are part of the iOS development task.
+
+The [Apple required-reason manifest](https://developer.apple.com/documentation/BundleResources/describing-use-of-required-reason-api) declares elapsed-time checks for the local StoreKit entitlement (35F9.1), file metadata in the app container and of user-selected imports (C617.1 and 3B52.1), and app-local preferences (CA92.1). Uptime and file metadata are not transmitted by MyNest.
