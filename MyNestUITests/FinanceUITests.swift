@@ -42,6 +42,8 @@ final class FinanceUITests: XCTestCase {
         original.tap()
         XCTAssertTrue(title.waitForExistence(timeout: 5))
         XCTAssertEqual(title.value as? String, first)
+        XCTAssertEqual(amount.value as? String, "12", "The posted amount must survive reopening the purchase")
+        XCTAssertEqual(post.value as? String, "1", "Posting preference must survive reopening the purchase")
         title.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.5)).tap()
         title.typeText("X")
         app.buttons["finance-save"].tap()
