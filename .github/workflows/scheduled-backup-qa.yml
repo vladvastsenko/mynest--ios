@@ -1,0 +1,34 @@
+name: MyNest scheduled backup supplemental verification
+on:
+  push:
+    branches: [qa/mynest-ios-scheduled-backups]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile real MyNest app sources against the iOS Simulator SDK
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+          output="$(mktemp -d)"
+          target="$(uname -m)-apple-ios17.0-simulator"
+          sources=()
+          while IFS= read -r name; do sources+=("$name"); done < <(find MyNest -name '*.swift' | sort)
+          xcrun --sdk iphonesimulator swiftc -swift-version 5 -parse-as-library -target "$target" -sdk "$sdk" -module-name MyNest -emit-module -enable-testing -emit-module-path "$output/MyNest.swiftmodule" "${sources[@]}"
+      - name: Validate 25 localized scheduled-backup tables
+        run: |
+          test "$(find MyNest/Resources -name NestScheduledBackup.strings | wc -l | tr -d ' ')" = 25
+          for path in MyNest/Resources/*.lproj/NestScheduledBackup.strings; do plutil -lint -- "$path"; done
+      - name: Run selected synthetic schedule and file verification tests
+        shell: bash
+        run: |
+          set -euxo pipefail
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+          destination="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if d["name"].startswith("iPhone 17") and d.get("isAvailable", True)))')"
+          xcodebuild test -scheme MyNest -destination "id=$destination" -only-testing:MyNestTests/NestScheduledBackupTests
