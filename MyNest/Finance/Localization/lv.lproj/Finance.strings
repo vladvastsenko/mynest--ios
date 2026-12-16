@@ -19,6 +19,7 @@
 "finance.empty" = "Nav ierakstu";
 "finance.error" = "Pārbaudiet laukus";
 "finance.excluded" = "Neiekļaut summās";
+"finance.expiry" = "Derīguma termiņš";
 "finance.export" = "Eksportēt failu";
 "finance.failure" = "Darbība neizdevās";
 "finance.favorite" = "Izlases prece";
@@ -28,11 +29,14 @@
 "finance.group" = "Iepirkumu saraksta nosaukums";
 "finance.inactive" = "Samaksāts";
 "finance.includeExcluded" = "Rādīt izslēgtos ierakstus";
+"finance.includeLine" = "Aktīvs";
 "finance.invalidAmount" = "Pārbaudiet laukus";
 "finance.invalidReading" = "Pārbaudiet laukus";
 "finance.markBought" = "Atzīmēt kā nopirktu";
 "finance.markOpen" = "Atzīmēt kā nenopirktu";
 "finance.meter" = "Skaitītājs";
+"finance.newStock" = "Pievienot mantu";
+"finance.noStock" = "Bez saites";
 "finance.notes" = "Piezīmes";
 "finance.ok" = "Labi";
 "finance.period" = "Mēnesis";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Intervāls (mēneši)";
 "finance.save" = "Saglabāt";
 "finance.search" = "Meklēt";
+"finance.stock" = "Krājumi";
+"finance.stockDuplicate" = "Apstiprinātam saistītam čekam ir prioritāte. Neievadiet vienus izdevumus divreiz.";
+"finance.stockHint" = "Izvēlieties esošos produktus un apstipriniet daudzumu to vienībās. Neatlasītās rindas tiks izlaistas. Čeku var importēt tikai vienreiz.";
+"finance.stockReceipt" = "Pievienot čeku krājumiem";
 "finance.summary" = "Statistika";
 "finance.title" = "Nosaukums";
 "finance.unit" = "Mērvienības";

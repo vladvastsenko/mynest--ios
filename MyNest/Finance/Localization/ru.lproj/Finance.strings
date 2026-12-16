@@ -19,6 +19,7 @@
 "finance.empty" = "Нет записей";
 "finance.error" = "Проверьте поля";
 "finance.excluded" = "Исключить из итогов";
+"finance.expiry" = "Срок действия";
 "finance.export" = "Экспорт файла";
 "finance.failure" = "Не удалось выполнить действие";
 "finance.favorite" = "Избранный товар";
@@ -28,11 +29,14 @@
 "finance.group" = "Название списка покупок";
 "finance.inactive" = "Оплачено";
 "finance.includeExcluded" = "Показать исключённые записи";
+"finance.includeLine" = "Активно";
 "finance.invalidAmount" = "Проверьте поля";
 "finance.invalidReading" = "Проверьте поля";
 "finance.markBought" = "Отметить как купленное";
 "finance.markOpen" = "Отметить как некупленное";
 "finance.meter" = "Счётчик";
+"finance.newStock" = "Добавить имущество";
+"finance.noStock" = "Без связи";
 "finance.notes" = "Примечания";
 "finance.ok" = "ОК";
 "finance.period" = "Месяц";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Интервал (месяцев)";
 "finance.save" = "Сохранить";
 "finance.search" = "Поиск";
+"finance.stock" = "Запасы";
+"finance.stockDuplicate" = "Подтверждённый связанный чек имеет приоритет. Не вводите один расход дважды.";
+"finance.stockHint" = "Выберите существующие товары и подтвердите количество в их единицах измерения. Невыбранные строки пропускаются. Чек можно перенести только один раз.";
+"finance.stockReceipt" = "Перенести чек в запасы";
 "finance.summary" = "Статистика";
 "finance.title" = "Название";
 "finance.unit" = "Единицы";

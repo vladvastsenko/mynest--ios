@@ -19,6 +19,7 @@
 "finance.empty" = "No entries";
 "finance.error" = "Invalid fields";
 "finance.excluded" = "Exclude from totals";
+"finance.expiry" = "Expiry date";
 "finance.export" = "Export file";
 "finance.failure" = "Operation failed";
 "finance.favorite" = "Favorite";
@@ -28,11 +29,14 @@
 "finance.group" = "Shopping list name";
 "finance.inactive" = "Paid";
 "finance.includeExcluded" = "Show excluded entries";
+"finance.includeLine" = "Active";
 "finance.invalidAmount" = "Invalid fields";
 "finance.invalidReading" = "Invalid fields";
 "finance.markBought" = "Mark as bought";
 "finance.markOpen" = "Mark as not bought";
 "finance.meter" = "Meter";
+"finance.newStock" = "Add item";
+"finance.noStock" = "No link";
 "finance.notes" = "Notes";
 "finance.ok" = "OK";
 "finance.period" = "Month";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Interval (months)";
 "finance.save" = "Save";
 "finance.search" = "Search";
+"finance.stock" = "Supplies";
+"finance.stockDuplicate" = "A confirmed linked receipt takes precedence. Do not enter the same expense twice.";
+"finance.stockHint" = "Select existing products and confirm quantities in their units. Unselected lines will be skipped. This receipt can be imported only once.";
+"finance.stockReceipt" = "Add receipt to stock";
 "finance.summary" = "Statistics";
 "finance.title" = "Title";
 "finance.unit" = "Units";

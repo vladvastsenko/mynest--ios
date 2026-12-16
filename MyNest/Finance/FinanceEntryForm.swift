@@ -24,13 +24,15 @@ struct FinanceEntryForm: View {
         self.afterSave = afterSave
     }
 
+    private var stockItems: [NestRecord] { store.records(in: .stock).filter { $0.householdKind == "record" } }
+
     private func tr(_ key: String) -> String { NestText.value("finance." + key, locale: locale, table: "Finance") }
     private var kind: String { draft.fields[Field.kind, default: ""] }
     private var meter: Bool { draft.module == .utilities && kind == "meter" }
     private var bill: Bool { draft.module == .utilities && kind == "bill" }
     private var shopping: Bool { draft.module == .shopping }
     private var projected: Bool { draft.module == .expenses && (draft.fields["sourceID"] != nil || draft.fields["sourceId"] != nil) }
-    private var localeCurrency: String { locale.currency?.identifier ?? "EUR" }
+    private var localeCurrency: String { store.settings.currency }
 
     private func field(_ key: String) -> Binding<String> {
         Binding(get: { draft.fields[key, default: ""] }, set: { draft.fields[key] = $0 })
@@ -59,7 +61,18 @@ struct FinanceEntryForm: View {
                 if shopping {
                     TextField(tr("group"), text: field(Field.group))
                     TextField(tr("quantity"), text: field(Field.quantity)).keyboardType(.decimalPad)
+                    if !stockItems.isEmpty {
+                        Picker(tr("stock"), selection: field(Field.stockID)) {
+                            Text(tr("noStock")).tag("")
+                            ForEach(stockItems) { Text($0.title).tag($0.id.uuidString) }
+                        }.onChange(of: draft.fields[Field.stockID]) { _, newID in
+                            if let product = stockItems.first(where: { $0.id.uuidString == newID }) {
+                                draft.fields[Field.unit] = product.fields["unit", default: ""]
+                            }
+                        }
+                    }
                     TextField(tr("unit"), text: field(Field.unit))
+                        .disabled(!draft.fields[Field.stockID, default: ""].isEmpty)
                     Toggle(tr("favorite"), isOn: toggle(Field.favorite))
                     Toggle(tr("markBought"), isOn: toggle(Field.done))
                     if !amount.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -98,6 +111,7 @@ struct FinanceEntryForm: View {
             } message: { Text(error ?? "") }
         }
         .onAppear {
+            if let qty = draft.fields[Field.quantity] { draft.fields[Field.quantity] = qty.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".") }
             if let stored = draft.amount {
                 amount = FinanceRules.wire(stored).replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
             }
@@ -124,7 +138,7 @@ struct FinanceEntryForm: View {
                 draft.fields["finance.receipt_sha256"] = hash
             }
         }
-        guard let receipt = output.receipt else { return }
+        let receipt = output.receipt
         if draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft.title = receipt.merchant }
         if let scannedDate = FinanceRules.date(receipt.date) { day = scannedDate }
         if !receipt.currency.isEmpty, Locale.commonISOCurrencies.contains(receipt.currency) { currency = receipt.currency }
@@ -161,6 +175,10 @@ struct FinanceEntryForm: View {
                 row.fields[Field.quantity] = FinanceRules.wire(value)
             }
             if row.amount == nil { row.addToExpenses = false }
+            let product = row.fields[Field.stockID, default: ""]
+            if !product.isEmpty && row.fields[Field.done] != "true" && store.records(in: .shopping).contains(where: {
+                $0.id != row.id && $0.fields[Field.stockID] == product && $0.fields[Field.done] != "true"
+            }) { error = tr("stockDuplicate"); return }
         }
         if kind == "budget" {
             let period = row.fields[Field.date]?.prefix(7)

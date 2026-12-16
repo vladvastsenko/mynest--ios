@@ -19,6 +19,7 @@
 "finance.empty" = "Nėra įrašų";
 "finance.error" = "Patikrinkite laukus";
 "finance.excluded" = "Neįtraukti į sumas";
+"finance.expiry" = "Galiojimo pabaiga";
 "finance.export" = "Eksportuoti failą";
 "finance.failure" = "Veiksmas nepavyko";
 "finance.favorite" = "Mėgstamas";
@@ -28,11 +29,14 @@
 "finance.group" = "Pirkinių sąrašo pavadinimas";
 "finance.inactive" = "Sumokėta";
 "finance.includeExcluded" = "Rodyti neįtrauktus įrašus";
+"finance.includeLine" = "Aktyvus";
 "finance.invalidAmount" = "Patikrinkite laukus";
 "finance.invalidReading" = "Patikrinkite laukus";
 "finance.markBought" = "Pažymėti kaip nupirktą";
 "finance.markOpen" = "Pažymėti kaip nenupirktą";
 "finance.meter" = "Skaitiklis";
+"finance.newStock" = "Pridėti daiktą";
+"finance.noStock" = "Be sąsajos";
 "finance.notes" = "Pastabos";
 "finance.ok" = "Gerai";
 "finance.period" = "Mėnuo";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Intervalas (mėnesiai)";
 "finance.save" = "Išsaugoti";
 "finance.search" = "Paieška";
+"finance.stock" = "Atsargos";
+"finance.stockDuplicate" = "Patvirtintas susietas kvitas turi pirmenybę. Neįveskite tų pačių išlaidų du kartus.";
+"finance.stockHint" = "Pasirinkite esamus produktus ir patvirtinkite kiekius jų vienetais. Nepasirinktos eilutės praleidžiamos. Kvitą galima importuoti tik kartą.";
+"finance.stockReceipt" = "Pridėti kvitą prie atsargų";
 "finance.summary" = "Statistika";
 "finance.title" = "Pavadinimas";
 "finance.unit" = "Vienetai";

@@ -19,6 +19,7 @@
 "finance.empty" = "Inga poster";
 "finance.error" = "Kontrollera fälten";
 "finance.excluded" = "Uteslut från summor";
+"finance.expiry" = "Giltighetstid";
 "finance.export" = "Exportera fil";
 "finance.failure" = "Åtgärden misslyckades";
 "finance.favorite" = "Favorit";
@@ -28,11 +29,14 @@
 "finance.group" = "Inköpslistans namn";
 "finance.inactive" = "Betalat";
 "finance.includeExcluded" = "Visa uteslutna poster";
+"finance.includeLine" = "Aktiv";
 "finance.invalidAmount" = "Kontrollera fälten";
 "finance.invalidReading" = "Kontrollera fälten";
 "finance.markBought" = "Markera som köpt";
 "finance.markOpen" = "Markera som ej köpt";
 "finance.meter" = "Mätare";
+"finance.newStock" = "Lägg till föremål";
+"finance.noStock" = "Ingen länk";
 "finance.notes" = "Anteckningar";
 "finance.ok" = "OK";
 "finance.period" = "Månad";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Intervall (månader)";
 "finance.save" = "Spara";
 "finance.search" = "Sök";
+"finance.stock" = "Förråd";
+"finance.stockDuplicate" = "Ett bekräftat länkat kvitto har företräde. Registrera inte samma utgift två gånger.";
+"finance.stockHint" = "Välj befintliga produkter och bekräfta mängder i deras enheter. Ej valda rader hoppas över. Kvittot kan importeras en gång.";
+"finance.stockReceipt" = "Lägg till kvitto i lager";
 "finance.summary" = "Statistik";
 "finance.title" = "Namn";
 "finance.unit" = "Enheter";

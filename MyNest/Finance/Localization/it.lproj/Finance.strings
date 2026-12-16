@@ -19,6 +19,7 @@
 "finance.empty" = "Nessuna voce";
 "finance.error" = "Controlla i campi";
 "finance.excluded" = "Escludi dai totali";
+"finance.expiry" = "Data di scadenza";
 "finance.export" = "Esporta file";
 "finance.failure" = "Operazione non riuscita";
 "finance.favorite" = "Preferito";
@@ -28,11 +29,14 @@
 "finance.group" = "Nome lista della spesa";
 "finance.inactive" = "Pagato";
 "finance.includeExcluded" = "Mostra voci escluse";
+"finance.includeLine" = "Attivo";
 "finance.invalidAmount" = "Controlla i campi";
 "finance.invalidReading" = "Controlla i campi";
 "finance.markBought" = "Segna come acquistato";
 "finance.markOpen" = "Segna come non acquistato";
 "finance.meter" = "Contatore";
+"finance.newStock" = "Aggiungi bene";
+"finance.noStock" = "Nessun collegamento";
 "finance.notes" = "Note";
 "finance.ok" = "OK";
 "finance.period" = "Mese";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Intervallo (mesi)";
 "finance.save" = "Salva";
 "finance.search" = "Cerca";
+"finance.stock" = "Scorte";
+"finance.stockDuplicate" = "Uno scontrino collegato e confermato ha la precedenza. Non registrare due volte la stessa spesa.";
+"finance.stockHint" = "Seleziona prodotti esistenti e conferma le quantità nelle loro unità. Le righe non selezionate vengono saltate. Lo scontrino si può importare una sola volta.";
+"finance.stockReceipt" = "Aggiungi scontrino alle scorte";
 "finance.summary" = "Statistiche";
 "finance.title" = "Nome";
 "finance.unit" = "Unità";

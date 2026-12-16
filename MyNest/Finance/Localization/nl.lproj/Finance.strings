@@ -19,6 +19,7 @@
 "finance.empty" = "Geen vermeldingen";
 "finance.error" = "Controleer de velden";
 "finance.excluded" = "Uitsluiten van totalen";
+"finance.expiry" = "Vervaldatum";
 "finance.export" = "Bestand exporteren";
 "finance.failure" = "Bewerking mislukt";
 "finance.favorite" = "Favoriet";
@@ -28,11 +29,14 @@
 "finance.group" = "Naam boodschappenlijst";
 "finance.inactive" = "Betaald";
 "finance.includeExcluded" = "Uitgesloten posten tonen";
+"finance.includeLine" = "Actief";
 "finance.invalidAmount" = "Controleer de velden";
 "finance.invalidReading" = "Controleer de velden";
 "finance.markBought" = "Markeren als gekocht";
 "finance.markOpen" = "Markeren als niet gekocht";
 "finance.meter" = "Meter";
+"finance.newStock" = "Voorwerp toevoegen";
+"finance.noStock" = "Geen koppeling";
 "finance.notes" = "Notities";
 "finance.ok" = "OK";
 "finance.period" = "Maand";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Interval (maanden)";
 "finance.save" = "Opslaan";
 "finance.search" = "Zoeken";
+"finance.stock" = "Voorraden";
+"finance.stockDuplicate" = "Een bevestigde gekoppelde bon heeft voorrang. Voer dezelfde uitgave niet twee keer in.";
+"finance.stockHint" = "Selecteer bestaande producten en bevestig hoeveelheden in hun eenheden. Niet-geselecteerde regels worden overgeslagen. De bon kan slechts eenmaal worden geïmporteerd.";
+"finance.stockReceipt" = "Bon toevoegen aan voorraad";
 "finance.summary" = "Statistieken";
 "finance.title" = "Naam";
 "finance.unit" = "Eenheden";

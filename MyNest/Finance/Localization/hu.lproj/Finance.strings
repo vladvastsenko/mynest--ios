@@ -19,6 +19,7 @@
 "finance.empty" = "Nincsenek bejegyzések";
 "finance.error" = "Ellenőrizze a mezőket";
 "finance.excluded" = "Kizárás az összesítésből";
+"finance.expiry" = "Lejárat dátuma";
 "finance.export" = "Fájl exportálása";
 "finance.failure" = "A művelet sikertelen";
 "finance.favorite" = "Kedvenc";
@@ -28,11 +29,14 @@
 "finance.group" = "Bevásárlólista neve";
 "finance.inactive" = "Fizetve";
 "finance.includeExcluded" = "Kizárt tételek megjelenítése";
+"finance.includeLine" = "Aktív";
 "finance.invalidAmount" = "Ellenőrizze a mezőket";
 "finance.invalidReading" = "Ellenőrizze a mezőket";
 "finance.markBought" = "Megjelölés megvásároltként";
 "finance.markOpen" = "Megjelölés nem megvásároltként";
 "finance.meter" = "Mérőóra";
+"finance.newStock" = "Tárgy hozzáadása";
+"finance.noStock" = "Nincs kapcsolat";
 "finance.notes" = "Megjegyzések";
 "finance.ok" = "OK";
 "finance.period" = "Hónap";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Időköz (hónap)";
 "finance.save" = "Mentés";
 "finance.search" = "Keresés";
+"finance.stock" = "Készletek";
+"finance.stockDuplicate" = "A megerősített kapcsolt nyugta elsőbbséget élvez. Ne rögzítse kétszer ugyanazt a kiadást.";
+"finance.stockHint" = "Válasszon meglévő termékeket és erősítse meg a mennyiségeket a saját egységükben. A ki nem választott sorok kimaradnak. A nyugta csak egyszer importálható.";
+"finance.stockReceipt" = "Nyugta hozzáadása a készlethez";
 "finance.summary" = "Statisztika";
 "finance.title" = "Név";
 "finance.unit" = "Mértékegységek";

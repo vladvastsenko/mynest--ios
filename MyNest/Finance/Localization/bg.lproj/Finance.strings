@@ -19,6 +19,7 @@
 "finance.empty" = "Няма записи";
 "finance.error" = "Проверете полетата";
 "finance.excluded" = "Изключи от сумите";
+"finance.expiry" = "Дата на изтичане";
 "finance.export" = "Експортирай файл";
 "finance.failure" = "Операцията е неуспешна";
 "finance.favorite" = "Любим продукт";
@@ -28,11 +29,14 @@
 "finance.group" = "Име на списъка за покупки";
 "finance.inactive" = "Платено";
 "finance.includeExcluded" = "Покажи изключените записи";
+"finance.includeLine" = "Активно";
 "finance.invalidAmount" = "Проверете полетата";
 "finance.invalidReading" = "Проверете полетата";
 "finance.markBought" = "Отбележи като купено";
 "finance.markOpen" = "Отбележи като некупено";
 "finance.meter" = "Измервателен уред";
+"finance.newStock" = "Добави вещ";
+"finance.noStock" = "Без връзка";
 "finance.notes" = "Бележки";
 "finance.ok" = "OK";
 "finance.period" = "Месец";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Интервал (месеци)";
 "finance.save" = "Запази";
 "finance.search" = "Търсене";
+"finance.stock" = "Запаси";
+"finance.stockDuplicate" = "Потвърдената свързана бележка има предимство. Не въвеждайте един разход два пъти.";
+"finance.stockHint" = "Изберете съществуващи продукти и потвърдете количествата в техните единици. Неизбраните редове се пропускат. Бележката може да се импортира само веднъж.";
+"finance.stockReceipt" = "Добави бележка към наличностите";
 "finance.summary" = "Статистика";
 "finance.title" = "Име";
 "finance.unit" = "Единици";

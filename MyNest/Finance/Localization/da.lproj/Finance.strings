@@ -19,6 +19,7 @@
 "finance.empty" = "Ingen poster";
 "finance.error" = "Kontrollér felterne";
 "finance.excluded" = "Udelad fra summer";
+"finance.expiry" = "Udløbsdato";
 "finance.export" = "Eksportér fil";
 "finance.failure" = "Handlingen mislykkedes";
 "finance.favorite" = "Favorit";
@@ -28,11 +29,14 @@
 "finance.group" = "Indkøbslistens navn";
 "finance.inactive" = "Betalt";
 "finance.includeExcluded" = "Vis udeladte poster";
+"finance.includeLine" = "Aktiv";
 "finance.invalidAmount" = "Kontrollér felterne";
 "finance.invalidReading" = "Kontrollér felterne";
 "finance.markBought" = "Markér som købt";
 "finance.markOpen" = "Markér som ikke købt";
 "finance.meter" = "Måler";
+"finance.newStock" = "Tilføj genstand";
+"finance.noStock" = "Ingen tilknytning";
 "finance.notes" = "Noter";
 "finance.ok" = "OK";
 "finance.period" = "Måned";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Interval (måneder)";
 "finance.save" = "Gem";
 "finance.search" = "Søg";
+"finance.stock" = "Lager";
+"finance.stockDuplicate" = "En bekræftet tilknyttet kvittering har forrang. Registrér ikke samme udgift to gange.";
+"finance.stockHint" = "Vælg eksisterende produkter og bekræft mængder i deres enheder. Ikke valgte linjer springes over. Kvitteringen kan kun importeres én gang.";
+"finance.stockReceipt" = "Føj kvittering til lager";
 "finance.summary" = "Statistik";
 "finance.title" = "Navn";
 "finance.unit" = "Enheder";

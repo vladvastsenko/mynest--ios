@@ -19,6 +19,7 @@
 "finance.empty" = "Žiadne záznamy";
 "finance.error" = "Skontrolujte polia";
 "finance.excluded" = "Vylúčiť zo súčtov";
+"finance.expiry" = "Dátum platnosti";
 "finance.export" = "Exportovať súbor";
 "finance.failure" = "Operácia zlyhala";
 "finance.favorite" = "Obľúbené";
@@ -28,11 +29,14 @@
 "finance.group" = "Názov nákupného zoznamu";
 "finance.inactive" = "Zaplatené";
 "finance.includeExcluded" = "Zobraziť vylúčené záznamy";
+"finance.includeLine" = "Aktívne";
 "finance.invalidAmount" = "Skontrolujte polia";
 "finance.invalidReading" = "Skontrolujte polia";
 "finance.markBought" = "Označiť ako kúpené";
 "finance.markOpen" = "Označiť ako nekúpené";
 "finance.meter" = "Merač";
+"finance.newStock" = "Pridať vec";
+"finance.noStock" = "Bez prepojenia";
 "finance.notes" = "Poznámky";
 "finance.ok" = "OK";
 "finance.period" = "Mesiac";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Interval (mesiace)";
 "finance.save" = "Uložiť";
 "finance.search" = "Hľadať";
+"finance.stock" = "Zásoby";
+"finance.stockDuplicate" = "Potvrdený prepojený doklad má prednosť. Nezadávajte rovnaký výdavok dvakrát.";
+"finance.stockHint" = "Vyberte existujúce produkty a potvrďte množstvá v ich jednotkách. Nevybrané riadky sa preskočia. Doklad možno importovať iba raz.";
+"finance.stockReceipt" = "Pridať doklad do zásob";
 "finance.summary" = "Štatistiky";
 "finance.title" = "Názov";
 "finance.unit" = "Jednotky";

@@ -19,6 +19,7 @@
 "finance.empty" = "Kirjeid pole";
 "finance.error" = "Kontrolli välju";
 "finance.excluded" = "Jäta summadest välja";
+"finance.expiry" = "Kehtivuse lõpp";
 "finance.export" = "Ekspordi fail";
 "finance.failure" = "Toiming ebaõnnestus";
 "finance.favorite" = "Lemmik";
@@ -28,11 +29,14 @@
 "finance.group" = "Ostunimekirja nimi";
 "finance.inactive" = "Makstud";
 "finance.includeExcluded" = "Näita välistatud kirjeid";
+"finance.includeLine" = "Aktiivne";
 "finance.invalidAmount" = "Kontrolli välju";
 "finance.invalidReading" = "Kontrolli välju";
 "finance.markBought" = "Märgi ostetuks";
 "finance.markOpen" = "Märgi ostmata";
 "finance.meter" = "Arvesti";
+"finance.newStock" = "Lisa ese";
+"finance.noStock" = "Seos puudub";
 "finance.notes" = "Märkmed";
 "finance.ok" = "OK";
 "finance.period" = "Kuu";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Vahe (kuud)";
 "finance.save" = "Salvesta";
 "finance.search" = "Otsing";
+"finance.stock" = "Varud";
+"finance.stockDuplicate" = "Kinnitatud seotud tšekk on esmane. Ära sisesta sama kulu kaks korda.";
+"finance.stockHint" = "Vali olemasolevad tooted ja kinnita kogused nende ühikutes. Valimata read jäetakse vahele. Tšeki saab importida ainult üks kord.";
+"finance.stockReceipt" = "Lisa tšekk varudesse";
 "finance.summary" = "Statistika";
 "finance.title" = "Nimi";
 "finance.unit" = "Ühikud";

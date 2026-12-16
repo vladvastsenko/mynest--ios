@@ -10,6 +10,7 @@ struct FinanceModuleView: View {
     @Environment(\.locale) private var locale
     @State private var draft: NestRecord?
     @State private var selectedMeter: NestRecord?
+    @State private var stockReceipt: NestRecord?
     @State private var deleting: NestRecord?
     @State private var completing: NestRecord?
     @State private var error: String?
@@ -37,6 +38,7 @@ struct FinanceModuleView: View {
         static let remind = "finance.remind_days"
         static let bill = "finance.bill"
         static let paidDue = "finance.paid_due"
+        static let stockID = "finance.stock_id"
         static let inactive = "finance.inactive"
     }
 
@@ -109,6 +111,9 @@ struct FinanceModuleView: View {
         }
         .sheet(item: $draft) { row in
             FinanceEntryForm(record: row, afterSave: { draft = nil })
+        }
+        .sheet(item: $stockReceipt) { purchase in
+            FinanceReceiptStockView(purchase: purchase)
         }
         .sheet(item: $selectedMeter) { meter in
             FinanceMeterView(meter: meter)
@@ -246,6 +251,9 @@ struct FinanceModuleView: View {
                 if module == .shopping && row.fields[Field.favorite] == "true" {
                     Image(systemName: "heart.fill").accessibilityLabel(tr("favorite"))
                 }
+            }
+            if module == .shopping && row.fields["finance.receipt_review"] != nil {
+                Button(tr("stockReceipt"), systemImage: "shippingbox") { stockReceipt = row }.buttonStyle(.borderless)
             }
             if row.fields[Field.kind] == "bill" && row.fields[Field.inactive] != "true" && day(row) <= FinanceRules.day(Date()) {
                 Button(tr("confirmPayment"), systemImage: "checkmark.circle") { completing = row }

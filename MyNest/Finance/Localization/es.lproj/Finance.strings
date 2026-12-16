@@ -19,6 +19,7 @@
 "finance.empty" = "No hay registros";
 "finance.error" = "Revisa los campos";
 "finance.excluded" = "Excluir de los totales";
+"finance.expiry" = "Fecha de vencimiento";
 "finance.export" = "Exportar archivo";
 "finance.failure" = "Operación fallida";
 "finance.favorite" = "Favorito";
@@ -28,11 +29,14 @@
 "finance.group" = "Nombre de la lista de compras";
 "finance.inactive" = "Pagado";
 "finance.includeExcluded" = "Mostrar registros excluidos";
+"finance.includeLine" = "Activo";
 "finance.invalidAmount" = "Revisa los campos";
 "finance.invalidReading" = "Revisa los campos";
 "finance.markBought" = "Marcar como comprado";
 "finance.markOpen" = "Marcar como no comprado";
 "finance.meter" = "Contador";
+"finance.newStock" = "Añadir artículo";
+"finance.noStock" = "Sin vínculo";
 "finance.notes" = "Notas";
 "finance.ok" = "Aceptar";
 "finance.period" = "Mes";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Intervalo (meses)";
 "finance.save" = "Guardar";
 "finance.search" = "Buscar";
+"finance.stock" = "Reservas";
+"finance.stockDuplicate" = "Un recibo vinculado confirmado tiene prioridad. No registres dos veces el mismo gasto.";
+"finance.stockHint" = "Selecciona productos existentes y confirma cantidades en sus unidades. Se omiten las líneas no seleccionadas. El recibo solo puede importarse una vez.";
+"finance.stockReceipt" = "Añadir recibo a existencias";
 "finance.summary" = "Estadísticas";
 "finance.title" = "Nombre";
 "finance.unit" = "Unidades";

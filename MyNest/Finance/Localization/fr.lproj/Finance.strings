@@ -19,6 +19,7 @@
 "finance.empty" = "Aucune entrée";
 "finance.error" = "Vérifiez les champs";
 "finance.excluded" = "Exclure des totaux";
+"finance.expiry" = "Date d’expiration";
 "finance.export" = "Exporter le fichier";
 "finance.failure" = "Échec de l’opération";
 "finance.favorite" = "Favori";
@@ -28,11 +29,14 @@
 "finance.group" = "Nom de la liste de courses";
 "finance.inactive" = "Payé";
 "finance.includeExcluded" = "Afficher les écritures exclues";
+"finance.includeLine" = "Actif";
 "finance.invalidAmount" = "Vérifiez les champs";
 "finance.invalidReading" = "Vérifiez les champs";
 "finance.markBought" = "Marquer comme acheté";
 "finance.markOpen" = "Marquer comme non acheté";
 "finance.meter" = "Compteur";
+"finance.newStock" = "Ajouter un bien";
+"finance.noStock" = "Sans lien";
 "finance.notes" = "Notes";
 "finance.ok" = "OK";
 "finance.period" = "Mois";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Intervalle (mois)";
 "finance.save" = "Enregistrer";
 "finance.search" = "Rechercher";
+"finance.stock" = "Stocks";
+"finance.stockDuplicate" = "Un reçu lié et confirmé est prioritaire. Ne saisissez pas deux fois la même dépense.";
+"finance.stockHint" = "Sélectionnez les produits existants et confirmez les quantités dans leurs unités. Les lignes non sélectionnées seront ignorées. Le reçu ne peut être importé qu’une fois.";
+"finance.stockReceipt" = "Ajouter le reçu au stock";
 "finance.summary" = "Statistiques";
 "finance.title" = "Nom";
 "finance.unit" = "Unités";

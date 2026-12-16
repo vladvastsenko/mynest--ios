@@ -19,6 +19,7 @@
 "finance.empty" = "Nema zapisa";
 "finance.error" = "Provjerite polja";
 "finance.excluded" = "Isključi iz zbrojeva";
+"finance.expiry" = "Datum isteka";
 "finance.export" = "Izvezi datoteku";
 "finance.failure" = "Radnja nije uspjela";
 "finance.favorite" = "Favorit";
@@ -28,11 +29,14 @@
 "finance.group" = "Naziv popisa za kupnju";
 "finance.inactive" = "Plaćeno";
 "finance.includeExcluded" = "Prikaži isključene zapise";
+"finance.includeLine" = "Aktivno";
 "finance.invalidAmount" = "Provjerite polja";
 "finance.invalidReading" = "Provjerite polja";
 "finance.markBought" = "Označi kao kupljeno";
 "finance.markOpen" = "Označi kao nekupljeno";
 "finance.meter" = "Brojilo";
+"finance.newStock" = "Dodaj predmet";
+"finance.noStock" = "Bez veze";
 "finance.notes" = "Bilješke";
 "finance.ok" = "U redu";
 "finance.period" = "Mjesec";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Interval (mjeseci)";
 "finance.save" = "Spremi";
 "finance.search" = "Pretraži";
+"finance.stock" = "Zalihe";
+"finance.stockDuplicate" = "Potvrđeni povezani račun ima prednost. Ne unosite isti trošak dvaput.";
+"finance.stockHint" = "Odaberite postojeće proizvode i potvrdite količine u njihovim jedinicama. Neodabrani redci se preskaču. Račun se može uvesti samo jednom.";
+"finance.stockReceipt" = "Dodaj račun zalihama";
 "finance.summary" = "Statistika";
 "finance.title" = "Naziv";
 "finance.unit" = "Jedinice";

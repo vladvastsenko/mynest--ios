@@ -19,6 +19,7 @@
 "finance.empty" = "Brak wpisów";
 "finance.error" = "Sprawdź pola";
 "finance.excluded" = "Wyklucz z sum";
+"finance.expiry" = "Data ważności";
 "finance.export" = "Eksportuj plik";
 "finance.failure" = "Operacja nie powiodła się";
 "finance.favorite" = "Ulubione";
@@ -28,11 +29,14 @@
 "finance.group" = "Nazwa listy zakupów";
 "finance.inactive" = "Opłacono";
 "finance.includeExcluded" = "Pokaż wykluczone wpisy";
+"finance.includeLine" = "Aktywne";
 "finance.invalidAmount" = "Sprawdź pola";
 "finance.invalidReading" = "Sprawdź pola";
 "finance.markBought" = "Oznacz jako kupione";
 "finance.markOpen" = "Oznacz jako niekupione";
 "finance.meter" = "Licznik";
+"finance.newStock" = "Dodaj przedmiot";
+"finance.noStock" = "Bez powiązania";
 "finance.notes" = "Notatki";
 "finance.ok" = "OK";
 "finance.period" = "Miesiąc";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Odstęp (miesiące)";
 "finance.save" = "Zapisz";
 "finance.search" = "Szukaj";
+"finance.stock" = "Zapasy";
+"finance.stockDuplicate" = "Potwierdzony powiązany paragon ma pierwszeństwo. Nie zapisuj tego samego wydatku dwa razy.";
+"finance.stockHint" = "Wybierz istniejące produkty i potwierdź ilości w ich jednostkach. Niewybrane wiersze zostaną pominięte. Paragon można zaimportować tylko raz.";
+"finance.stockReceipt" = "Dodaj paragon do zapasów";
 "finance.summary" = "Statystyki";
 "finance.title" = "Nazwa";
 "finance.unit" = "Jednostki";

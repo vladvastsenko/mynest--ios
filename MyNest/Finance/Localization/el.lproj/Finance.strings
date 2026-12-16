@@ -19,6 +19,7 @@
 "finance.empty" = "Δεν υπάρχουν εγγραφές";
 "finance.error" = "Ελέγξτε τα πεδία";
 "finance.excluded" = "Εξαίρεση από τα σύνολα";
+"finance.expiry" = "Ημερομηνία λήξης";
 "finance.export" = "Εξαγωγή αρχείου";
 "finance.failure" = "Η ενέργεια απέτυχε";
 "finance.favorite" = "Αγαπημένο";
@@ -28,11 +29,14 @@
 "finance.group" = "Όνομα λίστας αγορών";
 "finance.inactive" = "Πληρώθηκε";
 "finance.includeExcluded" = "Εμφάνιση εξαιρούμενων εγγραφών";
+"finance.includeLine" = "Ενεργό";
 "finance.invalidAmount" = "Ελέγξτε τα πεδία";
 "finance.invalidReading" = "Ελέγξτε τα πεδία";
 "finance.markBought" = "Σήμανση ως αγορασμένο";
 "finance.markOpen" = "Σήμανση ως μη αγορασμένο";
 "finance.meter" = "Μετρητής";
+"finance.newStock" = "Προσθήκη αντικειμένου";
+"finance.noStock" = "Χωρίς σύνδεση";
 "finance.notes" = "Σημειώσεις";
 "finance.ok" = "OK";
 "finance.period" = "Μήνας";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Διάστημα (μήνες)";
 "finance.save" = "Αποθήκευση";
 "finance.search" = "Αναζήτηση";
+"finance.stock" = "Αποθέματα";
+"finance.stockDuplicate" = "Η επιβεβαιωμένη συνδεδεμένη απόδειξη έχει προτεραιότητα. Μην καταχωρίζετε την ίδια δαπάνη δύο φορές.";
+"finance.stockHint" = "Επιλέξτε υπάρχοντα προϊόντα και επιβεβαιώστε τις ποσότητες στις μονάδες τους. Οι μη επιλεγμένες γραμμές παραλείπονται. Η απόδειξη εισάγεται μόνο μία φορά.";
+"finance.stockReceipt" = "Προσθήκη απόδειξης στο απόθεμα";
 "finance.summary" = "Στατιστικά";
 "finance.title" = "Όνομα";
 "finance.unit" = "Μονάδες";

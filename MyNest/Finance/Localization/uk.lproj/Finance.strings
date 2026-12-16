@@ -19,6 +19,7 @@
 "finance.empty" = "Немає записів";
 "finance.error" = "Перевірте поля";
 "finance.excluded" = "Виключити з підсумків";
+"finance.expiry" = "Дата закінчення";
 "finance.export" = "Експорт файлу";
 "finance.failure" = "Не вдалося виконати дію";
 "finance.favorite" = "Обраний товар";
@@ -28,11 +29,14 @@
 "finance.group" = "Назва списку покупок";
 "finance.inactive" = "Сплачено";
 "finance.includeExcluded" = "Показати виключені записи";
+"finance.includeLine" = "Активно";
 "finance.invalidAmount" = "Перевірте поля";
 "finance.invalidReading" = "Перевірте поля";
 "finance.markBought" = "Позначити як куплене";
 "finance.markOpen" = "Позначити як некуплене";
 "finance.meter" = "Лічильник";
+"finance.newStock" = "Додати майно";
+"finance.noStock" = "Без зв’язку";
 "finance.notes" = "Нотатки";
 "finance.ok" = "ОК";
 "finance.period" = "Місяць";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Інтервал (місяців)";
 "finance.save" = "Зберегти";
 "finance.search" = "Пошук";
+"finance.stock" = "Запаси";
+"finance.stockDuplicate" = "Підтверджений пов’язаний чек має пріоритет. Не вводьте одну витрату двічі.";
+"finance.stockHint" = "Виберіть наявні товари та підтвердьте кількість у їхніх одиницях. Невибрані рядки пропускаються. Чек можна перенести лише один раз.";
+"finance.stockReceipt" = "Перенести чек до запасів";
 "finance.summary" = "Статистика";
 "finance.title" = "Назва";
 "finance.unit" = "Одиниці";

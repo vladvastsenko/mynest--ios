@@ -19,6 +19,7 @@
 "finance.empty" = "Žádné záznamy";
 "finance.error" = "Zkontrolujte pole";
 "finance.excluded" = "Vyloučit ze součtů";
+"finance.expiry" = "Datum platnosti";
 "finance.export" = "Exportovat soubor";
 "finance.failure" = "Operace se nezdařila";
 "finance.favorite" = "Oblíbené";
@@ -28,11 +29,14 @@
 "finance.group" = "Název nákupního seznamu";
 "finance.inactive" = "Zaplaceno";
 "finance.includeExcluded" = "Zobrazit vyloučené záznamy";
+"finance.includeLine" = "Aktivní";
 "finance.invalidAmount" = "Zkontrolujte pole";
 "finance.invalidReading" = "Zkontrolujte pole";
 "finance.markBought" = "Označit jako koupené";
 "finance.markOpen" = "Označit jako nekoupené";
 "finance.meter" = "Měřidlo";
+"finance.newStock" = "Přidat věc";
+"finance.noStock" = "Bez propojení";
 "finance.notes" = "Poznámky";
 "finance.ok" = "OK";
 "finance.period" = "Měsíc";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Interval (měsíce)";
 "finance.save" = "Uložit";
 "finance.search" = "Hledat";
+"finance.stock" = "Zásoby";
+"finance.stockDuplicate" = "Potvrzená propojená účtenka má přednost. Nezadávejte stejný výdaj dvakrát.";
+"finance.stockHint" = "Vyberte existující produkty a potvrďte množství v jejich jednotkách. Nevybrané řádky se přeskočí. Účtenku lze importovat pouze jednou.";
+"finance.stockReceipt" = "Přidat účtenku do zásob";
 "finance.summary" = "Statistiky";
 "finance.title" = "Název";
 "finance.unit" = "Jednotky";

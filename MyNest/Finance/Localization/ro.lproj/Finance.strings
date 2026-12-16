@@ -19,6 +19,7 @@
 "finance.empty" = "Nicio înregistrare";
 "finance.error" = "Verifică câmpurile";
 "finance.excluded" = "Exclude din totaluri";
+"finance.expiry" = "Data expirării";
 "finance.export" = "Exportă fișierul";
 "finance.failure" = "Operațiunea a eșuat";
 "finance.favorite" = "Favorit";
@@ -28,11 +29,14 @@
 "finance.group" = "Numele listei de cumpărături";
 "finance.inactive" = "Plătit";
 "finance.includeExcluded" = "Arată înregistrările excluse";
+"finance.includeLine" = "Activ";
 "finance.invalidAmount" = "Verifică câmpurile";
 "finance.invalidReading" = "Verifică câmpurile";
 "finance.markBought" = "Marchează ca achiziționat";
 "finance.markOpen" = "Marchează ca neachiziționat";
 "finance.meter" = "Contor";
+"finance.newStock" = "Adaugă bun";
+"finance.noStock" = "Fără asociere";
 "finance.notes" = "Notițe";
 "finance.ok" = "OK";
 "finance.period" = "Lună";
@@ -45,6 +49,10 @@
 "finance.repeatMonths" = "Interval (luni)";
 "finance.save" = "Salvează";
 "finance.search" = "Caută";
+"finance.stock" = "Stocuri";
+"finance.stockDuplicate" = "Un bon asociat și confirmat are prioritate. Nu înregistra aceeași cheltuială de două ori.";
+"finance.stockHint" = "Selectează produse existente și confirmă cantitățile în unitățile lor. Rândurile neselectate sunt omise. Bonul poate fi importat o singură dată.";
+"finance.stockReceipt" = "Adaugă bonul la stoc";
 "finance.summary" = "Statistici";
 "finance.title" = "Denumire";
 "finance.unit" = "Unități";
