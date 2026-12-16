@@ -211,7 +211,24 @@ private struct NestServiceBadge: View {
         let index = name.lowercased().utf8.reduce(0) { ($0 + Int($1)) % palette.count }
         return palette[index]
     }
-    var body: some View {
+    @ViewBuilder var body: some View {
+        #if DEBUG
+        if let mark = NestDebugSubscriptionMarks.image(for: name) {
+            Image(uiImage: mark)
+                .renderingMode(.original).resizable().scaledToFit()
+                .frame(width: 29, height: 29)
+                .frame(width: 42, height: 42)
+                .background(Color(red: 0.0902, green: 0.1294, blue: 0.1686), in: RoundedRectangle(cornerRadius: 11))
+                .accessibilityHidden(true)
+        } else {
+            initials
+        }
+        #else
+        initials
+        #endif
+    }
+
+    private var initials: some View {
         Text(glyph.isEmpty ? "+" : glyph).bold()
             .font(.callout).foregroundStyle(.white).frame(width: 42, height: 42)
             .background(tint.opacity(0.9), in: RoundedRectangle(cornerRadius: 11)).accessibilityHidden(true)
