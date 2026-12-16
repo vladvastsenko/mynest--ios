@@ -214,7 +214,7 @@ private struct HouseholdDetail: View {
                     }
                 }
                 .navigationTitle(row.title)
-                .toolbar { Button(t("Edit")) { draft = HouseholdDraft(record: row) } }
+                .toolbar { Button(t("Edit")) { draft = HouseholdDraft(record: row) }.accessibilityIdentifier("household-edit") }
                 .sheet(isPresented: $showLinks) { HouseholdDocumentLinks(record: row) }
             } else {
                 ContentUnavailableView(t("This record is no longer available."), systemImage: "tray")
@@ -517,7 +517,13 @@ private struct HouseholdRecordForm: View {
             NestCaptureButton(kind: .label) { result in
                 let value = result.serialNumber
                 if !value.isEmpty { draft.fields["serialNumber"] = value }
-                if let attached = try result.withPhotoURL({ try store.importAttachment(from: $0, contentType: UTType.jpeg.identifier) }) { add(attached) }
+                if !result.model.isEmpty { draft.fields["model"] = result.model }
+                if let image = result.photo {
+                    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".jpg")
+                    defer { try? FileManager.default.removeItem(at: url) }
+                    try image.write(to: url, options: [.atomic, .completeFileProtection])
+                    add(try store.importAttachment(from: url, contentType: UTType.jpeg.identifier))
+                }
             }
         }
         if draft.module == .stock, draft.householdKind == "record" {
