@@ -49,7 +49,12 @@ struct FinanceModuleView: View {
 
     private func tr(_ key: String) -> String { NestText.value("finance." + key, locale: locale, table: "Finance") }
     private var rows: [NestRecord] { store.records(in: module) }
-    private var ledgers: [NestRecord] { rows.filter { $0.fields[Field.kind] != "budget" } }
+    private var expenseLedger: [NestRecord] {
+        FinanceLedger.effective(store.records(in: .expenses).filter { $0.fields[Field.kind] != "budget" }, sources: store.records)
+    }
+    private var ledgers: [NestRecord] {
+        module == .expenses ? expenseLedger : rows.filter { $0.fields[Field.kind] != "budget" }
+    }
     private var filterGroups: [String] {
         let field = module == .shopping ? Field.group : Field.category
         return Array(Set(ledgers.compactMap { $0.fields[field] }.filter { !$0.isEmpty })).sorted()
@@ -201,7 +206,7 @@ struct FinanceModuleView: View {
                             .accessibilityLabel(tr("summary"))
                         }
                         if module == .income {
-                            let spent = store.records(in: .expenses).filter {
+                            let spent = expenseLedger.filter {
                                 $0.currency == total.key && $0.fields[Field.hidden] != "true" && $0.fields[Field.kind] != "budget" &&
                                 (month.isEmpty || day($0).hasPrefix(month + "-"))
                             }.compactMap(\.amount).reduce(0, +)
