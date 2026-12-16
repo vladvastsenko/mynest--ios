@@ -41,7 +41,7 @@ enum NestDocumentIOError: LocalizedError {
 
 enum NestDocumentIO {
     static let maxBytes = 100 * 1024 * 1024
-    /// All exported plaintext is staged only after the user presses Share.
+    /// Inbound Photos files are staged separately from outgoing share leases.
     static func privateTemporaryDirectory() throws -> URL {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("mynest-staging", isDirectory: true)
         let fm = FileManager.default
@@ -54,6 +54,45 @@ enum NestDocumentIO {
         let directory = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try fm.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.protectionKey: FileProtectionType.complete])
         return directory
+    }
+
+    private static let shareStagingName = "mynest-share-staging"
+    static let shareOrphanMinimumAge: TimeInterval = 10 * 60
+
+    static func makeShareLease(in temporaryBase: URL = FileManager.default.temporaryDirectory) throws -> URL {
+        let root = temporaryBase.appendingPathComponent(shareStagingName, isDirectory: true)
+        let fm = FileManager.default
+        let protection: [FileAttributeKey: Any] = [.protectionKey: FileProtectionType.complete]
+        let keys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey]
+        if let prior = try? root.resourceValues(forKeys: keys), prior.isSymbolicLink == true {
+            throw NestDocumentIOError.invalid
+        }
+        try fm.createDirectory(at: root, withIntermediateDirectories: true, attributes: protection)
+        let values = try root.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+        guard values.isDirectory == true, values.isSymbolicLink != true else { throw NestDocumentIOError.invalid }
+        let lease = root.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try fm.createDirectory(at: lease, withIntermediateDirectories: false, attributes: protection)
+        return lease
+    }
+
+    /// Call before exposing the app's share UI at process launch. Never run this sweep while
+    /// any activity from this process could still use a lease. Leave recent crash remnants
+    /// alone because an external extension might still be winding down.
+    static func sweepAgedShareLeases(in temporaryBase: URL = FileManager.default.temporaryDirectory,
+                                    now: Date = .now) {
+        let root = temporaryBase.appendingPathComponent(shareStagingName, isDirectory: true)
+        let fm = FileManager.default
+        let keys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey, .creationDateKey]
+        guard let parent = try? root.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
+              parent.isDirectory == true, parent.isSymbolicLink != true,
+              let children = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: Array(keys),
+                                                         options: [.skipsHiddenFiles]) else { return }
+        for child in children where UUID(uuidString: child.lastPathComponent) != nil {
+            guard let values = try? child.resourceValues(forKeys: keys), values.isDirectory == true,
+                  values.isSymbolicLink != true, let created = values.creationDate,
+                  now.timeIntervalSince(created) >= shareOrphanMinimumAge else { continue }
+            try? fm.removeItem(at: child)
+        }
     }
 
     /// Fail closed even if file provider metadata is absent or inaccurate. Callers remove the
@@ -112,7 +151,17 @@ struct NestDocumentPresentation: Identifiable {
     let id = UUID()
     let url: URL
     let name: String
-    var temporaryDirectory: URL?
+    private var temporaryDirectory: URL?
+    init(url: URL, name: String) {
+        self.url = url
+        self.name = name
+    }
+
+    private init(url: URL, name: String, lease: URL) {
+        self.init(url: url, name: name)
+        temporaryDirectory = lease
+    }
+
     var isPDF: Bool {
         if url.pathExtension.lowercased() == "pdf" || name.lowercased().hasSuffix(".pdf") { return true }
         guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
@@ -120,14 +169,15 @@ struct NestDocumentPresentation: Identifiable {
         return (try? handle.read(upToCount: 5)) == Data("%PDF-".utf8)
     }
 
-    static func shareCopy(url: URL, name: String) throws -> Self {
-        let directory = try NestDocumentIO.privateTemporaryDirectory()
+    static func shareCopy(url: URL, name: String,
+                          temporaryBase: URL = FileManager.default.temporaryDirectory) throws -> Self {
+        let directory = try NestDocumentIO.makeShareLease(in: temporaryBase)
         let basename = ((name.replacingOccurrences(of: "\\", with: "/")) as NSString).lastPathComponent
         let valid = !basename.isEmpty && basename != "." && basename != ".."
         let copy = directory.appendingPathComponent(valid ? basename : "Document")
         do {
             try NestDocumentIO.copyBounded(from: url, to: copy)
-            return Self(url: copy, name: copy.lastPathComponent, temporaryDirectory: directory)
+            return Self(url: copy, name: copy.lastPathComponent, lease: directory)
         } catch {
             try? FileManager.default.removeItem(at: directory)
             throw error
@@ -139,21 +189,15 @@ struct NestDocumentPresentation: Identifiable {
 
 struct NestShareSheet: UIViewControllerRepresentable {
     let presentation: NestDocumentPresentation
-    func makeCoordinator() -> Coordinator { Coordinator(presentation) }
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = UIActivityViewController(activityItems: [presentation.url], applicationActivities: nil)
         let copy = presentation
+        // UIKit calls this after completion, cancellation or error. SwiftUI dismantling can
+        // happen earlier, so it must not delete files a destination extension might still read.
         controller.completionWithItemsHandler = { _, _, _, _ in copy.cleanUp() }
         return controller
     }
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
-    static func dismantleUIViewController(_ controller: UIActivityViewController, coordinator: Coordinator) {
-        coordinator.presentation.cleanUp()
-    }
-    final class Coordinator {
-        let presentation: NestDocumentPresentation
-        init(_ presentation: NestDocumentPresentation) { self.presentation = presentation }
-    }
 }
 
 struct NestDocumentViewer: View {

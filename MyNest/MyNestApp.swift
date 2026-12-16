@@ -15,6 +15,7 @@ private final class NestDataLaunch: ObservableObject {
     @Published private(set) var failed = false
     func open() {
         guard store == nil else { return }
+        NestDocumentIO.sweepAgedShareLeases()
         do { store = try NestStore(); failed = false }
         catch { failed = true }
     }
