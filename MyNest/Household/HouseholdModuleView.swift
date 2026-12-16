@@ -74,6 +74,20 @@ struct HouseholdModuleView: View {
         .navigationTitle(t(HouseholdSchema.title(module)))
         .searchable(text: $query, prompt: Text(t("Search records")))
         .toolbar {
+            if module == .stock {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NestCaptureButton(kind: .barcode) { result in
+                        guard !result.barcode.isEmpty else { return }
+                        if let found = roots.first(where: { $0.h("barcode") == result.barcode }) {
+                            category = ""; query = ""; selected = found.id
+                        } else {
+                            var product = HouseholdSchema.newRoot(.stock)
+                            product.fields["barcode"] = result.barcode
+                            draft = HouseholdDraft(record: product)
+                        }
+                    }
+                }
+            }
             if module == .belongings {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { categories = true } label: { Label(t("Categories"), systemImage: "tag") }
@@ -426,6 +440,17 @@ private struct HouseholdRecordForm: View {
             Form {
                 Section {
                     if showsTitle { TextField(t("Name"), text: $draft.title).accessibilityIdentifier("household-name") }
+                    if draft.module == .maintenance && draft.householdKind == "record" &&
+                        !store.records(in: .maintenance).contains(where: { $0.id == draft.id }) {
+                        Menu(t("Templates")) {
+                            ForEach(["filter", "service", "repair", "Cleaning", "Seasonal work", "Periodic check"], id: \.self) { template in
+                                Button(t(template)) { draft.title = t(template) }
+                            }
+                        }
+                    }
+                    if draft.householdKind == "warranty" {
+                        Text(t("Commercial warranty is separate from statutory consumer rights.")).font(.footnote)
+                    }
                     ForEach(HouseholdSchema.fields(draft)) { field in editor(field) }
                     capture
                     if draft.householdKind != "stockConsume" && draft.householdKind != "careMaterial" {
@@ -578,7 +603,13 @@ private struct HouseholdRecordForm: View {
     }
 
     private func textBinding(_ key: String) -> Binding<String> {
-        Binding(get: { draft.h(key) }, set: { draft.fields[key] = $0 })
+        Binding(get: { draft.h(key) }, set: {
+            draft.fields[key] = $0
+            if draft.householdKind == "record" && draft.module == .maintenance && !$0.isEmpty {
+                if key == "repeatMonths" { draft.fields["repeatDays"] = "" }
+                if key == "repeatDays" { draft.fields["repeatMonths"] = "" }
+            }
+        })
     }
 
     private func dateBinding(_ key: String) -> Binding<Date> {
@@ -595,10 +626,19 @@ private struct HouseholdRecordForm: View {
             row.notes = row.notes.trimmingCharacters(in: .whitespacesAndNewlines)
             let entries = store.records(in: row.module)
             if let parent = source.parent, !entries.contains(where: { $0.id == parent.id }) { throw HouseholdRules.Problem.missing }
+            if row.householdKind == "warranty" && row.h("endsOn").isEmpty {
+                guard let purchase = source.parent?.h("purchased"), let months = Int(row.h("months")), (0...1200).contains(months),
+                      let end = HouseholdRules.adding(.month, months, to: purchase) else { throw HouseholdRules.Problem.date }
+                row.fields["endsOn"] = end
+            }
             try HouseholdSchema.validate(row, siblings: entries)
             if !costText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 row.amount = try HouseholdRules.quantity(costText)
                 row.currency = row.currency ?? store.settings.currency
+                if row.addToExpenses {
+                    row.fields["paidOn"] = [row.h("purchased"), row.h("date"), row.h("paidOn"), HouseholdRules.today].first { !$0.isEmpty }
+                    if !row.h("category").isEmpty { row.fields["finance.category"] = row.h("category") }
+                }
             } else {
                 row.amount = nil; row.addToExpenses = false
             }
