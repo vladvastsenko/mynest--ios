@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import LocalAuthentication
 import Security
@@ -10,6 +11,7 @@ enum NestSecurityText {
 }
 
 enum NestSecurity {
+    static let lockRequested = Notification.Name("fi.vladi.mynest.lockRequested")
     static let lockPreference = "security.appLockEnabled"
 
     @MainActor static func authenticate(reason: String) async -> Bool {
@@ -106,6 +108,11 @@ struct NestPrivacyGate<Content: View>: View {
         .onChange(of: enabled) { newValue in
             if !newValue { unlocked = false }
         }
+        .onReceive(NotificationCenter.default.publisher(for: NestSecurity.lockRequested)) { _ in
+            backgroundGeneration &+= 1
+            unlocked = false
+            unavailable = false
+        }
     }
 
     @MainActor private func unlock() async {
@@ -133,6 +140,12 @@ struct NestSecuritySettingsView: View {
                 .disabled(checking)
             Text(NestSecurityText.value("sec_apple_hint", locale: locale))
                 .font(.footnote).foregroundStyle(.secondary)
+            if enabled {
+                Button(NestSecurityText.value("sec_lock_now", locale: locale)) {
+                    NotificationCenter.default.post(name: NestSecurity.lockRequested, object: nil)
+                }
+                .disabled(checking)
+            }
             if unavailable {
                 Text(NestSecurityText.value("sec_auth_failed", locale: locale)).foregroundStyle(.secondary)
             }

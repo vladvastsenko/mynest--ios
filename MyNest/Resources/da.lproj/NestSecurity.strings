@@ -21,3 +21,4 @@
 "backup_unsupported" = "MyNest understøtter ikke dette sikkerhedskopiformat eller denne version på iOS.";
 "backup_size" = "Sikkerhedskopien overskrider den tilladte størrelse.";
 "sec_apple_hint" = "Bruger Face ID, Touch ID eller enhedens kode. MyNest har ingen separat pinkode.";
+"sec_lock_now" = "Lås nu";

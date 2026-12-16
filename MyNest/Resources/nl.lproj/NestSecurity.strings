@@ -21,3 +21,4 @@
 "backup_unsupported" = "Dit MyNest-back-upformaat of deze versie wordt niet ondersteund op iOS.";
 "backup_size" = "De back-up is groter dan toegestaan.";
 "sec_apple_hint" = "Gebruikt Face ID, Touch ID of de toegangscode van je apparaat. MyNest heeft geen aparte pincode.";
+"sec_lock_now" = "Nu vergrendelen";

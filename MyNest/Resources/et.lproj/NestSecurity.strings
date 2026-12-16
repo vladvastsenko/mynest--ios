@@ -21,3 +21,4 @@
 "backup_unsupported" = "Seda MyNesti varukoopia vormingut või versiooni iOS-is ei toetata.";
 "backup_size" = "Varukoopia ületab lubatud mahu.";
 "sec_apple_hint" = "Kasutusel on Face ID, Touch ID või seadme pääsukood. MyNestil eraldi PIN-koodi pole.";
+"sec_lock_now" = "Lukusta kohe";
