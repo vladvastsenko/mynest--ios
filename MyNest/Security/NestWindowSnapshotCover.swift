@@ -37,6 +37,7 @@ final class SnapshotAnchor: UIView {
     private weak var observedScene: UIWindowScene?
     private var covers: [ObjectIdentifier: UIView] = [:]
     private var swiftUISceneActive = false
+    private var deactivating = true
     private var lockEnabled = false
     private var protectedContentMounted = false
     private var awaitingLockUnmount = false
@@ -52,6 +53,7 @@ final class SnapshotAnchor: UIView {
         disconnect()
         guard let scene else { return }
         observedScene = scene
+        deactivating = scene.activationState != .foregroundActive
         let events = NotificationCenter.default
         events.addObserver(self, selector: #selector(sceneWillDeactivate(_:)), name: UIScene.willDeactivateNotification, object: scene)
         events.addObserver(self, selector: #selector(sceneDidEnterBackground(_:)), name: UIScene.didEnterBackgroundNotification, object: scene)
@@ -75,9 +77,13 @@ final class SnapshotAnchor: UIView {
         reconcile()
     }
 
-    @objc private func sceneWillDeactivate(_ notification: Notification) { conceal() }
+    @objc private func sceneWillDeactivate(_ notification: Notification) {
+        deactivating = true
+        conceal()
+    }
 
     @objc private func sceneDidEnterBackground(_ notification: Notification) {
+        deactivating = true
         conceal()
         if lockEnabled {
             // Foreground UIKit notifications can precede the SwiftUI view diff.
@@ -87,7 +93,10 @@ final class SnapshotAnchor: UIView {
         }
     }
 
-    @objc private func sceneDidActivate(_ notification: Notification) { reconcile() }
+    @objc private func sceneDidActivate(_ notification: Notification) {
+        deactivating = false
+        reconcile()
+    }
     @objc private func sceneDidDisconnect(_ notification: Notification) { disconnect() }
 
     private func invalidatingDrain() {
@@ -99,7 +108,7 @@ final class SnapshotAnchor: UIView {
     private func reconcile() {
         guard let scene = observedScene else { return }
         let action = NestForegroundShieldPolicy.action(
-            uiSceneActive: scene.activationState == .foregroundActive,
+            uiSceneActive: scene.activationState == .foregroundActive && !deactivating,
             swiftUISceneActive: swiftUISceneActive,
             awaitingLockUnmount: awaitingLockUnmount,
             protectedContentMounted: protectedContentMounted,
@@ -123,7 +132,7 @@ final class SnapshotAnchor: UIView {
     private func drainPresentations(ticket: Int) {
         guard ticket == generation else { return }
         guard let scene = observedScene, scene.activationState == .foregroundActive,
-              swiftUISceneActive, !protectedContentMounted, !awaitingLockUnmount else {
+              swiftUISceneActive, !deactivating, !protectedContentMounted, !awaitingLockUnmount else {
             drainScheduled = false
             return
         }
@@ -164,6 +173,7 @@ final class SnapshotAnchor: UIView {
     func disconnect() {
         NotificationCenter.default.removeObserver(self)
         observedScene = nil
+        deactivating = true
         awaitingLockUnmount = false
         invalidatingDrain()
         reveal()
