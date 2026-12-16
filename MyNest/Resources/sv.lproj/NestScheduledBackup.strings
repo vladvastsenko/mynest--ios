@@ -1,0 +1,8 @@
+"auto_backup_title" = "Schemalagda krypterade säkerhetskopior";
+"auto_backup_last" = "Senaste lyckade kopia";
+"auto_backup_now" = "Säkerhetskopiera nu";
+"auto_backup_stop" = "Stoppa schemalagda kopior";
+"auto_backup_folder" = "Välj mapp och schema";
+"auto_daily" = "Dagligen";
+"auto_weekly" = "Varje vecka";
+"auto_foreground" = "Förfallna kopior skapas när du öppnar MyNest. Verifierad Premium krävs. Tidigare filer sparas.";

@@ -1,0 +1,8 @@
+"auto_backup_title" = "Sauvegardes chiffrées planifiées";
+"auto_backup_last" = "Dernière sauvegarde réussie";
+"auto_backup_now" = "Sauvegarder maintenant";
+"auto_backup_stop" = "Arrêter les sauvegardes planifiées";
+"auto_backup_folder" = "Choisir dossier et planning";
+"auto_daily" = "Tous les jours";
+"auto_weekly" = "Chaque semaine";
+"auto_foreground" = "Les copies arrivées à échéance sont créées à l’ouverture de MyNest. Un abonnement Premium vérifié est requis. Les fichiers précédents sont conservés.";

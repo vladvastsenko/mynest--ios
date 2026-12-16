@@ -1,0 +1,8 @@
+"auto_backup_title" = "Planlagte krypterte sikkerhetskopier";
+"auto_backup_last" = "Siste vellykkede kopi";
+"auto_backup_now" = "Sikkerhetskopier nå";
+"auto_backup_stop" = "Stopp planlagte kopier";
+"auto_backup_folder" = "Velg mappe og plan";
+"auto_daily" = "Daglig";
+"auto_weekly" = "Ukentlig";
+"auto_foreground" = "Forfalte kopier lages når du åpner MyNest. Bekreftet Premium kreves. Tidligere filer beholdes.";

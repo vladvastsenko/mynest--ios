@@ -1,0 +1,8 @@
+"auto_backup_title" = "Cópias cifradas agendadas";
+"auto_backup_last" = "Última cópia bem-sucedida";
+"auto_backup_now" = "Criar cópia agora";
+"auto_backup_stop" = "Parar cópias agendadas";
+"auto_backup_folder" = "Escolher pasta e horário";
+"auto_daily" = "Diariamente";
+"auto_weekly" = "Semanalmente";
+"auto_foreground" = "As cópias em atraso são criadas ao abrir o MyNest. É necessário Premium verificado. Os ficheiros anteriores são mantidos.";

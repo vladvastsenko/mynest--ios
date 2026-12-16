@@ -1,0 +1,8 @@
+"auto_backup_title" = "Geplande versleutelde back-ups";
+"auto_backup_last" = "Laatste geslaagde back-up";
+"auto_backup_now" = "Nu back-up maken";
+"auto_backup_stop" = "Geplande back-ups stoppen";
+"auto_backup_folder" = "Map en planning kiezen";
+"auto_daily" = "Dagelijks";
+"auto_weekly" = "Wekelijks";
+"auto_foreground" = "Geplande kopieën worden bij het openen van MyNest gemaakt zodra ze aan de beurt zijn. Geverifieerd Premium is vereist. Eerdere bestanden blijven behouden.";

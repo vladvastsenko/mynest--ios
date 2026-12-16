@@ -1,0 +1,8 @@
+"auto_backup_title" = "Ütemezett titkosított mentések";
+"auto_backup_last" = "Utolsó sikeres mentés";
+"auto_backup_now" = "Mentés most";
+"auto_backup_stop" = "Ütemezett mentések leállítása";
+"auto_backup_folder" = "Mappa és ütemezés kiválasztása";
+"auto_daily" = "Naponta";
+"auto_weekly" = "Hetente";
+"auto_foreground" = "Az esedékes mentések a MyNest megnyitásakor készülnek. Ellenőrzött Premium szükséges. A korábbi fájlok megmaradnak.";
