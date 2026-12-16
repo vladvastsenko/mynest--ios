@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Pridėti įvykį";
 "add_to_expenses" = "Pridėti prie išlaidų";
 "agenda_enable_notifications" = "Pranešimų nustatymai";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Išlaidos";
 "agenda_module_income" = "Pajamos";
 "agenda_module_maintenance" = "Namų priežiūra";
-"agenda_module_medicine" = "Kalendorius";
+"agenda_module_medicine" = "Vaistinėlė";
 "agenda_module_pets" = "Augintiniai";
 "agenda_module_shopping" = "Pirkiniai";
 "agenda_module_stock" = "Atsargos";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Komunalinės paslaugos";
 "agenda_none" = "Įvykių dar nėra";
 "agenda_notes" = "Pastabos";
-"agenda_notifications_disabled" = "Pranešimų nustatymai";
-"agenda_repeat" = "Nekartojama";
-"agenda_reset_reminders" = "Atkurti išdėstymą";
+"agenda_notifications_disabled" = "Leiskite pranešimus nustatymuose, kad gautumėte priminimus.";
+"agenda_repeat" = "Kartojimas";
+"agenda_reset_reminders" = "Atkurti numatytuosius priminimus";
 "agenda_save_failed" = "Nepavyko išsaugoti pakeitimų.";
 "agenda_title" = "Pavadinimas";
 "all_modules" = "Visi moduliai";
@@ -27,16 +27,20 @@
 "cancel" = "Atgal";
 "commerce_catalog" = "Populiarios prenumeratos";
 "commerce_debug_free" = "Nemokamai su reklamomis";
+"commerce_debug_lock" = "Tik bandomasis. Patvirtinkite įrenginio autentifikavimą. Simuliacija nesukuria pirkimo.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Sistemos";
 "commerce_debug_title" = "Testavimo režimas";
-"commerce_no_purchase" = "Įvykių dar nėra";
+"commerce_eula" = "Naudojimo sąlygos";
+"commerce_no_purchase" = "Aktyvios prenumeratos nerasta.";
 "commerce_pending" = "Laukiama mokėjimo";
+"commerce_privacy" = "Privatumo politika";
 "commerce_recurring_expenses" = "Išlaidos";
 "commerce_restore" = "Atkurti pirkinį";
 "commerce_restore_error" = "Nepavyko išsaugoti pakeitimų.";
-"commerce_unavailable" = "Nepavyko patikrinti App Store. Bandykite dar kartą.";
-"commerce_unverified" = "Nepavyko patikrinti App Store. Bandykite dar kartą.";
+"commerce_terms" = "Prenumerata automatiškai atnaujinama, jei neatšaukiama App Store. Prieš patvirtindami patikrinkite kainą ir bandymo sąlygas.";
+"commerce_unavailable" = "Prenumeratos nepasiekiamos.";
+"commerce_unverified" = "Prenumeratos nepasiekiamos.";
 "confirm_delete" = "Ištrinti šį įrašą?";
 "currency" = "Valiuta";
 "delete" = "Ištrinti";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Kasmet";
 "save" = "Išsaugoti";
 "source_event_hint" = "Datą keiskite pradiniame įraše. Čia galite keisti pranešimus.";
+"stock_alert" = "Mažos atsargos: patikrinkite MyNest.";
 "subscribe_premium" = "Užsisakyti Premium";
+"trial_offer" = "Bandomasis laikotarpis galimas";

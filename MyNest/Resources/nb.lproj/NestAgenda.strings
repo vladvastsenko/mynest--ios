@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Legg til hendelse";
 "add_to_expenses" = "Legg til utgifter";
 "agenda_enable_notifications" = "Varslingsinnstillinger";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Utgifter";
 "agenda_module_income" = "Inntekter";
 "agenda_module_maintenance" = "Vedlikehold av hjemmet";
-"agenda_module_medicine" = "Kalender";
+"agenda_module_medicine" = "Medisinskap";
 "agenda_module_pets" = "Kjæledyr";
 "agenda_module_shopping" = "Innkjøp";
 "agenda_module_stock" = "Lager";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Husholdningsutgifter";
 "agenda_none" = "Ingen hendelser ennå";
 "agenda_notes" = "Notater";
-"agenda_notifications_disabled" = "Varslingsinnstillinger";
-"agenda_repeat" = "Gjentas ikke";
-"agenda_reset_reminders" = "Tilbakestill oppsett";
+"agenda_notifications_disabled" = "Tillat varsler i Innstillinger for å få påminnelser.";
+"agenda_repeat" = "Gjentakelse";
+"agenda_reset_reminders" = "Gjenopprett standardpåminnelser";
 "agenda_save_failed" = "Kunne ikke lagre endringene.";
 "agenda_title" = "Navn";
 "all_modules" = "Alle moduler";
@@ -27,16 +27,20 @@
 "cancel" = "Tilbake";
 "commerce_catalog" = "Populære abonnementer";
 "commerce_debug_free" = "Gratis med annonser";
+"commerce_debug_lock" = "Bare test-APK. Bekreft enhetsautentisering. Simulering oppretter ikke kjøp.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "System";
 "commerce_debug_title" = "Utviklertestmodus";
-"commerce_no_purchase" = "Ingen hendelser ennå";
+"commerce_eula" = "Bruksvilkår";
+"commerce_no_purchase" = "Fant ikke et aktivt abonnement.";
 "commerce_pending" = "Betaling venter";
+"commerce_privacy" = "Personvernerklæring";
 "commerce_recurring_expenses" = "Utgifter";
 "commerce_restore" = "Gjenopprett kjøp";
 "commerce_restore_error" = "Kunne ikke lagre endringene.";
-"commerce_unavailable" = "Kunne ikke kontrollere App Store. Prøv igjen.";
-"commerce_unverified" = "Kunne ikke kontrollere App Store. Prøv igjen.";
+"commerce_terms" = "Abonnementet fornyes automatisk hvis det ikke avsluttes i App Store. Sjekk pris og prøvevilkår før bekreftelse.";
+"commerce_unavailable" = "Abonnementer er utilgjengelige.";
+"commerce_unverified" = "Abonnementer er utilgjengelige.";
 "confirm_delete" = "Slette denne oppføringen?";
 "currency" = "Valuta";
 "delete" = "Slett";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Årlig";
 "save" = "Lagre";
 "source_event_hint" = "Endre dato i kildeposten. Her kan du endre varsler.";
+"stock_alert" = "Lite på lager: sjekk MyNest.";
 "subscribe_premium" = "Skaff Premium";
+"trial_offer" = "Prøveperiode tilgjengelig";

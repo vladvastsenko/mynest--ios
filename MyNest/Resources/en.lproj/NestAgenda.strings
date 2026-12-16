@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Add event";
 "add_to_expenses" = "Add to expenses";
 "agenda_enable_notifications" = "Notification settings";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Expenses";
 "agenda_module_income" = "Income";
 "agenda_module_maintenance" = "Home care";
-"agenda_module_medicine" = "Calendar";
+"agenda_module_medicine" = "Medicine cabinet";
 "agenda_module_pets" = "Pets";
 "agenda_module_shopping" = "Shopping";
 "agenda_module_stock" = "Supplies";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Utilities";
 "agenda_none" = "Nothing scheduled yet";
 "agenda_notes" = "Notes";
-"agenda_notifications_disabled" = "Notification settings";
+"agenda_notifications_disabled" = "Allow notifications in Settings to get reminders.";
 "agenda_repeat" = "Repeat";
-"agenda_reset_reminders" = "Reset layout";
+"agenda_reset_reminders" = "Restore default reminders";
 "agenda_save_failed" = "Could not save changes.";
 "agenda_title" = "Title";
 "all_modules" = "All modules";
@@ -27,16 +27,20 @@
 "cancel" = "Back";
 "commerce_catalog" = "Popular subscriptions";
 "commerce_debug_free" = "Free with ads";
+"commerce_debug_lock" = "Debug only. Confirm device authentication. Simulated access never creates a purchase.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "System";
 "commerce_debug_title" = "Developer test mode";
-"commerce_no_purchase" = "Nothing scheduled yet";
+"commerce_eula" = "Terms of use";
+"commerce_no_purchase" = "No active subscription was found.";
 "commerce_pending" = "Payment pending";
+"commerce_privacy" = "Privacy policy";
 "commerce_recurring_expenses" = "Expenses";
 "commerce_restore" = "Restore purchase";
 "commerce_restore_error" = "Could not save changes.";
-"commerce_unavailable" = "Could not check App Store. Try again.";
-"commerce_unverified" = "Could not check App Store. Try again.";
+"commerce_terms" = "Subscription renews automatically unless cancelled in App Store. Review the price and trial terms before confirming.";
+"commerce_unavailable" = "Subscriptions are unavailable.";
+"commerce_unverified" = "Subscriptions are unavailable.";
 "confirm_delete" = "Delete this record?";
 "currency" = "Currency";
 "delete" = "Delete";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Yearly";
 "save" = "Save";
 "source_event_hint" = "Change the date in the source record. Here you can adjust notifications.";
+"stock_alert" = "Low stock: check MyNest.";
 "subscribe_premium" = "Get Premium";
+"trial_offer" = "Trial available";

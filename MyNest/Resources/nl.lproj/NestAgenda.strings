@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Gebeurtenis toevoegen";
 "add_to_expenses" = "Toevoegen aan uitgaven";
 "agenda_enable_notifications" = "Meldingsinstellingen";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Uitgaven";
 "agenda_module_income" = "Inkomsten";
 "agenda_module_maintenance" = "Huisonderhoud";
-"agenda_module_medicine" = "Kalender";
+"agenda_module_medicine" = "Medicijnkast";
 "agenda_module_pets" = "Huisdieren";
 "agenda_module_shopping" = "Boodschappen";
 "agenda_module_stock" = "Voorraden";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Nutsvoorzieningen";
 "agenda_none" = "Nog geen gebeurtenissen";
 "agenda_notes" = "Notities";
-"agenda_notifications_disabled" = "Meldingsinstellingen";
-"agenda_repeat" = "Geen herhaling";
-"agenda_reset_reminders" = "Indeling herstellen";
+"agenda_notifications_disabled" = "Sta meldingen toe in Instellingen om herinneringen te ontvangen.";
+"agenda_repeat" = "Herhaling";
+"agenda_reset_reminders" = "Standaardherinneringen herstellen";
 "agenda_save_failed" = "Wijzigingen konden niet worden opgeslagen.";
 "agenda_title" = "Naam";
 "all_modules" = "Alle modules";
@@ -27,16 +27,20 @@
 "cancel" = "Terug";
 "commerce_catalog" = "Populaire abonnementen";
 "commerce_debug_free" = "Gratis met advertenties";
+"commerce_debug_lock" = "Alleen test-APK. Bevestig apparaatauthenticatie. Simulatie maakt geen aankoop.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Systeem";
 "commerce_debug_title" = "Ontwikkelaarstestmodus";
-"commerce_no_purchase" = "Nog geen gebeurtenissen";
+"commerce_eula" = "Gebruiksvoorwaarden";
+"commerce_no_purchase" = "Geen actief abonnement gevonden.";
 "commerce_pending" = "Betaling in behandeling";
+"commerce_privacy" = "Privacybeleid";
 "commerce_recurring_expenses" = "Uitgaven";
 "commerce_restore" = "Aankoop herstellen";
 "commerce_restore_error" = "Wijzigingen konden niet worden opgeslagen.";
-"commerce_unavailable" = "App Store kon niet worden gecontroleerd. Probeer opnieuw.";
-"commerce_unverified" = "App Store kon niet worden gecontroleerd. Probeer opnieuw.";
+"commerce_terms" = "Het abonnement wordt automatisch verlengd tenzij opgezegd in App Store. Controleer prijs en proefvoorwaarden voor bevestiging.";
+"commerce_unavailable" = "Abonnementen zijn niet beschikbaar.";
+"commerce_unverified" = "Abonnementen zijn niet beschikbaar.";
 "confirm_delete" = "Dit item verwijderen?";
 "currency" = "Valuta";
 "delete" = "Verwijderen";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Jaarlijks";
 "save" = "Opslaan";
 "source_event_hint" = "Wijzig de datum in het bronrecord. Hier kunt u meldingen aanpassen.";
+"stock_alert" = "Lage voorraad: bekijk MyNest.";
 "subscribe_premium" = "Neem Premium";
+"trial_offer" = "Proefperiode beschikbaar";

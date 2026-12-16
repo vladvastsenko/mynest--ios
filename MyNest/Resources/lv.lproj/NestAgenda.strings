@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Pievienot notikumu";
 "add_to_expenses" = "Pievienot izdevumiem";
 "agenda_enable_notifications" = "Paziņojumu iestatījumi";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Izdevumi";
 "agenda_module_income" = "Ienākumi";
 "agenda_module_maintenance" = "Mājas uzturēšana";
-"agenda_module_medicine" = "Kalendārs";
+"agenda_module_medicine" = "Aptieciņa";
 "agenda_module_pets" = "Mājdzīvnieki";
 "agenda_module_shopping" = "Pirkumi";
 "agenda_module_stock" = "Krājumi";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Komunālie pakalpojumi";
 "agenda_none" = "Notikumu vēl nav";
 "agenda_notes" = "Piezīmes";
-"agenda_notifications_disabled" = "Paziņojumu iestatījumi";
-"agenda_repeat" = "Neatkārtojas";
-"agenda_reset_reminders" = "Atiestatīt izkārtojumu";
+"agenda_notifications_disabled" = "Atļaujiet paziņojumus iestatījumos, lai saņemtu atgādinājumus.";
+"agenda_repeat" = "Atkārtošana";
+"agenda_reset_reminders" = "Atjaunot noklusējuma atgādinājumus";
 "agenda_save_failed" = "Neizdevās saglabāt izmaiņas.";
 "agenda_title" = "Nosaukums";
 "all_modules" = "Visi moduļi";
@@ -27,16 +27,20 @@
 "cancel" = "Atpakaļ";
 "commerce_catalog" = "Populāri abonementi";
 "commerce_debug_free" = "Bezmaksas ar reklāmām";
+"commerce_debug_lock" = "Tikai testa. Apstipriniet ierīces autentifikāciju. Simulācija neveido pirkumu.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Sistēmas";
 "commerce_debug_title" = "Testa režīms";
-"commerce_no_purchase" = "Notikumu vēl nav";
+"commerce_eula" = "Lietošanas noteikumi";
+"commerce_no_purchase" = "Aktīvs abonements netika atrasts.";
 "commerce_pending" = "Maksājums gaida";
+"commerce_privacy" = "Privātuma politika";
 "commerce_recurring_expenses" = "Izdevumi";
 "commerce_restore" = "Atjaunot pirkumu";
 "commerce_restore_error" = "Neizdevās saglabāt izmaiņas.";
-"commerce_unavailable" = "Neizdevās pārbaudīt App Store. Mēģiniet vēlreiz.";
-"commerce_unverified" = "Neizdevās pārbaudīt App Store. Mēģiniet vēlreiz.";
+"commerce_terms" = "Abonements tiek automātiski atjaunots, ja to neatceļ App Store. Pirms apstiprināšanas pārbaudiet cenu un izmēģinājuma noteikumus.";
+"commerce_unavailable" = "Abonementi nav pieejami.";
+"commerce_unverified" = "Abonementi nav pieejami.";
 "confirm_delete" = "Dzēst šo ierakstu?";
 "currency" = "Valūta";
 "delete" = "Dzēst";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Katru gadu";
 "save" = "Saglabāt";
 "source_event_hint" = "Mainiet datumu avota ierakstā. Šeit var mainīt paziņojumus.";
+"stock_alert" = "Maz krājumu: pārbaudiet MyNest.";
 "subscribe_premium" = "Abonēt Premium";
+"trial_offer" = "Pieejams izmēģinājums";

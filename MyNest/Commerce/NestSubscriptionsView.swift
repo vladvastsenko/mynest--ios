@@ -1,4 +1,5 @@
 import Charts
+import LocalAuthentication
 import StoreKit
 import SwiftUI
 
@@ -332,6 +333,10 @@ struct NestCommercePlans: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var manage = false
+    @State private var trials: [String: Product.SubscriptionOffer] = [:]
+    #if DEBUG
+    @State private var authenticationFailed = false
+    #endif
     private func t(_ key: String) -> String { NestText.value(key, locale: locale, table: "NestAgenda") }
 
     var body: some View {
@@ -344,6 +349,9 @@ struct NestCommercePlans: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(product.displayName).font(.headline)
                         Text(product.description)
+                        if let offer = trials[product.id] {
+                            Text(t("trial_offer") + " · " + duration(offer.period, multiplier: offer.periodCount))
+                        }
                         if let interval = product.subscription?.subscriptionPeriod {
                             Text(product.displayPrice + " · " + duration(interval))
                         } else { Text(product.displayPrice) }
@@ -352,12 +360,20 @@ struct NestCommercePlans: View {
                     }
                 }
                 if commerce.configured {
+                    Text(t("commerce_terms")).font(.footnote).foregroundStyle(.secondary)
+                    if let raw = Bundle.main.object(forInfoDictionaryKey: "MyNestPrivacyPolicyURL") as? String,
+                       let url = URL(string: raw), url.scheme == "https" {
+                        Link(t("commerce_privacy"), destination: url)
+                    }
+                    if let eula = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") {
+                        Link(t("commerce_eula"), destination: eula)
+                    }
                     Button(t("commerce_restore")) { Task { await commerce.restore() } }
                         .disabled(!commerce.internetAvailable || commerce.busy)
                 }
                 if let issue = commerce.issue { Text(t(issue.rawValue)).foregroundStyle(.secondary) }
                 #if DEBUG
-                Picker(t("commerce_debug_title"), selection: $commerce.debugPlan) {
+                Picker(t("commerce_debug_title"), selection: Binding(get: { commerce.debugPlan }, set: selectDebug)) {
                     ForEach(NestCommerce.DebugPlan.allCases, id: \.self) { Text(t($0.titleKey)).tag($0) }
                 }
                 #endif
@@ -366,16 +382,49 @@ struct NestCommercePlans: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(t("cancel")) { dismiss() } } }
             .manageSubscriptionsSheet(isPresented: $manage)
             .task { await commerce.refresh() }
+            .task(id: commerce.products.map(\.id)) { await checkTrials() }
+            #if DEBUG
+            .alert(t("commerce_debug_lock"), isPresented: $authenticationFailed) { Button("OK", role: .cancel) {} }
+            #endif
         }
     }
 
-    private func duration(_ period: Product.SubscriptionPeriod) -> String {
+    private func checkTrials() async {
+        var found: [String: Product.SubscriptionOffer] = [:]
+        for product in commerce.products {
+            if let info = product.subscription, let offer = info.introductoryOffer,
+               offer.paymentMode == .freeTrial, await info.isEligibleForIntroOffer {
+                found[product.id] = offer
+            }
+        }
+        if !Task.isCancelled { trials = found }
+    }
+
+    #if DEBUG
+    private func selectDebug(_ plan: NestCommerce.DebugPlan) {
+        if plan == .store { commerce.debugPlan = .store; return }
+        Task {
+            let context = LAContext()
+            guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
+                authenticationFailed = true
+                return
+            }
+            do {
+                if try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: t("commerce_debug_title")) {
+                    commerce.debugPlan = plan
+                }
+            } catch { authenticationFailed = true }
+        }
+    }
+    #endif
+
+    private func duration(_ period: Product.SubscriptionPeriod, multiplier: Int = 1) -> String {
         var components = DateComponents()
         switch period.unit {
-        case .day: components.day = period.value
-        case .week: components.weekOfMonth = period.value
-        case .month: components.month = period.value
-        case .year: components.year = period.value
+        case .day: components.day = period.value * multiplier
+        case .week: components.weekOfMonth = period.value * multiplier
+        case .month: components.month = period.value * multiplier
+        case .year: components.year = period.value * multiplier
         @unknown default: return ""
         }
         var c = Calendar(identifier: .gregorian)
@@ -386,4 +435,3 @@ struct NestCommercePlans: View {
         return formatter.string(from: components) ?? ""
     }
 }
-

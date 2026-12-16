@@ -54,6 +54,7 @@ struct NestAgendaEvent: Identifiable {
     var offsets: [Int] = [0]
     var until: String? = nil
     var projected: Bool = false
+    var catchUp: Bool = false
 
     func days(from: Date, through: Date, calendar c: Calendar = NestCivilTime.calendar()) -> [Date] {
         guard let anchor = NestCivilTime.day(day, in: c) else { return [] }
@@ -81,6 +82,7 @@ struct NestAgendaEvent: Identifiable {
 enum NestAgenda {
     static func events(from records: [NestRecord]) -> [NestAgendaEvent] {
         let titleByID = Dictionary(records.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
+        let byParent = Dictionary(grouping: records.filter { $0.fields["parentID"] != nil }, by: { $0.fields["parentID"] ?? "" })
         let overrides = Dictionary(records.filter { $0.module == .calendar && $0.fields["kind"] == "sourceOverride" }
             .compactMap { record in record.fields["sourceID"].map { ($0, record) } }, uniquingKeysWith: { first, _ in first })
         return records.flatMap { record -> [NestAgendaEvent] in
@@ -105,7 +107,7 @@ enum NestAgenda {
                 let lead = min(3_650, max(0, (f["reminderDays"] ?? f["finance.remind_days"]).flatMap(Int.init) ?? (record.module == .documents ? 7 : 0)))
                 return NestAgendaEvent(id: id, sourceID: record.id, module: record.module,
                     title: title, day: date, clock: o?["eventTime"] ?? clock,
-                    recurrence: recurrence, offsets: o?["offsets"].flatMap(NestCivilTime.offsets) ?? (offsets ?? [lead * 1440]), until: until, projected: true)
+                    recurrence: recurrence, offsets: o?["offsets"].flatMap(NestCivilTime.offsets) ?? (offsets ?? Array(Set([lead * 1440, 0])).sorted(by: >)), until: until, projected: true)
             }
             var projected: [NestAgendaEvent] = []
             if record.module == .medicine, let times = f["times"], let firstDay = f["startDate"] {
@@ -127,9 +129,17 @@ enum NestAgenda {
             default: possible = [("reminder", f["reminderDate"])]
             }
             projected += possible.compactMap { event($0.0, $0.1) }
-            if kind == "petRecord", let pet = event("pet", f["nextDate"],
+            if kind == "petRecord", let pet = event("pet", f["nextDate"].flatMap { $0.isEmpty ? nil : $0 } ?? f["date"],
                 recurrence: f["repeat"].flatMap(NestRecurrence.init(rawValue:)) ?? .none) {
                 projected.append(pet)
+            }
+            if kind == "vehiclePlan", let parentKey = f["parentID"], let threshold = f["dueKm"].flatMap(Int.init),
+               let crossed = byParent[parentKey]?.filter({
+                   $0.fields["kind"] == "vehicleLog" && ($0.fields["km"].flatMap(Int.init) ?? -1) >= threshold
+               }).compactMap({ $0.fields["date"] }).min(),
+               var mileage = event("mileage:" + String(threshold), crossed, offsets: [0]) {
+                mileage.catchUp = true
+                projected.append(mileage)
             }
             return projected
         }
@@ -144,10 +154,13 @@ enum NestAgenda {
 struct NestReminder: Equatable, Sendable {
     let id: String
     let at: Date
+    var once: Bool = false
+    var lowStock: Bool = false
 
     static func build(from records: [NestRecord], now: Date = Date(), calendar: Calendar = NestCivilTime.calendar()) -> [NestReminder] {
         let horizon = calendar.date(byAdding: .year, value: 1, to: now) ?? now
-        let upcoming: [NestReminder] = NestAgenda.events(from: records).flatMap { event in
+        let events = NestAgenda.events(from: records)
+        let upcoming: [NestReminder] = events.filter { !$0.catchUp }.flatMap { event in
             event.offsets.flatMap { offset in
                 let seconds = TimeInterval(offset) * 60
                 return event.days(from: now.addingTimeInterval(seconds), through: horizon.addingTimeInterval(seconds), calendar: calendar)
@@ -159,7 +172,28 @@ struct NestReminder: Equatable, Sendable {
                     }
             }
         }
-        return Array(upcoming.sorted { ($0.at, $0.id) < ($1.at, $1.id) }.prefix(60))
+        let mileage = events.filter(\.catchUp).flatMap { event -> [NestReminder] in
+            guard let day = NestCivilTime.day(event.day, in: calendar),
+                  let time = NestCivilTime.combine(day, clock: event.clock, calendar: calendar) else { return [] }
+            return event.offsets.map { offset in
+                let planned = time.addingTimeInterval(-TimeInterval(offset) * 60)
+                return NestReminder(id: event.id + "|" + String(offset), at: max(planned, now.addingTimeInterval(5)), once: true)
+            }
+        }
+        let stock = records.filter { $0.module == .stock }
+        let batches = Dictionary(grouping: stock.filter { $0.fields["kind"] == "stockBatch" },
+                                 by: { $0.fields["parentID"] ?? "" })
+        let lowStock: [NestReminder] = stock.compactMap { product in
+            guard (product.fields["kind"] ?? "record") == "record",
+                  let minimum = product.fields["minimum"].flatMap({ Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) }),
+                  minimum > 0 else { return nil }
+            let total = batches[product.id.uuidString, default: []].reduce(Decimal(0)) { sum, batch in
+                sum + (batch.fields["quantity"].flatMap { Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) } ?? 0)
+            }
+            guard total < minimum else { return nil }
+            return NestReminder(id: product.id.uuidString + "|low-stock", at: now.addingTimeInterval(5), once: true, lowStock: true)
+        }
+        return mileage + lowStock + Array(upcoming.sorted { ($0.at, $0.id) < ($1.at, $1.id) }.prefix(60))
+
     }
 }
-

@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Pridať udalosť";
 "add_to_expenses" = "Pridať do výdavkov";
 "agenda_enable_notifications" = "Nastavenia upozornení";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Výdavky";
 "agenda_module_income" = "Príjmy";
 "agenda_module_maintenance" = "Údržba domácnosti";
-"agenda_module_medicine" = "Kalendár";
+"agenda_module_medicine" = "Lekárnička";
 "agenda_module_pets" = "Zvieratá";
 "agenda_module_shopping" = "Nákupy";
 "agenda_module_stock" = "Zásoby";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Energie a služby";
 "agenda_none" = "Zatiaľ žiadne udalosti";
 "agenda_notes" = "Poznámky";
-"agenda_notifications_disabled" = "Nastavenia upozornení";
-"agenda_repeat" = "Bez opakovania";
-"agenda_reset_reminders" = "Obnoviť rozloženie";
+"agenda_notifications_disabled" = "Povoľte oznámenia v Nastaveniach, aby ste dostávali pripomienky.";
+"agenda_repeat" = "Opakovanie";
+"agenda_reset_reminders" = "Obnoviť predvolené pripomienky";
 "agenda_save_failed" = "Zmeny sa nepodarilo uložiť.";
 "agenda_title" = "Názov";
 "all_modules" = "Všetky moduly";
@@ -27,16 +27,20 @@
 "cancel" = "Späť";
 "commerce_catalog" = "Obľúbené predplatné";
 "commerce_debug_free" = "Zadarmo s reklamami";
+"commerce_debug_lock" = "Iba testovacie. Potvrďte overenie zariadenia. Simulácia nevytvorí nákup.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Systémový";
 "commerce_debug_title" = "Testovací režim";
-"commerce_no_purchase" = "Zatiaľ žiadne udalosti";
+"commerce_eula" = "Podmienky používania";
+"commerce_no_purchase" = "Nenašlo sa aktívne predplatné.";
 "commerce_pending" = "Čaká sa na platbu";
+"commerce_privacy" = "Zásady ochrany osobných údajov";
 "commerce_recurring_expenses" = "Výdavky";
 "commerce_restore" = "Obnoviť nákup";
 "commerce_restore_error" = "Zmeny sa nepodarilo uložiť.";
-"commerce_unavailable" = "App Store sa nepodarilo overiť. Skúste znova.";
-"commerce_unverified" = "App Store sa nepodarilo overiť. Skúste znova.";
+"commerce_terms" = "Predplatné sa obnovuje automaticky, ak ho nezrušíte v App Store. Pred potvrdením skontrolujte cenu a podmienky skúšky.";
+"commerce_unavailable" = "Predplatné nie je dostupné.";
+"commerce_unverified" = "Predplatné nie je dostupné.";
 "confirm_delete" = "Vymazať tento záznam?";
 "currency" = "Mena";
 "delete" = "Vymazať";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Ročne";
 "save" = "Uložiť";
 "source_event_hint" = "Dátum zmeňte v zdrojovom zázname. Tu upravíte upozornenia.";
+"stock_alert" = "Nízka zásoba: skontrolujte MyNest.";
 "subscribe_premium" = "Predplatiť Premium";
+"trial_offer" = "Skúšobné obdobie dostupné";

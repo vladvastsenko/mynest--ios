@@ -20,6 +20,8 @@ struct FinanceModuleView: View {
     @State private var month = ""
     @State private var showExcluded = false
     @State private var export = false
+    @State private var exportFormat = FinanceExport.Format.csv
+    @State private var exportData: FinanceReportFile?
 
     enum Field {
         static let kind = "finance.kind"
@@ -137,7 +139,8 @@ struct FinanceModuleView: View {
         .alert(tr("error"), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button(tr("ok"), role: .cancel) { error = nil }
         } message: { Text(error ?? "") }
-        .fileExporter(isPresented: $export, document: FinanceCSV(data: csv), contentType: .commaSeparatedText, defaultFilename: "MyNest") { result in
+        .fileExporter(isPresented: $export, document: exportData, contentType: exportFormat.type, defaultFilename: "MyNest") { result in
+            exportData = nil
             if case .failure = result { error = tr("failure") }
         }
     }
@@ -190,7 +193,13 @@ struct FinanceModuleView: View {
                         }
                     }
                 }
-                if commerce.isPremium { Button(tr("export"), systemImage: "square.and.arrow.up") { export = true } }
+                if commerce.isPremium {
+                    Menu {
+                        ForEach(FinanceExport.Format.allCases, id: \.self) { format in
+                            Button(format.rawValue.uppercased()) { prepareExport(format) }
+                        }
+                    } label: { Label(tr("export"), systemImage: "square.and.arrow.up") }
+                }
             }
         }
     }
@@ -312,13 +321,27 @@ struct FinanceModuleView: View {
         do { try run() } catch { self.error = tr("failure") }
     }
 
-    private var csv: Data {
+    private func prepareExport(_ format: FinanceExport.Format) {
+        do {
+            let bytes: Data
+            switch format {
+            case .csv: bytes = FinanceExport.csv(exportRows)
+            case .pdf: bytes = try FinanceExport.pdf(title: "MyNest · " + tr("summary"), rows: exportRows)
+            case .xlsx: bytes = try FinanceExport.workbook(exportRows)
+            }
+            exportFormat = format
+            exportData = FinanceReportFile(data: bytes)
+            export = true
+        } catch { self.error = tr("failure") }
+    }
+
+    private var exportRows: [[String]] {
         let header = [tr("title"), tr("date"), tr("amount"), tr("currency"), tr("category"), tr("notes")]
         let data = visible.filter { $0.fields[Field.hidden] != "true" }.map { row in
             [row.title, day(row), row.amount.map(FinanceRules.wire) ?? "", row.currency ?? "",
              row.fields[Field.category] ?? "", row.notes]
         }
-        return Data(([header] + data).map { $0.map(FinanceRules.csvField).joined(separator: ",") }.joined(separator: "\r\n").utf8)
+        return [header] + data
     }
 }
 
@@ -330,8 +353,8 @@ private struct FinancePoint: Identifiable {
 
 private enum FinanceInputError: Error { case invalid }
 
-private struct FinanceCSV: FileDocument {
-    static var readableContentTypes: [UTType] { [.commaSeparatedText] }
+private struct FinanceReportFile: FileDocument {
+    static var readableContentTypes: [UTType] { FinanceExport.Format.allCases.map(\.type) }
     let data: Data
     init(data: Data) { self.data = data }
     init(configuration: ReadConfiguration) throws {

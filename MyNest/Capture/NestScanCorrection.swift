@@ -14,6 +14,9 @@ struct NestScanCorrection: View {
     @State private var preview: UIImage?
     @State private var failed = false
 
+    @Environment(\.locale) private var locale
+    private func tr(_ key: String) -> String { NestCaptureWords.value(key, locale: locale) }
+
     var body: some View {
         NavigationStack {
             VStack {
@@ -39,7 +42,7 @@ struct NestScanCorrection: View {
                                         corners[index] = CGPoint(x: max(0, min(1, value.location.x / size.width)),
                                                                  y: max(0, min(1, value.location.y / size.height)))
                                     })
-                                    .accessibilityLabel("Crop corner")
+                                    .accessibilityLabel(tr("Crop corner"))
                                     .accessibilityValue((index + 1).formatted())
                                     .accessibilityAdjustableAction { direction in
                                         switch direction {
@@ -60,26 +63,26 @@ struct NestScanCorrection: View {
                     }
                 } else { ProgressView() }
                 HStack {
-                    Button("Rotate", systemImage: "rotate.right") {
+                    Button(tr("Rotate"), systemImage: "rotate.right") {
                         rotation = (rotation + 1) % 4
                         corners = Self.initial
                         refreshPreview()
                     }
                     Spacer()
-                    Button("Reset") {
+                    Button(tr("Reset")) {
                         rotation = 0; contrast = 1; corners = Self.initial
                         refreshPreview()
                     }
                 }
-                Slider(value: $contrast, in: 0.7...2.5) { Text("Contrast") }
+                Slider(value: $contrast, in: 0.7...2.5) { Text(tr("Contrast")) }
                     .onChange(of: contrast) { _, _ in refreshPreview() }
             }
             .padding()
-            .navigationTitle("Correct scan")
+            .navigationTitle(tr("Correct scan"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Recognize text") {
+                    Button(tr("Recognize text")) {
                         if let corrected = makeImage(crop: true)?.jpegData(compressionQuality: 0.93) {
                             onApply(corrected)
                             dismiss()
@@ -90,9 +93,9 @@ struct NestScanCorrection: View {
             }
         }
         .task { refreshPreview(); failed = preview == nil }
-        .alert("Scan unavailable", isPresented: $failed) {
-            Button("OK") {}
-        } message: { Text("Check the four crop corners and try again.") }
+        .alert(tr("Scan unavailable"), isPresented: $failed) {
+            Button(tr("OK")) {}
+        } message: { Text(tr("Check the four crop corners and try again.")) }
     }
 
     private func screen(_ point: CGPoint, _ size: CGSize) -> CGPoint {

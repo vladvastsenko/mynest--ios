@@ -65,7 +65,8 @@ private struct NestRoot: View {
 
     private func updateReminders(_ locale: Locale) async {
         let local = NestText.value("calendar_reminder", locale: locale, table: "NestAgenda")
-        await NestReminderScheduler.shared.reconcile(NestReminder.build(from: store.reminderRecords), message: local)
+        await NestReminderScheduler.shared.reconcile(NestReminder.build(from: store.reminderRecords), message: local,
+                                                      stockMessage: NestText.value("stock_alert", locale: locale, table: "NestAgenda"))
     }
 
     @ViewBuilder private var entry: some View {

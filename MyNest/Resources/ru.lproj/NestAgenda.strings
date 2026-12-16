@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Добавить событие";
 "add_to_expenses" = "Добавить в расходы";
 "agenda_enable_notifications" = "Настройки уведомлений";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Расходы";
 "agenda_module_income" = "Доходы";
 "agenda_module_maintenance" = "Обслуживание дома";
-"agenda_module_medicine" = "Календарь";
+"agenda_module_medicine" = "Аптечка";
 "agenda_module_pets" = "Питомцы";
 "agenda_module_shopping" = "Покупки";
 "agenda_module_stock" = "Запасы";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Коммунальные услуги";
 "agenda_none" = "Пока нет событий";
 "agenda_notes" = "Примечания";
-"agenda_notifications_disabled" = "Настройки уведомлений";
+"agenda_notifications_disabled" = "Разрешите уведомления в настройках, чтобы получать напоминания.";
 "agenda_repeat" = "Повторение";
-"agenda_reset_reminders" = "Сбросить порядок";
+"agenda_reset_reminders" = "Вернуть напоминания по умолчанию";
 "agenda_save_failed" = "Не удалось сохранить изменения.";
 "agenda_title" = "Название";
 "all_modules" = "Все модули";
@@ -27,16 +27,20 @@
 "cancel" = "Назад";
 "commerce_catalog" = "Популярные подписки";
 "commerce_debug_free" = "Free с рекламой";
+"commerce_debug_lock" = "Только тестовый. Подтвердите разблокировку устройства. Имитация подписки не создаёт покупку.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Системная";
 "commerce_debug_title" = "Тестовый режим разработчика";
-"commerce_no_purchase" = "Пока нет событий";
+"commerce_eula" = "Условия использования";
+"commerce_no_purchase" = "Активная подписка не найдена.";
 "commerce_pending" = "Ожидается оплата";
+"commerce_privacy" = "Политика конфиденциальности";
 "commerce_recurring_expenses" = "Расходы";
 "commerce_restore" = "Восстановить покупку";
 "commerce_restore_error" = "Не удалось сохранить изменения.";
-"commerce_unavailable" = "Не удалось проверить App Store. Повторите попытку.";
-"commerce_unverified" = "Не удалось проверить App Store. Повторите попытку.";
+"commerce_terms" = "Подписка продлевается автоматически, если не отменить её в App Store. Проверьте цену и условия пробного периода перед подтверждением.";
+"commerce_unavailable" = "Подписки недоступны.";
+"commerce_unverified" = "Подписки недоступны.";
 "confirm_delete" = "Удалить эту запись?";
 "currency" = "Валюта";
 "delete" = "Удалить";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Ежегодно";
 "save" = "Сохранить";
 "source_event_hint" = "Дата изменяется в исходной записи. Здесь можно настроить уведомления.";
+"stock_alert" = "Запасы заканчиваются: проверьте MyNest.";
 "subscribe_premium" = "Оформить Premium";
+"trial_offer" = "Доступен пробный период";

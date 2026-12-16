@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Добави събитие";
 "add_to_expenses" = "Добавяне към разходите";
 "agenda_enable_notifications" = "Настройки за известия";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Разходи";
 "agenda_module_income" = "Приходи";
 "agenda_module_maintenance" = "Поддръжка на дома";
-"agenda_module_medicine" = "Календар";
+"agenda_module_medicine" = "Домашна аптечка";
 "agenda_module_pets" = "Любимци";
 "agenda_module_shopping" = "Покупки";
 "agenda_module_stock" = "Запаси";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Комунални услуги";
 "agenda_none" = "Все още няма събития";
 "agenda_notes" = "Бележки";
-"agenda_notifications_disabled" = "Настройки за известия";
-"agenda_repeat" = "Не се повтаря";
-"agenda_reset_reminders" = "Възстанови подредбата";
+"agenda_notifications_disabled" = "Разрешете известията в Настройки, за да получавате напомняния.";
+"agenda_repeat" = "Повтаряне";
+"agenda_reset_reminders" = "Възстановяване на напомнянията по подразбиране";
 "agenda_save_failed" = "Промените не можаха да бъдат запазени.";
 "agenda_title" = "Име";
 "all_modules" = "Всички модули";
@@ -27,16 +27,20 @@
 "cancel" = "Назад";
 "commerce_catalog" = "Популярни абонаменти";
 "commerce_debug_free" = "Безплатно с реклами";
+"commerce_debug_lock" = "Само тестов. Потвърдете удостоверяването на устройството. Симулацията не създава покупка.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Системна";
 "commerce_debug_title" = "Тестов режим";
-"commerce_no_purchase" = "Все още няма събития";
+"commerce_eula" = "Условия за ползване";
+"commerce_no_purchase" = "Не е намерен активен абонамент.";
 "commerce_pending" = "Очаква се плащане";
+"commerce_privacy" = "Политика за поверителност";
 "commerce_recurring_expenses" = "Разходи";
 "commerce_restore" = "Възстанови покупка";
 "commerce_restore_error" = "Промените не можаха да бъдат запазени.";
-"commerce_unavailable" = "Неуспешна проверка на App Store. Опитайте отново.";
-"commerce_unverified" = "Неуспешна проверка на App Store. Опитайте отново.";
+"commerce_terms" = "Абонаментът се подновява автоматично, ако не го отмените в App Store. Проверете цената и условията преди потвърждение.";
+"commerce_unavailable" = "Абонаментите не са достъпни.";
+"commerce_unverified" = "Абонаментите не са достъпни.";
 "confirm_delete" = "Да се изтрие ли записът?";
 "currency" = "Валута";
 "delete" = "Изтрий";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Всяка година";
 "save" = "Запази";
 "source_event_hint" = "Променете датата в изходния запис. Тук настройвате известията.";
+"stock_alert" = "Ниска наличност: проверете MyNest.";
 "subscribe_premium" = "Абониране за Premium";
+"trial_offer" = "Наличен пробен период";

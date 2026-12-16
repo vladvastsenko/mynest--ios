@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Adaugă eveniment";
 "add_to_expenses" = "Adaugă la cheltuieli";
 "agenda_enable_notifications" = "Setări notificări";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Cheltuieli";
 "agenda_module_income" = "Venituri";
 "agenda_module_maintenance" = "Întreținerea casei";
-"agenda_module_medicine" = "Calendar";
+"agenda_module_medicine" = "Trusă medicală";
 "agenda_module_pets" = "Animale";
 "agenda_module_shopping" = "Cumpărături";
 "agenda_module_stock" = "Stocuri";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Utilități";
 "agenda_none" = "Niciun eveniment încă";
 "agenda_notes" = "Notițe";
-"agenda_notifications_disabled" = "Setări notificări";
-"agenda_repeat" = "Nu se repetă";
-"agenda_reset_reminders" = "Resetează aspectul";
+"agenda_notifications_disabled" = "Permite notificările în Configurări pentru a primi mementouri.";
+"agenda_repeat" = "Repetare";
+"agenda_reset_reminders" = "Restabilește mementourile implicite";
 "agenda_save_failed" = "Modificările nu au putut fi salvate.";
 "agenda_title" = "Denumire";
 "all_modules" = "Toate modulele";
@@ -27,16 +27,20 @@
 "cancel" = "Înapoi";
 "commerce_catalog" = "Abonamente populare";
 "commerce_debug_free" = "Gratuit cu reclame";
+"commerce_debug_lock" = "Doar de test. Confirmă autentificarea dispozitivului. Simularea nu creează achiziții.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Sistem";
 "commerce_debug_title" = "Mod de testare";
-"commerce_no_purchase" = "Niciun eveniment încă";
+"commerce_eula" = "Termeni de utilizare";
+"commerce_no_purchase" = "Nu a fost găsit niciun abonament activ.";
 "commerce_pending" = "Plată în așteptare";
+"commerce_privacy" = "Politica de confidențialitate";
 "commerce_recurring_expenses" = "Cheltuieli";
 "commerce_restore" = "Restabilește achiziția";
 "commerce_restore_error" = "Modificările nu au putut fi salvate.";
-"commerce_unavailable" = "Nu s-a putut verifica App Store. Încearcă din nou.";
-"commerce_unverified" = "Nu s-a putut verifica App Store. Încearcă din nou.";
+"commerce_terms" = "Abonamentul se reînnoiește automat dacă nu este anulat în App Store. Verifică prețul și condițiile de probă înainte de confirmare.";
+"commerce_unavailable" = "Abonamentele nu sunt disponibile.";
+"commerce_unverified" = "Abonamentele nu sunt disponibile.";
 "confirm_delete" = "Ștergi această înregistrare?";
 "currency" = "Monedă";
 "delete" = "Șterge";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Anual";
 "save" = "Salvează";
 "source_event_hint" = "Schimbă data în înregistrarea sursă. Aici poți regla notificările.";
+"stock_alert" = "Stoc scăzut: verifică MyNest.";
 "subscribe_premium" = "Abonează-te la Premium";
+"trial_offer" = "Probă disponibilă";

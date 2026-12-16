@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Dodaj dogodek";
 "add_to_expenses" = "Dodaj med izdatke";
 "agenda_enable_notifications" = "Nastavitve obvestil";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Stroški";
 "agenda_module_income" = "Prihodki";
 "agenda_module_maintenance" = "Vzdrževanje doma";
-"agenda_module_medicine" = "Koledar";
+"agenda_module_medicine" = "Domača lekarna";
 "agenda_module_pets" = "Ljubljenčki";
 "agenda_module_shopping" = "Nakupi";
 "agenda_module_stock" = "Zaloge";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Komunalne storitve";
 "agenda_none" = "Dogodkov še ni";
 "agenda_notes" = "Opombe";
-"agenda_notifications_disabled" = "Nastavitve obvestil";
-"agenda_repeat" = "Se ne ponavlja";
-"agenda_reset_reminders" = "Ponastavi postavitev";
+"agenda_notifications_disabled" = "Dovoli obvestila v nastavitvah, če želiš prejemati opomnike.";
+"agenda_repeat" = "Ponavljanje";
+"agenda_reset_reminders" = "Obnovi privzete opomnike";
 "agenda_save_failed" = "Sprememb ni bilo mogoče shraniti.";
 "agenda_title" = "Naziv";
 "all_modules" = "Vsi moduli";
@@ -27,16 +27,20 @@
 "cancel" = "Nazaj";
 "commerce_catalog" = "Priljubljene naročnine";
 "commerce_debug_free" = "Brezplačno z oglasi";
+"commerce_debug_lock" = "Samo testni. Potrdite preverjanje naprave. Simulacija ne ustvari nakupa.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Sistemska";
 "commerce_debug_title" = "Preizkusni način";
-"commerce_no_purchase" = "Dogodkov še ni";
+"commerce_eula" = "Pogoji uporabe";
+"commerce_no_purchase" = "Aktivna naročnina ni bila najdena.";
 "commerce_pending" = "Plačilo v čakanju";
+"commerce_privacy" = "Pravilnik o zasebnosti";
 "commerce_recurring_expenses" = "Stroški";
 "commerce_restore" = "Obnovi nakup";
 "commerce_restore_error" = "Sprememb ni bilo mogoče shraniti.";
-"commerce_unavailable" = "Preverjanje App Store ni uspelo. Poskusite znova.";
-"commerce_unverified" = "Preverjanje App Store ni uspelo. Poskusite znova.";
+"commerce_terms" = "Naročnina se samodejno obnovi, če je ne prekličete v App Store. Pred potrditvijo preverite ceno in pogoje preizkusa.";
+"commerce_unavailable" = "Naročnine niso na voljo.";
+"commerce_unverified" = "Naročnine niso na voljo.";
 "confirm_delete" = "Izbrisati ta zapis?";
 "currency" = "Valuta";
 "delete" = "Izbriši";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Letno";
 "save" = "Shrani";
 "source_event_hint" = "Datum spremenite v izvornem zapisu. Tukaj prilagodite obvestila.";
+"stock_alert" = "Nizka zaloga: preverite MyNest.";
 "subscribe_premium" = "Naroči se na Premium";
+"trial_offer" = "Preizkus na voljo";

@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Lägg till händelse";
 "add_to_expenses" = "Lägg till i utgifter";
 "agenda_enable_notifications" = "Aviseringsinställningar";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Utgifter";
 "agenda_module_income" = "Inkomster";
 "agenda_module_maintenance" = "Hemunderhåll";
-"agenda_module_medicine" = "Kalender";
+"agenda_module_medicine" = "Medicinskåp";
 "agenda_module_pets" = "Husdjur";
 "agenda_module_shopping" = "Inköp";
 "agenda_module_stock" = "Förråd";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Hushållsavgifter";
 "agenda_none" = "Inga händelser ännu";
 "agenda_notes" = "Anteckningar";
-"agenda_notifications_disabled" = "Aviseringsinställningar";
-"agenda_repeat" = "Upprepas inte";
-"agenda_reset_reminders" = "Återställ layout";
+"agenda_notifications_disabled" = "Tillåt notiser i Inställningar för att få påminnelser.";
+"agenda_repeat" = "Upprepning";
+"agenda_reset_reminders" = "Återställ standardpåminnelser";
 "agenda_save_failed" = "Det gick inte att spara ändringarna.";
 "agenda_title" = "Namn";
 "all_modules" = "Alla moduler";
@@ -27,16 +27,20 @@
 "cancel" = "Tillbaka";
 "commerce_catalog" = "Populära prenumerationer";
 "commerce_debug_free" = "Gratis med annonser";
+"commerce_debug_lock" = "Endast test-APK. Bekräfta enhetsautentisering. Simulering skapar inget köp.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "System";
 "commerce_debug_title" = "Utvecklartestläge";
-"commerce_no_purchase" = "Inga händelser ännu";
+"commerce_eula" = "Användarvillkor";
+"commerce_no_purchase" = "Ingen aktiv prenumeration hittades.";
 "commerce_pending" = "Betalning väntar";
+"commerce_privacy" = "Integritetspolicy";
 "commerce_recurring_expenses" = "Utgifter";
 "commerce_restore" = "Återställ köp";
 "commerce_restore_error" = "Det gick inte att spara ändringarna.";
-"commerce_unavailable" = "App Store kunde inte kontrolleras. Försök igen.";
-"commerce_unverified" = "App Store kunde inte kontrolleras. Försök igen.";
+"commerce_terms" = "Prenumerationen förnyas automatiskt om den inte sägs upp i App Store. Kontrollera pris och provvillkor innan du bekräftar.";
+"commerce_unavailable" = "Prenumerationer är inte tillgängliga.";
+"commerce_unverified" = "Prenumerationer är inte tillgängliga.";
 "confirm_delete" = "Ta bort posten?";
 "currency" = "Valuta";
 "delete" = "Ta bort";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Årligen";
 "save" = "Spara";
 "source_event_hint" = "Ändra datum i källposten. Här kan du ändra aviseringar.";
+"stock_alert" = "Lågt lager: kontrollera MyNest.";
 "subscribe_premium" = "Skaffa Premium";
+"trial_offer" = "Provperiod tillgänglig";

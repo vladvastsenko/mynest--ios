@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Dodaj događaj";
 "add_to_expenses" = "Dodaj u troškove";
 "agenda_enable_notifications" = "Postavke obavijesti";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Troškovi";
 "agenda_module_income" = "Prihodi";
 "agenda_module_maintenance" = "Održavanje doma";
-"agenda_module_medicine" = "Kalendar";
+"agenda_module_medicine" = "Kućna ljekarna";
 "agenda_module_pets" = "Ljubimci";
 "agenda_module_shopping" = "Kupovina";
 "agenda_module_stock" = "Zalihe";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Režije";
 "agenda_none" = "Još nema događaja";
 "agenda_notes" = "Bilješke";
-"agenda_notifications_disabled" = "Postavke obavijesti";
-"agenda_repeat" = "Ne ponavlja se";
-"agenda_reset_reminders" = "Vrati raspored";
+"agenda_notifications_disabled" = "Dopustite obavijesti u Postavkama za primanje podsjetnika.";
+"agenda_repeat" = "Ponavljanje";
+"agenda_reset_reminders" = "Vrati zadane podsjetnike";
 "agenda_save_failed" = "Promjene nije moguće spremiti.";
 "agenda_title" = "Naziv";
 "all_modules" = "Svi moduli";
@@ -27,16 +27,20 @@
 "cancel" = "Natrag";
 "commerce_catalog" = "Popularne pretplate";
 "commerce_debug_free" = "Besplatno s oglasima";
+"commerce_debug_lock" = "Samo testni. Potvrdite autentifikaciju uređaja. Simulacija ne stvara kupnju.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Sustav";
 "commerce_debug_title" = "Testni način";
-"commerce_no_purchase" = "Još nema događaja";
+"commerce_eula" = "Uvjeti korištenja";
+"commerce_no_purchase" = "Nije pronađena aktivna pretplata.";
 "commerce_pending" = "Plaćanje na čekanju";
+"commerce_privacy" = "Pravila privatnosti";
 "commerce_recurring_expenses" = "Troškovi";
 "commerce_restore" = "Obnovi kupnju";
 "commerce_restore_error" = "Promjene nije moguće spremiti.";
-"commerce_unavailable" = "Provjera App Storea nije uspjela. Pokušajte ponovno.";
-"commerce_unverified" = "Provjera App Storea nije uspjela. Pokušajte ponovno.";
+"commerce_terms" = "Pretplata se automatski obnavlja ako je ne otkažete u App Storeu. Provjerite cijenu i uvjete probe prije potvrde.";
+"commerce_unavailable" = "Pretplate nisu dostupne.";
+"commerce_unverified" = "Pretplate nisu dostupne.";
 "confirm_delete" = "Izbrisati ovaj zapis?";
 "currency" = "Valuta";
 "delete" = "Izbriši";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Godišnje";
 "save" = "Spremi";
 "source_event_hint" = "Promijenite datum u izvornom zapisu. Ovdje prilagodite obavijesti.";
+"stock_alert" = "Niske zalihe: provjerite MyNest.";
 "subscribe_premium" = "Pretplati se na Premium";
+"trial_offer" = "Probno razdoblje dostupno";

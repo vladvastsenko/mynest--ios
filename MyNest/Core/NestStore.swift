@@ -170,7 +170,10 @@ final class NestStore: ObservableObject {
                 expense.updatedAt = item.updatedAt
                 expense.fields["sourceID"] = item.id.uuidString
                 expense.fields["sourceModule"] = item.module.rawValue
-                expense.fields["paidOn"] = item.fields["paidOn"] ?? expense.fields["paidOn"]
+                expense.fields["paidOn"] = item.fields["finance.date"] ?? item.fields["paidOn"] ?? expense.fields["paidOn"]
+                if expense.fields["finance.category"] == nil {
+                    expense.fields["finance.category"] = item.fields["finance.category"] ?? item.fields["category"]
+                }
                 rows[expenseID] = expense
                 item.linkedExpenseID = expenseID
             } else {

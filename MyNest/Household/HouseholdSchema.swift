@@ -143,7 +143,7 @@ enum HouseholdSchema {
             guard let n = Int(value), range.contains(n) else { throw HouseholdRules.Problem.details }
         }
         try int("repeatDays", 1...36500); try int("repeatMonths", 1...1200); try int("repeatKm", 1...100_000_000)
-        try int("dueKm", 0...100_000_000); try int("months", 1...1200)
+        try int("dueKm", 0...100_000_000); try int("months", 0...1200)
         try int("year", 1800...2200); try int("reminderDays", 0...(row.module == .medicine ? 365 : 3650))
         guard row.h("repeatDays").isEmpty || row.h("repeatMonths").isEmpty else { throw HouseholdRules.Problem.details }
         guard row.h("birthday").isEmpty || row.h("birthday") <= HouseholdRules.today else { throw HouseholdRules.Problem.date }

@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Termin hinzufügen";
 "add_to_expenses" = "Zu Ausgaben hinzufügen";
 "agenda_enable_notifications" = "Benachrichtigungseinstellungen";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Ausgaben";
 "agenda_module_income" = "Einnahmen";
 "agenda_module_maintenance" = "Hauspflege";
-"agenda_module_medicine" = "Kalender";
+"agenda_module_medicine" = "Hausapotheke";
 "agenda_module_pets" = "Haustiere";
 "agenda_module_shopping" = "Einkäufe";
 "agenda_module_stock" = "Vorräte";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Nebenkosten";
 "agenda_none" = "Noch keine Termine";
 "agenda_notes" = "Notizen";
-"agenda_notifications_disabled" = "Benachrichtigungseinstellungen";
-"agenda_repeat" = "Keine Wiederholung";
-"agenda_reset_reminders" = "Layout zurücksetzen";
+"agenda_notifications_disabled" = "Erlaube Mitteilungen in den Einstellungen, um Erinnerungen zu erhalten.";
+"agenda_repeat" = "Wiederholung";
+"agenda_reset_reminders" = "Standarderinnerungen wiederherstellen";
 "agenda_save_failed" = "Änderungen konnten nicht gespeichert werden.";
 "agenda_title" = "Name";
 "all_modules" = "Alle Module";
@@ -27,16 +27,20 @@
 "cancel" = "Zurück";
 "commerce_catalog" = "Beliebte Abonnements";
 "commerce_debug_free" = "Gratis mit Werbung";
+"commerce_debug_lock" = "Nur Test-APK. Geräteauthentifizierung bestätigen. Simulation erzeugt keinen Kauf.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "System";
 "commerce_debug_title" = "Entwicklertestmodus";
-"commerce_no_purchase" = "Noch keine Termine";
+"commerce_eula" = "Nutzungsbedingungen";
+"commerce_no_purchase" = "Es wurde kein aktives Abonnement gefunden.";
 "commerce_pending" = "Zahlung ausstehend";
+"commerce_privacy" = "Datenschutzerklärung";
 "commerce_recurring_expenses" = "Ausgaben";
 "commerce_restore" = "Kauf wiederherstellen";
 "commerce_restore_error" = "Änderungen konnten nicht gespeichert werden.";
-"commerce_unavailable" = "App Store konnte nicht geprüft werden. Erneut versuchen.";
-"commerce_unverified" = "App Store konnte nicht geprüft werden. Erneut versuchen.";
+"commerce_terms" = "Das Abo verlängert sich automatisch, sofern es nicht in App Store gekündigt wird. Preis und Testbedingungen vor Bestätigung prüfen.";
+"commerce_unavailable" = "Abonnements sind nicht verfügbar.";
+"commerce_unverified" = "Abonnements sind nicht verfügbar.";
 "confirm_delete" = "Diesen Eintrag löschen?";
 "currency" = "Währung";
 "delete" = "Löschen";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Jährlich";
 "save" = "Speichern";
 "source_event_hint" = "Datum im Quelleintrag ändern. Hier lassen sich Benachrichtigungen anpassen.";
+"stock_alert" = "Niedriger Bestand: MyNest prüfen.";
 "subscribe_premium" = "Premium abonnieren";
+"trial_offer" = "Testzeitraum verfügbar";

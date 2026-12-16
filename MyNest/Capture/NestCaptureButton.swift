@@ -27,8 +27,8 @@ private enum NestCaptureError: LocalizedError {
     case load, tooLarge
     var errorDescription: String? {
         switch self {
-        case .load: String(localized: "Scan image could not be opened.")
-        case .tooLarge: String(localized: "The file exceeds 100 MB.")
+        case .load: NestCaptureWords.value("Scan image could not be opened.", locale: .current)
+        case .tooLarge: NestCaptureWords.value("The file exceeds 100 MB.", locale: .current)
         }
     }
 }
@@ -115,14 +115,16 @@ struct NestCaptureButton: View {
     @State private var scanning = false
     @State private var error: String?
 
-    private var title: LocalizedStringKey {
+    private var title: String {
         switch kind {
-        case .receipt: "Add receipt photo"
-        case .barcode: "Scan barcode or QR code"
-        case .label: "Scan equipment label"
-        case .text: "Recognize text"
+        case .receipt: tr("Add receipt photo")
+        case .barcode: tr("Scan barcode or QR code")
+        case .label: tr("Scan equipment label")
+        case .text: tr("Recognize text")
         }
     }
+
+    private func tr(_ key: String) -> String { NestCaptureWords.value(key, locale: locale) }
 
     var body: some View {
         Button {
@@ -133,10 +135,10 @@ struct NestCaptureButton: View {
         .disabled(scanning)
         .confirmationDialog(title, isPresented: $choices) {
             if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                Button("Take a photo") { authorizeCamera() }
+                Button(tr("Take a photo")) { authorizeCamera() }
             }
-            Button("Choose photo") { usePhotoPicker = true }
-            Button("Enter manually") { output = NestCaptureResult(); review = true }
+            Button(tr("Choose photo")) { usePhotoPicker = true }
+            Button(tr("Enter manually")) { output = NestCaptureResult(); review = true }
         }
         .photosPicker(isPresented: $usePhotoPicker, selection: $item, matching: .images, preferredItemEncoding: .current)
         .onChange(of: item) { next in
@@ -163,9 +165,9 @@ struct NestCaptureButton: View {
                             if let code {
                                 output = NestCaptureResult(barcode: code)
                                 review = true
-                            } else { error = String(localized: "Scan unavailable", locale: locale) }
+                            } else { error = NestCaptureWords.value("Scan unavailable", locale: locale) }
                         }
-                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { camera = false } } }
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { camera = false } } }
                     }
                 } else {
                     NestStillCamera { result in
@@ -182,8 +184,8 @@ struct NestCaptureButton: View {
                 review = false
             }
         }
-        .alert("Scan unavailable", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("OK") { error = nil }
+        .alert(tr("Scan unavailable"), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button(tr("OK")) { error = nil }
         } message: { Text(error ?? "") }
     }
 
@@ -196,7 +198,7 @@ struct NestCaptureButton: View {
             default: granted = false
             }
             if granted { camera = true }
-            else { error = String(localized: "Allow camera access in Settings or choose a photo.", locale: locale) }
+            else { error = NestCaptureWords.value("Allow camera access in Settings or choose a photo.", locale: locale) }
         }
     }
 
@@ -204,8 +206,8 @@ struct NestCaptureButton: View {
         scanning = true
         let kind = kind
         let locale = locale
-        let labels = (String(localized: "Model", locale: locale), String(localized: "Serial number", locale: locale),
-                      String(localized: "Total", locale: locale), String(localized: "Merchant", locale: locale))
+        let labels = (NestCaptureWords.value("Model", locale: locale), NestCaptureWords.value("Serial number", locale: locale),
+                      NestCaptureWords.value("Total", locale: locale), NestCaptureWords.value("Merchant", locale: locale))
         Task {
             defer { scanning = false }
             do {
@@ -226,27 +228,30 @@ struct NestCaptureReview: View {
     @Environment(\.dismiss) private var dismiss
     @State private var error: String?
 
+    @Environment(\.locale) private var locale
+    private func tr(_ key: String) -> String { NestCaptureWords.value(key, locale: locale) }
+
     var body: some View {
         NavigationStack {
             Form {
                 if let data = result.photo, let photo = UIImage(data: data) {
                     Image(uiImage: photo).resizable().scaledToFit().frame(maxHeight: 160)
-                        .accessibilityLabel("Scan preview")
+                        .accessibilityLabel(tr("Scan preview"))
                 }
                 switch kind {
                 case .barcode:
-                    TextField("Barcode", text: $result.barcode)
+                    TextField(tr("Barcode"), text: $result.barcode)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                     if !result.text.isEmpty {
-                        Section("Detected codes") {
+                        Section(tr("Detected codes")) {
                             ForEach(result.text.split(separator: "\n").map(String.init), id: \.self) { code in
                                 Button(code) { result.barcode = code }
                             }
                         }
                     }
                 case .label:
-                    TextField("Model", text: $result.model)
-                    TextField("Serial number", text: $result.serialNumber)
+                    TextField(tr("Model"), text: $result.model)
+                    TextField(tr("Serial number"), text: $result.serialNumber)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
                     textEditor
                 case .text:
@@ -256,11 +261,11 @@ struct NestCaptureReview: View {
                     textEditor
                 }
             }
-            .navigationTitle("Review scan")
+            .navigationTitle(tr("Review scan"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Use reviewed data") {
+                    Button(tr("Use reviewed data")) {
                         do { try onUse(result) }
                         catch { self.error = error.localizedDescription }
                     }
@@ -268,40 +273,40 @@ struct NestCaptureReview: View {
                 }
             }
         }
-        .alert("Could not save", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("OK") { error = nil }
+        .alert(tr("Could not save"), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button(tr("OK")) { error = nil }
         } message: { Text(error ?? "") }
     }
 
     private var textEditor: some View {
-        Section("Recognized text") { TextEditor(text: $result.text).frame(minHeight: 100).accessibilityLabel("Recognized text") }
+        Section(tr("Recognized text")) { TextEditor(text: $result.text).frame(minHeight: 100).accessibilityLabel(tr("Recognized text")) }
     }
 
     private var receiptFields: some View {
         Group {
             Section {
-                TextField("Merchant", text: $result.receipt.merchant)
-                TextField("Date (YYYY-MM-DD)", text: $result.receipt.date)
-                TextField("Currency", text: $result.receipt.currency).textInputAutocapitalization(.characters)
-                TextField("Total", text: $result.receipt.total).keyboardType(.numbersAndPunctuation)
+                TextField(tr("Merchant"), text: $result.receipt.merchant)
+                TextField(tr("Date (YYYY-MM-DD)"), text: $result.receipt.date)
+                TextField(tr("Currency"), text: $result.receipt.currency).textInputAutocapitalization(.characters)
+                TextField(tr("Total"), text: $result.receipt.total).keyboardType(.numbersAndPunctuation)
             } footer: {
                 if result.receipt.hasAmountMismatch {
-                    Text("Line amounts do not match the total. Check discounts, taxes and other charges.")
+                    Text(tr("Line amounts do not match the total. Check discounts, taxes and other charges."))
                 } else {
-                    Text("Check all recognized values and remove non-purchase lines. Unknown values may remain blank.")
+                    Text(tr("Check all recognized values and remove non-purchase lines. Unknown values may remain blank."))
                 }
             }
-            Section("Receipt lines") {
+            Section(tr("Receipt lines")) {
                 ForEach($result.receipt.lines) { $line in
                     VStack(alignment: .leading) {
-                        TextField("Name", text: $line.name)
-                        TextField("Quantity", text: $line.quantity).keyboardType(.numbersAndPunctuation)
-                        TextField("Unit price", text: $line.unitPrice).keyboardType(.numbersAndPunctuation)
-                        TextField("Amount", text: $line.amount).keyboardType(.numbersAndPunctuation)
+                        TextField(tr("Name"), text: $line.name)
+                        TextField(tr("Quantity"), text: $line.quantity).keyboardType(.numbersAndPunctuation)
+                        TextField(tr("Unit price"), text: $line.unitPrice).keyboardType(.numbersAndPunctuation)
+                        TextField(tr("Amount"), text: $line.amount).keyboardType(.numbersAndPunctuation)
                     }
                 }
                 .onDelete { result.receipt.lines.remove(atOffsets: $0) }
-                Button("Add line") { result.receipt.lines.append(NestReceiptLine()) }
+                Button(tr("Add line")) { result.receipt.lines.append(NestReceiptLine()) }
             }
         }
     }

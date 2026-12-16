@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Esemény hozzáadása";
 "add_to_expenses" = "Hozzáadás a kiadásokhoz";
 "agenda_enable_notifications" = "Értesítési beállítások";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Kiadások";
 "agenda_module_income" = "Bevételek";
 "agenda_module_maintenance" = "Otthoni karbantartás";
-"agenda_module_medicine" = "Naptár";
+"agenda_module_medicine" = "Házi patika";
 "agenda_module_pets" = "Háziállatok";
 "agenda_module_shopping" = "Bevásárlás";
 "agenda_module_stock" = "Készletek";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Közüzemek";
 "agenda_none" = "Még nincs esemény";
 "agenda_notes" = "Megjegyzések";
-"agenda_notifications_disabled" = "Értesítési beállítások";
-"agenda_repeat" = "Nem ismétlődik";
-"agenda_reset_reminders" = "Elrendezés visszaállítása";
+"agenda_notifications_disabled" = "Az emlékeztetőkhöz engedélyezd az értesítéseket a Beállításokban.";
+"agenda_repeat" = "Ismétlés";
+"agenda_reset_reminders" = "Alapértelmezett emlékeztetők visszaállítása";
 "agenda_save_failed" = "Nem sikerült menteni a módosításokat.";
 "agenda_title" = "Név";
 "all_modules" = "Minden modul";
@@ -27,16 +27,20 @@
 "cancel" = "Vissza";
 "commerce_catalog" = "Népszerű előfizetések";
 "commerce_debug_free" = "Ingyenes reklámokkal";
+"commerce_debug_lock" = "Csak teszt. Erősítse meg az eszközhitelesítést. A szimuláció nem hoz létre vásárlást.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Rendszer";
 "commerce_debug_title" = "Fejlesztői tesztmód";
-"commerce_no_purchase" = "Még nincs esemény";
+"commerce_eula" = "Felhasználási feltételek";
+"commerce_no_purchase" = "Nem található aktív előfizetés.";
 "commerce_pending" = "Fizetés függőben";
+"commerce_privacy" = "Adatvédelmi szabályzat";
 "commerce_recurring_expenses" = "Kiadások";
 "commerce_restore" = "Vásárlás visszaállítása";
 "commerce_restore_error" = "Nem sikerült menteni a módosításokat.";
-"commerce_unavailable" = "A App Store ellenőrzése sikertelen. Próbálja újra.";
-"commerce_unverified" = "A App Store ellenőrzése sikertelen. Próbálja újra.";
+"commerce_terms" = "Az előfizetés automatikusan megújul, ha nem mondja le a App Storeen. Megerősítés előtt ellenőrizze az árat és a próba feltételeit.";
+"commerce_unavailable" = "Az előfizetések nem érhetők el.";
+"commerce_unverified" = "Az előfizetések nem érhetők el.";
 "confirm_delete" = "Törli ezt a bejegyzést?";
 "currency" = "Pénznem";
 "delete" = "Törlés";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Évente";
 "save" = "Mentés";
 "source_event_hint" = "A dátumot a forrásbejegyzésben módosítsa. Itt az értesítéseket állíthatja.";
+"stock_alert" = "Alacsony készlet: ellenőrizze a MyNestet.";
 "subscribe_premium" = "Premium előfizetése";
+"trial_offer" = "Próbaidő elérhető";

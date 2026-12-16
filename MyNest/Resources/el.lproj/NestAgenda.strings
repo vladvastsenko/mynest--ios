@@ -1,4 +1,4 @@
-/* Android MyNest localization corpus and Apple terminology. */
+/* Android MyNest corpus and native iOS terminology. */
 "add_event" = "Προσθήκη συμβάντος";
 "add_to_expenses" = "Προσθήκη στα έξοδα";
 "agenda_enable_notifications" = "Ρυθμίσεις ειδοποιήσεων";
@@ -8,7 +8,7 @@
 "agenda_module_expenses" = "Έξοδα";
 "agenda_module_income" = "Έσοδα";
 "agenda_module_maintenance" = "Συντήρηση σπιτιού";
-"agenda_module_medicine" = "Ημερολόγιο";
+"agenda_module_medicine" = "Οικιακό φαρμακείο";
 "agenda_module_pets" = "Κατοικίδια";
 "agenda_module_shopping" = "Αγορές";
 "agenda_module_stock" = "Αποθέματα";
@@ -17,9 +17,9 @@
 "agenda_module_utilities" = "Λογαριασμοί κοινής ωφέλειας";
 "agenda_none" = "Δεν υπάρχουν εκδηλώσεις ακόμα";
 "agenda_notes" = "Σημειώσεις";
-"agenda_notifications_disabled" = "Ρυθμίσεις ειδοποιήσεων";
-"agenda_repeat" = "Χωρίς επανάληψη";
-"agenda_reset_reminders" = "Επαναφορά διάταξης";
+"agenda_notifications_disabled" = "Επιτρέψτε τις γνωστοποιήσεις στις Ρυθμίσεις για να λαμβάνετε υπενθυμίσεις.";
+"agenda_repeat" = "Επανάληψη";
+"agenda_reset_reminders" = "Επαναφορά προεπιλεγμένων υπενθυμίσεων";
 "agenda_save_failed" = "Δεν ήταν δυνατή η αποθήκευση των αλλαγών.";
 "agenda_title" = "Όνομα";
 "all_modules" = "Όλες οι ενότητες";
@@ -27,16 +27,20 @@
 "cancel" = "Πίσω";
 "commerce_catalog" = "Δημοφιλείς συνδρομές";
 "commerce_debug_free" = "Δωρεάν με διαφημίσεις";
+"commerce_debug_lock" = "Μόνο δοκιμαστικό. Επιβεβαιώστε την ταυτοποίηση συσκευής. Η προσομοίωση δεν δημιουργεί αγορά.";
 "commerce_debug_premium" = "Premium";
 "commerce_debug_store" = "Συστήματος";
 "commerce_debug_title" = "Λειτουργία δοκιμής";
-"commerce_no_purchase" = "Δεν υπάρχουν εκδηλώσεις ακόμα";
+"commerce_eula" = "Όροι χρήσης";
+"commerce_no_purchase" = "Δεν βρέθηκε ενεργή συνδρομή.";
 "commerce_pending" = "Εκκρεμεί πληρωμή";
+"commerce_privacy" = "Πολιτική απορρήτου";
 "commerce_recurring_expenses" = "Έξοδα";
 "commerce_restore" = "Επαναφορά αγοράς";
 "commerce_restore_error" = "Δεν ήταν δυνατή η αποθήκευση των αλλαγών.";
-"commerce_unavailable" = "Αποτυχία ελέγχου App Store. Δοκιμάστε ξανά.";
-"commerce_unverified" = "Αποτυχία ελέγχου App Store. Δοκιμάστε ξανά.";
+"commerce_terms" = "Η συνδρομή ανανεώνεται αυτόματα εκτός αν ακυρωθεί στο App Store. Ελέγξτε την τιμή και τους όρους δοκιμής πριν την επιβεβαίωση.";
+"commerce_unavailable" = "Οι συνδρομές δεν είναι διαθέσιμες.";
+"commerce_unverified" = "Οι συνδρομές δεν είναι διαθέσιμες.";
 "confirm_delete" = "Διαγραφή αυτής της εγγραφής;";
 "currency" = "Νόμισμα";
 "delete" = "Διαγραφή";
@@ -67,4 +71,6 @@
 "repeat_yearly" = "Ετήσια";
 "save" = "Αποθήκευση";
 "source_event_hint" = "Αλλάξτε την ημερομηνία στην αρχική εγγραφή. Εδώ ρυθμίζετε τις ειδοποιήσεις.";
+"stock_alert" = "Χαμηλό απόθεμα: ελέγξτε το MyNest.";
 "subscribe_premium" = "Απόκτησε Premium";
+"trial_offer" = "Διαθέσιμη δοκιμή";

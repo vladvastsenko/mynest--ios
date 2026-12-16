@@ -42,7 +42,7 @@ enum NestLocalStoreCipher {
             kSecValueData as String: raw
         ]
         let status = SecItemAdd(query as CFDictionary, nil)
-        if status == errSecDuplicateItem { return try storedKey(create: false) }
+        if status == errSecDuplicateItem { return try storedKey(create: false, account: account) }
         guard status == errSecSuccess else { throw NestKeychain.Failure(status: status) }
         return SymmetricKey(data: raw)
     }
