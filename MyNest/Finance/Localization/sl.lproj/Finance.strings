@@ -7,12 +7,14 @@
 "finance.basket" = "Delna ocena košarice";
 "finance.bill" = "Plačilo";
 "finance.budget" = "Proračun";
+"finance.budgetHint" = "Ustvari manjkajoče kategorijske proračune za naslednji mesec. Obstoječe omejitve ostanejo.";
 "finance.cancel" = "Prekliči";
 "finance.category" = "Kategorija";
 "finance.categoryTotals" = "Nakupi po kategoriji";
 "finance.close" = "Zapri";
 "finance.confirmPayment" = "Potrdi plačilo";
 "finance.consumption" = "Poraba";
+"finance.createBudgets" = "Ustvari predlagane proračune";
 "finance.currency" = "Valuta";
 "finance.date" = "Datum";
 "finance.delete" = "Izbriši";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Priljubljeno";
 "finance.favorites" = "Priljubljeni";
 "finance.filters" = "Filtri";
+"finance.forecast" = "Ocena naslednjega meseca";
+"finance.forecastHint" = "Zabeleženi zaključeni meseci in načrtovana plačila. Zapadla plačila niso vključena.";
 "finance.futureDate" = "Datum ne sme biti v prihodnosti";
 "finance.group" = "Ime nakupovalnega seznama";
 "finance.inactive" = "Plačano";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Potrjeni povezani račun ima prednost. Istega izdatka ne vnesite dvakrat.";
 "finance.stockHint" = "Izberite obstoječe izdelke in potrdite količine v njihovih enotah. Neizbrane vrstice se preskočijo. Račun lahko uvozite samo enkrat.";
 "finance.stockReceipt" = "Dodaj račun v zalogo";
+"finance.subscriptions" = "Naročnine";
 "finance.suggestionHint" = "Izberite izdelke. Predlogi uporabljajo zgodovino in zaloge.";
 "finance.suggestions" = "Predlogi";
 "finance.summary" = "Statistika";

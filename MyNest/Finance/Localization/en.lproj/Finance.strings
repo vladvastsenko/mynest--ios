@@ -7,12 +7,14 @@
 "finance.basket" = "Partial basket estimate";
 "finance.bill" = "Payment";
 "finance.budget" = "Budget";
+"finance.budgetHint" = "Create missing category budgets for next month. Existing limits are unchanged.";
 "finance.cancel" = "Cancel";
 "finance.category" = "Category";
 "finance.categoryTotals" = "Purchases by category";
 "finance.close" = "Close";
 "finance.confirmPayment" = "Confirm payment";
 "finance.consumption" = "Consumption";
+"finance.createBudgets" = "Create suggested budgets";
 "finance.currency" = "Currency";
 "finance.date" = "Date";
 "finance.delete" = "Delete";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Favorite";
 "finance.favorites" = "Favorites";
 "finance.filters" = "Filters";
+"finance.forecast" = "Next month estimate";
+"finance.forecastHint" = "Based on recorded completed months and planned payments. Not a guarantee; overdue bills are not included.";
 "finance.futureDate" = "The date cannot be in the future";
 "finance.group" = "Shopping list name";
 "finance.inactive" = "Paid";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "A confirmed linked receipt takes precedence. Do not enter the same expense twice.";
 "finance.stockHint" = "Select existing products and confirm quantities in their units. Unselected lines will be skipped. This receipt can be imported only once.";
 "finance.stockReceipt" = "Add receipt to stock";
+"finance.subscriptions" = "Subscriptions";
 "finance.suggestionHint" = "Choose items to add. Suggestions are based on recorded dates and stock levels.";
 "finance.suggestions" = "Suggestions";
 "finance.summary" = "Statistics";

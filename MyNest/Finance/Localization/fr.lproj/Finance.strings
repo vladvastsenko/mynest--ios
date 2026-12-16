@@ -7,12 +7,14 @@
 "finance.basket" = "Estimation partielle du panier";
 "finance.bill" = "Paiement";
 "finance.budget" = "Budget";
+"finance.budgetHint" = "Créer les budgets manquants par catégorie pour le mois prochain. Les limites existantes restent.";
 "finance.cancel" = "Annuler";
 "finance.category" = "Catégorie";
 "finance.categoryTotals" = "Achats par catégorie";
 "finance.close" = "Fermer";
 "finance.confirmPayment" = "Confirmer le paiement";
 "finance.consumption" = "Consommation";
+"finance.createBudgets" = "Créer les budgets proposés";
 "finance.currency" = "Devise";
 "finance.date" = "Date";
 "finance.delete" = "Supprimer";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Favori";
 "finance.favorites" = "Favoris";
 "finance.filters" = "Filtres";
+"finance.forecast" = "Estimation du mois prochain";
+"finance.forecastHint" = "Selon les mois clos enregistrés et les paiements prévus. Hors paiements en retard.";
 "finance.futureDate" = "La date ne peut pas être dans le futur";
 "finance.group" = "Nom de la liste de courses";
 "finance.inactive" = "Payé";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Un reçu lié et confirmé est prioritaire. Ne saisissez pas deux fois la même dépense.";
 "finance.stockHint" = "Sélectionnez les produits existants et confirmez les quantités dans leurs unités. Les lignes non sélectionnées seront ignorées. Le reçu ne peut être importé qu’une fois.";
 "finance.stockReceipt" = "Ajouter le reçu au stock";
+"finance.subscriptions" = "Abonnements";
 "finance.suggestionHint" = "Sélectionnez les articles. Les suggestions utilisent historique et stocks.";
 "finance.suggestions" = "Suggestions";
 "finance.summary" = "Statistiques";

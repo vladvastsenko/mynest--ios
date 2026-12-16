@@ -7,12 +7,14 @@
 "finance.basket" = "Μερική εκτίμηση καλαθιού";
 "finance.bill" = "Πληρωμή";
 "finance.budget" = "Προϋπολογισμός";
+"finance.budgetHint" = "Δημιουργία προϋπολογισμών κατηγοριών που λείπουν για τον επόμενο μήνα. Τα υπάρχοντα όρια παραμένουν.";
 "finance.cancel" = "Ακύρωση";
 "finance.category" = "Κατηγορία";
 "finance.categoryTotals" = "Αγορές ανά κατηγορία";
 "finance.close" = "Κλείσιμο";
 "finance.confirmPayment" = "Επιβεβαίωση πληρωμής";
 "finance.consumption" = "Κατανάλωση";
+"finance.createBudgets" = "Δημιουργία προτεινόμενων προϋπολογισμών";
 "finance.currency" = "Νόμισμα";
 "finance.date" = "Ημερομηνία";
 "finance.delete" = "Διαγραφή";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Αγαπημένο";
 "finance.favorites" = "Αγαπημένα";
 "finance.filters" = "Φίλτρα";
+"finance.forecast" = "Εκτίμηση επόμενου μήνα";
+"finance.forecastHint" = "Καταγεγραμμένοι ολοκληρωμένοι μήνες και προγραμματισμένες πληρωμές. Δεν περιλαμβάνονται ληξιπρόθεσμες πληρωμές.";
 "finance.futureDate" = "Η ημερομηνία δεν μπορεί να είναι μελλοντική";
 "finance.group" = "Όνομα λίστας αγορών";
 "finance.inactive" = "Πληρώθηκε";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Η επιβεβαιωμένη συνδεδεμένη απόδειξη έχει προτεραιότητα. Μην καταχωρίζετε την ίδια δαπάνη δύο φορές.";
 "finance.stockHint" = "Επιλέξτε υπάρχοντα προϊόντα και επιβεβαιώστε τις ποσότητες στις μονάδες τους. Οι μη επιλεγμένες γραμμές παραλείπονται. Η απόδειξη εισάγεται μόνο μία φορά.";
 "finance.stockReceipt" = "Προσθήκη απόδειξης στο απόθεμα";
+"finance.subscriptions" = "Συνδρομές";
 "finance.suggestionHint" = "Επιλέξτε προϊόντα. Οι προτάσεις βασίζονται στο ιστορικό και στα αποθέματα.";
 "finance.suggestions" = "Προτάσεις";
 "finance.summary" = "Στατιστικά";

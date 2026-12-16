@@ -7,12 +7,14 @@
 "finance.basket" = "Delvist kurvestimat";
 "finance.bill" = "Betaling";
 "finance.budget" = "Budget";
+"finance.budgetHint" = "Opret manglende kategoribudgetter for næste måned. Eksisterende grænser ændres ikke.";
 "finance.cancel" = "Annuller";
 "finance.category" = "Kategori";
 "finance.categoryTotals" = "Køb efter kategori";
 "finance.close" = "Luk";
 "finance.confirmPayment" = "Bekræft betaling";
 "finance.consumption" = "Forbrug";
+"finance.createBudgets" = "Opret foreslåede budgetter";
 "finance.currency" = "Valuta";
 "finance.date" = "Dato";
 "finance.delete" = "Slet";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Favorit";
 "finance.favorites" = "Favoritter";
 "finance.filters" = "Filtre";
+"finance.forecast" = "Estimat for næste måned";
+"finance.forecastHint" = "Registrerede afsluttede måneder og planlagte betalinger. Forfaldne betalinger er ikke med.";
 "finance.futureDate" = "Datoen må ikke ligge i fremtiden";
 "finance.group" = "Indkøbslistens navn";
 "finance.inactive" = "Betalt";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "En bekræftet tilknyttet kvittering har forrang. Registrér ikke samme udgift to gange.";
 "finance.stockHint" = "Vælg eksisterende produkter og bekræft mængder i deres enheder. Ikke valgte linjer springes over. Kvitteringen kan kun importeres én gang.";
 "finance.stockReceipt" = "Føj kvittering til lager";
+"finance.subscriptions" = "Abonnementer";
 "finance.suggestionHint" = "Vælg varer. Forslag bygger på historik og lager.";
 "finance.suggestions" = "Forslag";
 "finance.summary" = "Statistik";

@@ -7,12 +7,14 @@
 "finance.basket" = "Gedeeltelijke mandraming";
 "finance.bill" = "Betaling";
 "finance.budget" = "Budget";
+"finance.budgetHint" = "Maak ontbrekende categoriebudgetten voor volgende maand. Bestaande limieten blijven.";
 "finance.cancel" = "Annuleren";
 "finance.category" = "Categorie";
 "finance.categoryTotals" = "Aankopen per categorie";
 "finance.close" = "Sluiten";
 "finance.confirmPayment" = "Betaling bevestigen";
 "finance.consumption" = "Verbruik";
+"finance.createBudgets" = "Voorgestelde budgetten maken";
 "finance.currency" = "Valuta";
 "finance.date" = "Datum";
 "finance.delete" = "Verwijderen";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Favoriet";
 "finance.favorites" = "Favorieten";
 "finance.filters" = "Filters";
+"finance.forecast" = "Raming volgende maand";
+"finance.forecastHint" = "Afgesloten geregistreerde maanden en geplande betalingen. Achterstallige betalingen uitgesloten.";
 "finance.futureDate" = "De datum mag niet in de toekomst liggen";
 "finance.group" = "Naam boodschappenlijst";
 "finance.inactive" = "Betaald";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Een bevestigde gekoppelde bon heeft voorrang. Voer dezelfde uitgave niet twee keer in.";
 "finance.stockHint" = "Selecteer bestaande producten en bevestig hoeveelheden in hun eenheden. Niet-geselecteerde regels worden overgeslagen. De bon kan slechts eenmaal worden geïmporteerd.";
 "finance.stockReceipt" = "Bon toevoegen aan voorraad";
+"finance.subscriptions" = "Abonnementen";
 "finance.suggestionHint" = "Selecteer artikelen. Suggesties gebruiken historie en voorraad.";
 "finance.suggestions" = "Suggesties";
 "finance.summary" = "Statistieken";

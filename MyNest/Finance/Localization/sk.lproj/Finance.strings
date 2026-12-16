@@ -7,12 +7,14 @@
 "finance.basket" = "Čiastočný odhad košíka";
 "finance.bill" = "Platba";
 "finance.budget" = "Rozpočet";
+"finance.budgetHint" = "Vytvoriť chýbajúce rozpočty kategórií na budúci mesiac. Existujúce limity zostanú.";
 "finance.cancel" = "Zrušiť";
 "finance.category" = "Kategória";
 "finance.categoryTotals" = "Nákupy podľa kategórie";
 "finance.close" = "Zavrieť";
 "finance.confirmPayment" = "Potvrdiť platbu";
 "finance.consumption" = "Spotreba";
+"finance.createBudgets" = "Vytvoriť navrhnuté rozpočty";
 "finance.currency" = "Mena";
 "finance.date" = "Dátum";
 "finance.delete" = "Vymazať";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Obľúbené";
 "finance.favorites" = "Obľúbené";
 "finance.filters" = "Filtre";
+"finance.forecast" = "Odhad budúceho mesiaca";
+"finance.forecastHint" = "Zaznamenané ukončené mesiace a plánované platby. Platby po splatnosti nie sú zahrnuté.";
 "finance.futureDate" = "Dátum nesmie byť v budúcnosti";
 "finance.group" = "Názov nákupného zoznamu";
 "finance.inactive" = "Zaplatené";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Potvrdený prepojený doklad má prednosť. Nezadávajte rovnaký výdavok dvakrát.";
 "finance.stockHint" = "Vyberte existujúce produkty a potvrďte množstvá v ich jednotkách. Nevybrané riadky sa preskočia. Doklad možno importovať iba raz.";
 "finance.stockReceipt" = "Pridať doklad do zásob";
+"finance.subscriptions" = "Predplatné";
 "finance.suggestionHint" = "Vyberte položky. Návrhy vychádzajú z histórie a zásob.";
 "finance.suggestions" = "Návrhy";
 "finance.summary" = "Štatistiky";

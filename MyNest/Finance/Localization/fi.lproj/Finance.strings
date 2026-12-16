@@ -7,12 +7,14 @@
 "finance.basket" = "Ostoskorin osittainen arvio";
 "finance.bill" = "Maksu";
 "finance.budget" = "Budjetti";
+"finance.budgetHint" = "Luo puuttuvat luokkabudjetit ensi kuulle. Nykyiset rajat eivät muutu.";
 "finance.cancel" = "Peruuta";
 "finance.category" = "Luokka";
 "finance.categoryTotals" = "Ostot luokittain";
 "finance.close" = "Sulje";
 "finance.confirmPayment" = "Vahvista maksu";
 "finance.consumption" = "Kulutus";
+"finance.createBudgets" = "Luo ehdotetut budjetit";
 "finance.currency" = "Valuutta";
 "finance.date" = "Päivä";
 "finance.delete" = "Poista";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Suosikki";
 "finance.favorites" = "Suosikit";
 "finance.filters" = "Suodattimet";
+"finance.forecast" = "Ensi kuun arvio";
+"finance.forecastHint" = "Perustuu kirjattuihin päättyneisiin kuukausiin ja suunniteltuihin maksuihin. Ei takuu; erääntyneet maksut eivät sisälly.";
 "finance.futureDate" = "Päivä ei voi olla tulevaisuudessa";
 "finance.group" = "Ostoslistan nimi";
 "finance.inactive" = "Maksettu";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Vahvistettu liitetty kuitti on ensisijainen. Älä kirjaa samaa menoa kahdesti.";
 "finance.stockHint" = "Valitse olemassa olevat tuotteet ja vahvista määrät niiden yksiköissä. Valitsemattomat rivit ohitetaan. Kuitin voi tuoda vain kerran.";
 "finance.stockReceipt" = "Lisää kuitti varastoon";
+"finance.subscriptions" = "Tilaukset";
 "finance.suggestionHint" = "Valitse lisättävät tuotteet. Suositukset perustuvat historiaan ja varastoon.";
 "finance.suggestions" = "Suositukset";
 "finance.summary" = "Tilastot";

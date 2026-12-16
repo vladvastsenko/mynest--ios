@@ -7,12 +7,14 @@
 "finance.basket" = "Stima parziale del carrello";
 "finance.bill" = "Pagamento";
 "finance.budget" = "Budget";
+"finance.budgetHint" = "Crea budget per categorie mancanti del prossimo mese. I limiti esistenti non cambiano.";
 "finance.cancel" = "Annulla";
 "finance.category" = "Categoria";
 "finance.categoryTotals" = "Acquisti per categoria";
 "finance.close" = "Chiudi";
 "finance.confirmPayment" = "Conferma pagamento";
 "finance.consumption" = "Consumo";
+"finance.createBudgets" = "Crea budget suggeriti";
 "finance.currency" = "Valuta";
 "finance.date" = "Data";
 "finance.delete" = "Elimina";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Preferito";
 "finance.favorites" = "Preferiti";
 "finance.filters" = "Filtri";
+"finance.forecast" = "Stima del prossimo mese";
+"finance.forecastHint" = "Mesi conclusi registrati e pagamenti previsti. Esclusi pagamenti scaduti.";
 "finance.futureDate" = "La data non può essere futura";
 "finance.group" = "Nome lista della spesa";
 "finance.inactive" = "Pagato";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Uno scontrino collegato e confermato ha la precedenza. Non registrare due volte la stessa spesa.";
 "finance.stockHint" = "Seleziona prodotti esistenti e conferma le quantità nelle loro unità. Le righe non selezionate vengono saltate. Lo scontrino si può importare una sola volta.";
 "finance.stockReceipt" = "Aggiungi scontrino alle scorte";
+"finance.subscriptions" = "Abbonamenti";
 "finance.suggestionHint" = "Seleziona articoli. I suggerimenti usano storico e scorte.";
 "finance.suggestions" = "Suggerimenti";
 "finance.summary" = "Statistiche";

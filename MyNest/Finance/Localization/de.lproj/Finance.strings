@@ -7,12 +7,14 @@
 "finance.basket" = "Teilweise Warenkorbschätzung";
 "finance.bill" = "Zahlung";
 "finance.budget" = "Budget";
+"finance.budgetHint" = "Fehlende Kategorienbudgets für nächsten Monat erstellen. Bestehende Limits bleiben.";
 "finance.cancel" = "Abbrechen";
 "finance.category" = "Kategorie";
 "finance.categoryTotals" = "Einkäufe nach Kategorie";
 "finance.close" = "Schließen";
 "finance.confirmPayment" = "Zahlung bestätigen";
 "finance.consumption" = "Verbrauch";
+"finance.createBudgets" = "Vorgeschlagene Budgets erstellen";
 "finance.currency" = "Währung";
 "finance.date" = "Datum";
 "finance.delete" = "Löschen";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Favorit";
 "finance.favorites" = "Favoriten";
 "finance.filters" = "Filter";
+"finance.forecast" = "Schätzung für nächsten Monat";
+"finance.forecastHint" = "Erfasste abgeschlossene Monate und geplante Zahlungen; keine Garantie. Überfällige Zahlungen fehlen.";
 "finance.futureDate" = "Das Datum darf nicht in der Zukunft liegen";
 "finance.group" = "Name der Einkaufsliste";
 "finance.inactive" = "Bezahlt";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Ein bestätigter verknüpfter Beleg hat Vorrang. Erfassen Sie dieselbe Ausgabe nicht zweimal.";
 "finance.stockHint" = "Vorhandene Produkte auswählen und Mengen in deren Einheiten bestätigen. Nicht ausgewählte Zeilen werden übersprungen. Der Beleg kann nur einmal importiert werden.";
 "finance.stockReceipt" = "Beleg zum Bestand hinzufügen";
+"finance.subscriptions" = "Abonnements";
 "finance.suggestionHint" = "Artikel auswählen. Vorschläge basieren auf Verlauf und Bestand.";
 "finance.suggestions" = "Vorschläge";
 "finance.summary" = "Statistik";

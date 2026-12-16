@@ -12,7 +12,7 @@ enum FinanceRules {
 
     static func money(_ raw: String, currency: String, locale: Locale) -> Decimal? {
         let code = currency.uppercased()
-        guard Locale.commonISOCurrencies.contains(code), let value = parse(raw, locale: locale), value > 0 else { return nil }
+        guard NSLocale.isoCurrencyCodes.contains(code), let value = parse(raw, locale: locale), value > 0 else { return nil }
         let format = NumberFormatter()
         format.numberStyle = .currency
         format.currencyCode = code
@@ -20,6 +20,20 @@ enum FinanceRules {
         var copy = value
         NSDecimalRound(&rounded, &copy, format.maximumFractionDigits, .plain)
         return rounded == value ? value : nil
+    }
+
+    static func display(_ value: Decimal, locale: Locale, currency: String? = nil) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = locale
+        if let currency {
+            formatter.numberStyle = .currency
+            formatter.currencyCode = currency
+        } else {
+            formatter.numberStyle = .decimal
+            formatter.maximumFractionDigits = 8
+        }
+        let number = NSDecimalNumber(decimal: value)
+        return formatter.string(from: number) ?? number.stringValue
     }
 
     static func wire(_ value: Decimal) -> String { NSDecimalNumber(decimal: value).stringValue }

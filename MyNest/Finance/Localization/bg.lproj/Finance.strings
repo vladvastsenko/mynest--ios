@@ -7,12 +7,14 @@
 "finance.basket" = "Частична оценка на кошницата";
 "finance.bill" = "Плащане";
 "finance.budget" = "Бюджет";
+"finance.budgetHint" = "Създай липсващи бюджети по категории за следващия месец. Съществуващите лимити остават.";
 "finance.cancel" = "Отказ";
 "finance.category" = "Категория";
 "finance.categoryTotals" = "Покупки по категории";
 "finance.close" = "Затваряне";
 "finance.confirmPayment" = "Потвърди плащане";
 "finance.consumption" = "Потребление";
+"finance.createBudgets" = "Създай предложени бюджети";
 "finance.currency" = "Валута";
 "finance.date" = "Дата";
 "finance.delete" = "Изтрий";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Любим продукт";
 "finance.favorites" = "Любими";
 "finance.filters" = "Филтри";
+"finance.forecast" = "Оценка за следващия месец";
+"finance.forecastHint" = "Записани приключили месеци и планирани плащания. Просрочени плащания не са включени.";
 "finance.futureDate" = "Датата не може да е в бъдещето";
 "finance.group" = "Име на списъка за покупки";
 "finance.inactive" = "Платено";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Потвърдената свързана бележка има предимство. Не въвеждайте един разход два пъти.";
 "finance.stockHint" = "Изберете съществуващи продукти и потвърдете количествата в техните единици. Неизбраните редове се пропускат. Бележката може да се импортира само веднъж.";
 "finance.stockReceipt" = "Добави бележка към наличностите";
+"finance.subscriptions" = "Абонаменти";
 "finance.suggestionHint" = "Изберете стоки. Предложенията използват история и наличности.";
 "finance.suggestions" = "Предложения";
 "finance.summary" = "Статистика";

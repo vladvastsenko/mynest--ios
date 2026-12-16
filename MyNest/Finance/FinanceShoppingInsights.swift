@@ -100,7 +100,7 @@ struct FinanceShoppingInsights: View {
         receipts.flatMap { receipt in
             receipt.lines.compactMap { line in
                 guard !line.name.isEmpty, !receipt.merchant.isEmpty, FinanceRules.date(receipt.date) != nil,
-                      Locale.commonISOCurrencies.contains(receipt.currency), let amount = NestReceiptScan.amount(line.unitPrice),
+                      NSLocale.isoCurrencyCodes.contains(receipt.currency), let amount = NestReceiptScan.amount(line.unitPrice),
                       amount >= 0 else { return nil }
                 return FinanceShoppingRules.Price(title: line.name, merchant: receipt.merchant, date: receipt.date,
                                                   currency: receipt.currency, amount: amount)
@@ -192,7 +192,7 @@ struct FinanceShoppingInsights: View {
                     if latestPrices.isEmpty { Text(tr("empty")).foregroundStyle(.secondary) }
                     ForEach(latestPrices.prefix(100)) { price in
                         LabeledContent {
-                            Text(price.amount.formatted(.currency(code: price.currency).locale(locale)))
+                            Text(FinanceRules.display(price.amount, locale: locale, currency: price.currency))
                         } label: {
                             VStack(alignment: .leading) {
                                 Text(price.title)
@@ -206,7 +206,7 @@ struct FinanceShoppingInsights: View {
                     let estimate = FinanceShoppingRules.basket(
                         items: active.map { ($0.title, $0.fields[Field.quantity, default: ""], $0.fields[Field.unit, default: ""]) },
                         prices: prices, currency: currency)
-                    LabeledContent("\(estimate.matched) / \(estimate.active)", value: estimate.amount.formatted(.currency(code: currency).locale(locale)))
+                    LabeledContent("\(estimate.matched) / \(estimate.active)", value: FinanceRules.display(estimate.amount, locale: locale, currency: currency))
                 }
                 Section(tr("categoryTotals")) {
                     Picker(tr("period"), selection: $period) {
@@ -220,7 +220,7 @@ struct FinanceShoppingInsights: View {
                                                                     currency: currency, groups: groups)
                     ForEach(totals.keys.sorted(), id: \.self) { group in
                         LabeledContent(group.isEmpty ? tr("uncategorized") : group,
-                                       value: (totals[group] ?? 0).formatted(.currency(code: currency).locale(locale)))
+                                       value: FinanceRules.display(totals[group] ?? 0, locale: locale, currency: currency))
                     }
                 }
             }

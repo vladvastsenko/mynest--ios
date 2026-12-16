@@ -7,12 +7,14 @@
 "finance.basket" = "Ostukorvi osaline hinnang";
 "finance.bill" = "Makse";
 "finance.budget" = "Eelarve";
+"finance.budgetHint" = "Loo puuduvad kategooriaeelarved järgmiseks kuuks. Olemasolevad piirid ei muutu.";
 "finance.cancel" = "Tühista";
 "finance.category" = "Kategooria";
 "finance.categoryTotals" = "Ostud kategooriate kaupa";
 "finance.close" = "Sulge";
 "finance.confirmPayment" = "Kinnita makse";
 "finance.consumption" = "Tarbimine";
+"finance.createBudgets" = "Loo soovitatud eelarved";
 "finance.currency" = "Valuuta";
 "finance.date" = "Kuupäev";
 "finance.delete" = "Kustuta";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Lemmik";
 "finance.favorites" = "Lemmikud";
 "finance.filters" = "Filtrid";
+"finance.forecast" = "Järgmise kuu hinnang";
+"finance.forecastHint" = "Põhineb lõppenud kuudel ja plaanitud maksetel. Viivises maksed ei sisaldu.";
 "finance.futureDate" = "Kuupäev ei saa olla tulevikus";
 "finance.group" = "Ostunimekirja nimi";
 "finance.inactive" = "Makstud";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Kinnitatud seotud tšekk on esmane. Ära sisesta sama kulu kaks korda.";
 "finance.stockHint" = "Vali olemasolevad tooted ja kinnita kogused nende ühikutes. Valimata read jäetakse vahele. Tšeki saab importida ainult üks kord.";
 "finance.stockReceipt" = "Lisa tšekk varudesse";
+"finance.subscriptions" = "Tellimused";
 "finance.suggestionHint" = "Vali lisatavad tooted. Soovitused põhinevad ajalool ja varudel.";
 "finance.suggestions" = "Soovitused";
 "finance.summary" = "Statistika";

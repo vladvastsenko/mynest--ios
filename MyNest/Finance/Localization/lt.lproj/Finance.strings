@@ -7,12 +7,14 @@
 "finance.basket" = "Dalinis krepšelio įvertis";
 "finance.bill" = "Mokėjimas";
 "finance.budget" = "Biudžetas";
+"finance.budgetHint" = "Sukurti trūkstamus kategorijų biudžetus kitam mėnesiui. Esami limitai nesikeičia.";
 "finance.cancel" = "Atšaukti";
 "finance.category" = "Kategorija";
 "finance.categoryTotals" = "Pirkiniai pagal kategoriją";
 "finance.close" = "Uždaryti";
 "finance.confirmPayment" = "Patvirtinti mokėjimą";
 "finance.consumption" = "Suvartojimas";
+"finance.createBudgets" = "Kurti siūlomus biudžetus";
 "finance.currency" = "Valiuta";
 "finance.date" = "Data";
 "finance.delete" = "Ištrinti";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Mėgstamas";
 "finance.favorites" = "Mėgstami";
 "finance.filters" = "Filtrai";
+"finance.forecast" = "Kito mėnesio įvertis";
+"finance.forecastHint" = "Įrašyti pasibaigę mėnesiai ir planuojami mokėjimai. Pradelsti mokėjimai neįtraukti.";
 "finance.futureDate" = "Data negali būti ateityje";
 "finance.group" = "Pirkinių sąrašo pavadinimas";
 "finance.inactive" = "Sumokėta";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Patvirtintas susietas kvitas turi pirmenybę. Neįveskite tų pačių išlaidų du kartus.";
 "finance.stockHint" = "Pasirinkite esamus produktus ir patvirtinkite kiekius jų vienetais. Nepasirinktos eilutės praleidžiamos. Kvitą galima importuoti tik kartą.";
 "finance.stockReceipt" = "Pridėti kvitą prie atsargų";
+"finance.subscriptions" = "Prenumeratos";
 "finance.suggestionHint" = "Pasirinkite prekes. Pasiūlymai paremti istorija ir atsargomis.";
 "finance.suggestions" = "Pasiūlymai";
 "finance.summary" = "Statistika";

@@ -7,12 +7,14 @@
 "finance.basket" = "Estimativa parcial do cabaz";
 "finance.bill" = "Pagamento";
 "finance.budget" = "Orçamento";
+"finance.budgetHint" = "Criar orçamentos de categorias em falta para o próximo mês. Limites existentes mantêm-se.";
 "finance.cancel" = "Cancelar";
 "finance.category" = "Categoria";
 "finance.categoryTotals" = "Compras por categoria";
 "finance.close" = "Fechar";
 "finance.confirmPayment" = "Confirmar pagamento";
 "finance.consumption" = "Consumo";
+"finance.createBudgets" = "Criar orçamentos sugeridos";
 "finance.currency" = "Moeda";
 "finance.date" = "Data";
 "finance.delete" = "Eliminar";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Favorito";
 "finance.favorites" = "Favoritos";
 "finance.filters" = "Filtros";
+"finance.forecast" = "Estimativa do próximo mês";
+"finance.forecastHint" = "Meses concluídos registados e pagamentos previstos. Exclui pagamentos em atraso.";
 "finance.futureDate" = "A data não pode estar no futuro";
 "finance.group" = "Nome da lista de compras";
 "finance.inactive" = "Pago";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Um recibo associado e confirmado tem prioridade. Não registe a mesma despesa duas vezes.";
 "finance.stockHint" = "Selecione produtos existentes e confirme quantidades nas respetivas unidades. Linhas não selecionadas são ignoradas. O recibo só pode ser importado uma vez.";
 "finance.stockReceipt" = "Adicionar recibo ao stock";
+"finance.subscriptions" = "Subscrições";
 "finance.suggestionHint" = "Selecione artigos. Sugestões usam histórico e stock.";
 "finance.suggestions" = "Sugestões";
 "finance.summary" = "Estatísticas";

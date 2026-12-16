@@ -7,12 +7,14 @@
 "finance.basket" = "Részleges kosárbecslés";
 "finance.bill" = "Fizetés";
 "finance.budget" = "Költségkeret";
+"finance.budgetHint" = "Hiányzó kategóriakeretek létrehozása a következő hónapra. Meglévő limitek változatlanok.";
 "finance.cancel" = "Mégse";
 "finance.category" = "Kategória";
 "finance.categoryTotals" = "Vásárlások kategóriánként";
 "finance.close" = "Bezárás";
 "finance.confirmPayment" = "Fizetés megerősítése";
 "finance.consumption" = "Fogyasztás";
+"finance.createBudgets" = "Javasolt költségvetések létrehozása";
 "finance.currency" = "Pénznem";
 "finance.date" = "Dátum";
 "finance.delete" = "Törlés";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Kedvenc";
 "finance.favorites" = "Kedvencek";
 "finance.filters" = "Szűrők";
+"finance.forecast" = "Következő havi becslés";
+"finance.forecastHint" = "Rögzített lezárt hónapok és tervezett fizetések. Lejárt fizetések nélkül.";
 "finance.futureDate" = "A dátum nem lehet a jövőben";
 "finance.group" = "Bevásárlólista neve";
 "finance.inactive" = "Fizetve";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "A megerősített kapcsolt nyugta elsőbbséget élvez. Ne rögzítse kétszer ugyanazt a kiadást.";
 "finance.stockHint" = "Válasszon meglévő termékeket és erősítse meg a mennyiségeket a saját egységükben. A ki nem választott sorok kimaradnak. A nyugta csak egyszer importálható.";
 "finance.stockReceipt" = "Nyugta hozzáadása a készlethez";
+"finance.subscriptions" = "Előfizetések";
 "finance.suggestionHint" = "Válasszon termékeket. A javaslatok az előzményeken és készleten alapulnak.";
 "finance.suggestions" = "Javaslatok";
 "finance.summary" = "Statisztika";

@@ -7,12 +7,14 @@
 "finance.basket" = "Estimare parțială a coșului";
 "finance.bill" = "Plată";
 "finance.budget" = "Buget";
+"finance.budgetHint" = "Creează bugetele lipsă pe categorii pentru luna viitoare. Limitele existente rămân.";
 "finance.cancel" = "Anulează";
 "finance.category" = "Categorie";
 "finance.categoryTotals" = "Cumpărături pe categorii";
 "finance.close" = "Închide";
 "finance.confirmPayment" = "Confirmă plata";
 "finance.consumption" = "Consum";
+"finance.createBudgets" = "Creează bugete sugerate";
 "finance.currency" = "Monedă";
 "finance.date" = "Dată";
 "finance.delete" = "Șterge";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Favorit";
 "finance.favorites" = "Favorite";
 "finance.filters" = "Filtre";
+"finance.forecast" = "Estimare luna viitoare";
+"finance.forecastHint" = "Luni încheiate înregistrate și plăți planificate. Plățile restante sunt excluse.";
 "finance.futureDate" = "Data nu poate fi în viitor";
 "finance.group" = "Numele listei de cumpărături";
 "finance.inactive" = "Plătit";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Un bon asociat și confirmat are prioritate. Nu înregistra aceeași cheltuială de două ori.";
 "finance.stockHint" = "Selectează produse existente și confirmă cantitățile în unitățile lor. Rândurile neselectate sunt omise. Bonul poate fi importat o singură dată.";
 "finance.stockReceipt" = "Adaugă bonul la stoc";
+"finance.subscriptions" = "Abonamente";
 "finance.suggestionHint" = "Alege articole. Sugestiile folosesc istoricul și stocul.";
 "finance.suggestions" = "Sugestii";
 "finance.summary" = "Statistici";

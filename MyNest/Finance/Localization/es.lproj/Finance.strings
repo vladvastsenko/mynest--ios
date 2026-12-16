@@ -7,12 +7,14 @@
 "finance.basket" = "Estimación parcial de la cesta";
 "finance.bill" = "Pago";
 "finance.budget" = "Presupuesto";
+"finance.budgetHint" = "Crear presupuestos de categorías que faltan para el próximo mes. No cambia límites existentes.";
 "finance.cancel" = "Cancelar";
 "finance.category" = "Categoría";
 "finance.categoryTotals" = "Compras por categoría";
 "finance.close" = "Cerrar";
 "finance.confirmPayment" = "Confirmar pago";
 "finance.consumption" = "Consumo";
+"finance.createBudgets" = "Crear presupuestos sugeridos";
 "finance.currency" = "Moneda";
 "finance.date" = "Fecha";
 "finance.delete" = "Eliminar";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Favorito";
 "finance.favorites" = "Favoritos";
 "finance.filters" = "Filtros";
+"finance.forecast" = "Estimación del próximo mes";
+"finance.forecastHint" = "Meses cerrados registrados y pagos previstos. No incluye pagos vencidos.";
 "finance.futureDate" = "La fecha no puede ser futura";
 "finance.group" = "Nombre de la lista de compras";
 "finance.inactive" = "Pagado";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Un recibo vinculado confirmado tiene prioridad. No registres dos veces el mismo gasto.";
 "finance.stockHint" = "Selecciona productos existentes y confirma cantidades en sus unidades. Se omiten las líneas no seleccionadas. El recibo solo puede importarse una vez.";
 "finance.stockReceipt" = "Añadir recibo a existencias";
+"finance.subscriptions" = "Suscripciones";
 "finance.suggestionHint" = "Selecciona artículos. Las sugerencias usan historial y existencias.";
 "finance.suggestions" = "Sugerencias";
 "finance.summary" = "Estadísticas";

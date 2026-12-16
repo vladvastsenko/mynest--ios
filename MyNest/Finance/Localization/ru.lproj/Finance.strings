@@ -7,12 +7,14 @@
 "finance.basket" = "Частичная оценка корзины";
 "finance.bill" = "Платёж";
 "finance.budget" = "Бюджет";
+"finance.budgetHint" = "Создать недостающие бюджеты по категориям на следующий месяц. Существующие лимиты не изменятся.";
 "finance.cancel" = "Отмена";
 "finance.category" = "Категория";
 "finance.categoryTotals" = "Покупки по категориям";
 "finance.close" = "Закрыть";
 "finance.confirmPayment" = "Подтвердить оплату";
 "finance.consumption" = "Расход ресурса";
+"finance.createBudgets" = "Создать рекомендованные бюджеты";
 "finance.currency" = "Валюта";
 "finance.date" = "Дата";
 "finance.delete" = "Удалить";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Избранный товар";
 "finance.favorites" = "Избранное";
 "finance.filters" = "Фильтры";
+"finance.forecast" = "Прогноз на следующий месяц";
+"finance.forecastHint" = "По записанным завершённым месяцам и плановым платежам. Это оценка, просроченные платежи не включены.";
 "finance.futureDate" = "Дата не может быть в будущем";
 "finance.group" = "Название списка покупок";
 "finance.inactive" = "Оплачено";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Подтверждённый связанный чек имеет приоритет. Не вводите один расход дважды.";
 "finance.stockHint" = "Выберите существующие товары и подтвердите количество в их единицах измерения. Невыбранные строки пропускаются. Чек можно перенести только один раз.";
 "finance.stockReceipt" = "Перенести чек в запасы";
+"finance.subscriptions" = "Подписки";
 "finance.suggestionHint" = "Выберите товары для добавления. Рекомендации основаны на истории и остатках запасов.";
 "finance.suggestions" = "Рекомендации";
 "finance.summary" = "Статистика";

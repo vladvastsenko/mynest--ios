@@ -7,12 +7,14 @@
 "finance.basket" = "Delvis uppskattad varukorg";
 "finance.bill" = "Betalning";
 "finance.budget" = "Budget";
+"finance.budgetHint" = "Skapa saknade kategoribudgetar för nästa månad. Befintliga gränser ändras inte.";
 "finance.cancel" = "Avbryt";
 "finance.category" = "Kategori";
 "finance.categoryTotals" = "Inköp per kategori";
 "finance.close" = "Stäng";
 "finance.confirmPayment" = "Bekräfta betalning";
 "finance.consumption" = "Förbrukning";
+"finance.createBudgets" = "Skapa föreslagna budgetar";
 "finance.currency" = "Valuta";
 "finance.date" = "Datum";
 "finance.delete" = "Ta bort";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Favorit";
 "finance.favorites" = "Favoriter";
 "finance.filters" = "Filter";
+"finance.forecast" = "Prognos för nästa månad";
+"finance.forecastHint" = "Registrerade avslutade månader och planerade betalningar. Förfallna betalningar ingår inte.";
 "finance.futureDate" = "Datumet får inte ligga i framtiden";
 "finance.group" = "Inköpslistans namn";
 "finance.inactive" = "Betalat";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Ett bekräftat länkat kvitto har företräde. Registrera inte samma utgift två gånger.";
 "finance.stockHint" = "Välj befintliga produkter och bekräfta mängder i deras enheter. Ej valda rader hoppas över. Kvittot kan importeras en gång.";
 "finance.stockReceipt" = "Lägg till kvitto i lager";
+"finance.subscriptions" = "Prenumerationer";
 "finance.suggestionHint" = "Välj varor att lägga till. Förslag baseras på historik och lager.";
 "finance.suggestions" = "Förslag";
 "finance.summary" = "Statistik";

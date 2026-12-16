@@ -7,12 +7,14 @@
 "finance.basket" = "Częściowy szacunek koszyka";
 "finance.bill" = "Płatność";
 "finance.budget" = "Budżet";
+"finance.budgetHint" = "Utwórz brakujące budżety kategorii na przyszły miesiąc. Obecne limity pozostają.";
 "finance.cancel" = "Anuluj";
 "finance.category" = "Kategoria";
 "finance.categoryTotals" = "Zakupy według kategorii";
 "finance.close" = "Zamknij";
 "finance.confirmPayment" = "Potwierdź płatność";
 "finance.consumption" = "Zużycie";
+"finance.createBudgets" = "Utwórz sugerowane budżety";
 "finance.currency" = "Waluta";
 "finance.date" = "Data";
 "finance.delete" = "Usuń";
@@ -28,6 +30,8 @@
 "finance.favorite" = "Ulubione";
 "finance.favorites" = "Ulubione";
 "finance.filters" = "Filtry";
+"finance.forecast" = "Szacunek na przyszły miesiąc";
+"finance.forecastHint" = "Zapisane zakończone miesiące i planowane płatności. Bez zaległych płatności.";
 "finance.futureDate" = "Data nie może być w przyszłości";
 "finance.group" = "Nazwa listy zakupów";
 "finance.inactive" = "Opłacono";
@@ -61,6 +65,7 @@
 "finance.stockDuplicate" = "Potwierdzony powiązany paragon ma pierwszeństwo. Nie zapisuj tego samego wydatku dwa razy.";
 "finance.stockHint" = "Wybierz istniejące produkty i potwierdź ilości w ich jednostkach. Niewybrane wiersze zostaną pominięte. Paragon można zaimportować tylko raz.";
 "finance.stockReceipt" = "Dodaj paragon do zapasów";
+"finance.subscriptions" = "Subskrypcje";
 "finance.suggestionHint" = "Wybierz produkty. Sugestie uwzględniają historię i zapasy.";
 "finance.suggestions" = "Sugestie";
 "finance.summary" = "Statystyki";
