@@ -37,7 +37,10 @@ jobs:
           echo "NEST_SIMULATOR=$DEVICE" >> "$GITHUB_ENV"
           xcodebuild -project MyNest.xcodeproj -scheme MyNest -destination "id=$DEVICE" -derivedDataPath DerivedData build-for-testing CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-
           codesign --verify DerivedData/Build/Products/Debug-iphonesimulator/MyNest.app
-          codesign -d --entitlements :- DerivedData/Build/Products/Debug-iphonesimulator/MyNest.app 2>/dev/null | grep -q '0000000000.fi.vladi.mynest'
+          SIM_ENTITLEMENTS="$(find DerivedData/Build/Intermediates.noindex -name 'MyNest.app-Simulated.xcent' -print -quit)"
+          test -n "$SIM_ENTITLEMENTS"
+          /usr/libexec/PlistBuddy -c 'Print :application-identifier' "$SIM_ENTITLEMENTS" | grep -qx '0000000000.fi.vladi.mynest'
+          /usr/libexec/PlistBuddy -c 'Print :keychain-access-groups:0' "$SIM_ENTITLEMENTS" | grep -qx '0000000000.fi.vladi.mynest'
       - name: Run native iPhone simulator unit tests
         timeout-minutes: 8
         run: |
