@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Snabbguide";
+"guide_scan_title" = "Skanna kvitto";
+"guide_scan_body" = "Fotografera ett kvitto under Inköp eller välj en bild. Kontrollera datum, valuta, totalsumma och rader före sparandet. Aktivera Lägg till i utgifter för att bokföra kostnaden.";
+"guide_documents_title" = "Dokument";
+"guide_documents_body" = "Importera PDF-filer och foton från Filer eller Bilder. Öppna dokumentet för att visa och zooma. Delning skickar en kopia till en annan app; borttagning återkallar inte kopian.";
+"guide_backups_title" = "Säkerhetskopia och lås";
+"guide_backups_body" = "Spara en krypterad iOS-kopia i Filer eller iCloud Drive. Spara lösenordet. Återställning ersätter det valda hushållets data; Android-kopior går inte att öppna här. Appen låses med Face ID, Touch ID eller enhetens lösenkod.";
+"guide_notifications_title" = "Notiser";
+"guide_notifications_body" = "Tillåt MyNest-notiser i iOS-inställningarna. Leverans till Apple Watch beror på parkoppling och inställningar; ingen separat klockapp finns. Lita inte enbart på läkemedelspåminnelser.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Öppna första kortet under Prenumerationer. När erbjudanden finns kommer pris och villkor från App Store; hantera eller återställ köp där. En Android-prenumeration låser inte upp iOS Premium.";

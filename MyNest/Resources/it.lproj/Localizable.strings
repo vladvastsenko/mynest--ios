@@ -53,9 +53,8 @@
 "units" = "Unità";
 "upcoming" = "Prossimi eventi";
 "households" = "Abitazioni";
-"addHousehold" = "Abitazioni";
+"addHousehold" = "Aggiungi nucleo familiare";
 "delete" = "Elimina";
 "free_needs_internet" = "La versione gratuita richiede Internet.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Eliminare questa voce?";
 "error.restoreDestinationChanged" = "Ripristino non riuscito. I dati esistenti non sono stati sostituiti.";

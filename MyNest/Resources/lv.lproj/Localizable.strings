@@ -53,9 +53,8 @@
 "units" = "Mērvienības";
 "upcoming" = "Gaidāmie notikumi";
 "households" = "Mājsaimniecības";
-"addHousehold" = "Mājsaimniecības";
+"addHousehold" = "Pievienot mājsaimniecību";
 "delete" = "Dzēst";
 "free_needs_internet" = "Bezmaksas versijai nepieciešams internets.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Dzēst šo ierakstu?";
 "error.restoreDestinationChanged" = "Atjaunošana neizdevās. Esošie dati netika aizstāti.";

@@ -53,9 +53,8 @@
 "units" = "Enheder";
 "upcoming" = "Kommende begivenheder";
 "households" = "Husstande";
-"addHousehold" = "Husstande";
+"addHousehold" = "Tilføj husstand";
 "delete" = "Slet";
 "free_needs_internet" = "Gratisversionen kræver internet.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Slet denne post?";
 "error.restoreDestinationChanged" = "Gendannelse mislykkedes. Eksisterende data blev ikke erstattet.";

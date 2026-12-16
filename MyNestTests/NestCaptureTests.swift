@@ -89,7 +89,7 @@ final class NestCaptureTests: XCTestCase {
             context.beginPage(); context.beginPage()
         }
         try bytes.write(to: source)
-        let presentation = try NestDocumentPresentation.shareCopy(url: source, name: "Warranty.pdf")
+        let presentation = try NestDocumentPresentation.shareCopy(url: source, name: "Warranty.pdf", temporaryBase: directory)
         defer { presentation.cleanUp() }
         XCTAssertEqual(presentation.url.lastPathComponent, "Warranty.pdf")
         XCTAssertEqual(try Data(contentsOf: presentation.url), bytes)
@@ -98,6 +98,40 @@ final class NestCaptureTests: XCTestCase {
         presentation.cleanUp()
         XCTAssertFalse(FileManager.default.fileExists(atPath: presentation.url.path))
         XCTAssertTrue(FileManager.default.fileExists(atPath: source.path))
+    }
+
+    func testStartupShareSweepOnlyRemovesAgedOwnedLeaseDirectories() throws {
+        let fm = FileManager.default
+        let sandbox = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try fm.createDirectory(at: sandbox, withIntermediateDirectories: false)
+        defer { try? fm.removeItem(at: sandbox) }
+        let oldLease = try NestDocumentIO.makeShareLease(in: sandbox)
+        let secondLease = try NestDocumentIO.makeShareLease(in: sandbox)
+        XCTAssertNotEqual(oldLease, secondLease)
+        XCTAssertEqual(oldLease.deletingLastPathComponent(), secondLease.deletingLastPathComponent())
+        let source = sandbox.appendingPathComponent("User-original.pdf")
+        let bytes = Data("private document".utf8)
+        try bytes.write(to: source)
+        let orphan = oldLease.appendingPathComponent("copy.pdf")
+        try bytes.write(to: orphan)
+
+        let root = oldLease.deletingLastPathComponent()
+        let outsideAllowlist = root.appendingPathComponent("do-not-remove")
+        try fm.createDirectory(at: outsideAllowlist, withIntermediateDirectories: false)
+        let nonDirectory = root.appendingPathComponent(UUID().uuidString)
+        try bytes.write(to: nonDirectory)
+        let symbolicLink = root.appendingPathComponent(UUID().uuidString)
+        try fm.createSymbolicLink(at: symbolicLink, withDestinationURL: sandbox)
+
+        let created = try XCTUnwrap(oldLease.resourceValues(forKeys: [.creationDateKey]).creationDate)
+        NestDocumentIO.sweepAgedShareLeases(in: sandbox, now: created.addingTimeInterval(30))
+        XCTAssertEqual(try Data(contentsOf: orphan), bytes)
+        NestDocumentIO.sweepAgedShareLeases(in: sandbox, now: created.addingTimeInterval(601))
+        XCTAssertFalse(fm.fileExists(atPath: oldLease.path))
+        XCTAssertTrue(fm.fileExists(atPath: outsideAllowlist.path))
+        XCTAssertTrue(fm.fileExists(atPath: nonDirectory.path))
+        XCTAssertTrue(fm.fileExists(atPath: symbolicLink.path))
+        XCTAssertEqual(try Data(contentsOf: source), bytes)
     }
 
     func testOversizedTransferLeavesNoPartialCopy() throws {

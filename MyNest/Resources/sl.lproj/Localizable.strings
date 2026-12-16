@@ -53,9 +53,8 @@
 "units" = "Enote";
 "upcoming" = "Prihajajoči dogodki";
 "households" = "Gospodinjstva";
-"addHousehold" = "Gospodinjstva";
+"addHousehold" = "Dodaj gospodinjstvo";
 "delete" = "Izbriši";
 "free_needs_internet" = "Brezplačna različica zahteva internet.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Izbrisati ta zapis?";
 "error.restoreDestinationChanged" = "Obnovitev ni uspela. Obstoječi podatki niso bili zamenjani.";

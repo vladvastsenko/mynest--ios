@@ -53,9 +53,8 @@
 "units" = "Yksiköt";
 "upcoming" = "Tulevat tapahtumat";
 "households" = "Kotitaloudet";
-"addHousehold" = "Kotitaloudet";
+"addHousehold" = "Lisää kotitalous";
 "delete" = "Poista";
 "free_needs_internet" = "Ilmaisversio vaatii internetyhteyden.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Poistetaanko tämä tieto?";
 "error.restoreDestinationChanged" = "Palautus epäonnistui. Nykyisiä tietoja ei korvattu.";

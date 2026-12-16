@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Guide rapide";
+"guide_scan_title" = "Scanner un reçu";
+"guide_scan_body" = "Dans Achats, photographiez le reçu ou choisissez une image. Vérifiez la date, la devise, le total et les lignes avant d’enregistrer. Activez Ajouter aux dépenses pour comptabiliser le coût.";
+"guide_documents_title" = "Documents";
+"guide_documents_body" = "Importez PDF ou photos depuis Fichiers ou Photos. Ouvrez le document pour l’afficher et zoomer. Le partage transmet une copie à une autre app ; supprimer l’original ne rappelle pas la copie.";
+"guide_backups_title" = "Sauvegarde et verrouillage";
+"guide_backups_body" = "Enregistrez une sauvegarde iOS chiffrée dans Fichiers ou iCloud Drive. Conservez le mot de passe. La restauration remplace les données du foyer sélectionné ; les sauvegardes Android ne s’ouvrent pas ici. Le verrouillage utilise Face ID, Touch ID ou le code de l’appareil.";
+"guide_notifications_title" = "Notifications";
+"guide_notifications_body" = "Autorisez MyNest dans les réglages de notifications iOS. La remise sur Apple Watch dépend du jumelage et des réglages système ; aucune app distincte n’est prévue. Ne vous fiez pas uniquement aux rappels de médicaments.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Ouvrez la première carte dans Abonnements. Si des offres sont disponibles, le prix et les conditions proviennent de l’App Store ; vous pouvez gérer ou restaurer vos achats. Un abonnement Android ne débloque pas Premium sur iOS.";

@@ -53,9 +53,8 @@
 "units" = "Enheter";
 "upcoming" = "Kommende hendelser";
 "households" = "Husholdninger";
-"addHousehold" = "Husholdninger";
+"addHousehold" = "Legg til husholdning";
 "delete" = "Slett";
 "free_needs_internet" = "Gratisversjonen krever internett.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Slette denne oppføringen?";
 "error.restoreDestinationChanged" = "Gjenoppretting mislyktes. Eksisterende data ble ikke erstattet.";

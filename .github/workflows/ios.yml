@@ -17,6 +17,7 @@ jobs:
           xcodebuild -version | grep -Eq '^Xcode 26([.]|$)'
           command -v xcodegen || brew install xcodegen
           python3 scripts/check_resources.py
+          python3 tools/check-quick-guide.py
           xcodegen generate
       - name: Native iPhone simulator tests
         run: |

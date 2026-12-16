@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Rýchly sprievodca";
+"guide_scan_title" = "Skenovanie bločku";
+"guide_scan_body" = "V časti Nákupy odfoťte bloček alebo vyberte snímku. Pred uložením overte dátum, menu, celkovú sumu a položky. Ak chcete zaznamenať výdavok, zapnite Pridať do výdavkov.";
+"guide_documents_title" = "Dokumenty";
+"guide_documents_body" = "Importujte PDF alebo fotky zo Súborov či Fotiek. Dokument otvorte na prezeranie a priblíženie. Zdieľanie odošle kópiu inej aplikácii; zmazanie originálu kópiu neodvolá.";
+"guide_backups_title" = "Záloha a zamknutie";
+"guide_backups_body" = "Uložte zašifrovanú zálohu iOS do Súborov alebo do iCloud Drive. Uchovajte heslo. Obnovenie nahradí údaje vybranej domácnosti; zálohy Androidu tu neotvoríte. Zamknutie používa Face ID, Touch ID alebo kód zariadenia.";
+"guide_notifications_title" = "Hlásenia";
+"guide_notifications_body" = "Povoľte hlásenia MyNest v nastaveniach iOS. Doručenie na Apple Watch závisí od spárovania a nastavení; samostatná aplikácia pre hodinky nie je. Pri liekoch sa nespoliehajte iba na pripomienky.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Otvorte prvú kartu v časti Predplatné. Ak sú ponuky dostupné, cenu a podmienky dodáva App Store; nákupy môžete spravovať alebo obnoviť. Predplatné pre Android neodomkne iOS Premium.";

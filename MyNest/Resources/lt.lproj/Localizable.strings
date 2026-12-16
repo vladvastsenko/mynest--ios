@@ -53,9 +53,8 @@
 "units" = "Vienetai";
 "upcoming" = "Artimiausi įvykiai";
 "households" = "Namų ūkiai";
-"addHousehold" = "Namų ūkiai";
+"addHousehold" = "Pridėti namų ūkį";
 "delete" = "Ištrinti";
 "free_needs_internet" = "Nemokamai versijai reikia interneto.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Ištrinti šį įrašą?";
 "error.restoreDestinationChanged" = "Atkūrimas nepavyko. Esami duomenys nepakeisti.";

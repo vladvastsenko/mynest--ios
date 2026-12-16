@@ -53,9 +53,8 @@
 "units" = "Jedinice";
 "upcoming" = "Nadolazeći događaji";
 "households" = "Kućanstva";
-"addHousehold" = "Kućanstva";
+"addHousehold" = "Dodaj kućanstvo";
 "delete" = "Izbriši";
 "free_needs_internet" = "Besplatna verzija zahtijeva internet.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Izbrisati ovaj zapis?";
 "error.restoreDestinationChanged" = "Vraćanje nije uspjelo. Postojeći podaci nisu zamijenjeni.";

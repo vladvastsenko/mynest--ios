@@ -53,9 +53,8 @@
 "units" = "Eenheden";
 "upcoming" = "Komende gebeurtenissen";
 "households" = "Huishoudens";
-"addHousehold" = "Huishoudens";
+"addHousehold" = "Huishouden toevoegen";
 "delete" = "Verwijderen";
 "free_needs_internet" = "De gratis versie vereist internet.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Dit item verwijderen?";
 "error.restoreDestinationChanged" = "Herstel mislukt. Bestaande gegevens zijn niet vervangen.";

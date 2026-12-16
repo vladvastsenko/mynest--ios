@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Snel aan de slag";
+"guide_scan_title" = "Bon scannen";
+"guide_scan_body" = "Maak bij Boodschappen een foto van de bon of kies een afbeelding. Controleer datum, valuta, totaal en regels voor je opslaat. Zet Toevoegen aan uitgaven aan om het bedrag te boeken.";
+"guide_documents_title" = "Documenten";
+"guide_documents_body" = "Importeer pdf’s of foto’s uit Bestanden of Foto’s. Open een document om het te bekijken en in te zoomen. Delen stuurt een kopie naar een andere app; verwijderen trekt de kopie niet in.";
+"guide_backups_title" = "Reservekopie en vergrendeling";
+"guide_backups_body" = "Bewaar een versleutelde iOS-kopie in Bestanden of iCloud Drive. Bewaar het wachtwoord. Herstellen vervangt de gegevens van het gekozen huishouden; Android-kopieën openen hier niet. Het slot gebruikt Face ID, Touch ID of je toegangscode.";
+"guide_notifications_title" = "Meldingen";
+"guide_notifications_body" = "Sta MyNest-meldingen toe in Instellingen van iOS. Meldingen op Apple Watch hangen af van koppeling en instellingen; er is geen aparte horloge-app. Vertrouw niet uitsluitend op medicijnherinneringen.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Open de eerste kaart bij Abonnementen. Als er aanbiedingen zijn, komen prijs en voorwaarden uit de App Store; aankopen kun je beheren of herstellen. Een Android-abonnement geeft geen toegang tot iOS Premium.";

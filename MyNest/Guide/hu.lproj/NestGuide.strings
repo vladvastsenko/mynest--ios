@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Gyors útmutató";
+"guide_scan_title" = "Nyugta beolvasása";
+"guide_scan_body" = "A Vásárlások résznél fényképezze le a nyugtát, vagy válasszon fotót. Mentés előtt ellenőrizze a dátumot, pénznemet, végösszeget és tételeket. A költség rögzítéséhez kapcsolja be a Hozzáadás a kiadásokhoz lehetőséget.";
+"guide_documents_title" = "Dokumentumok";
+"guide_documents_body" = "Importáljon PDF-et vagy fényképet a Fájlokból vagy a Fotókból. Nyissa meg a dokumentumot a megtekintéshez és nagyításhoz. A megosztás másolatot küld másik appnak; az eredeti törlése nem vonja vissza a másolatot.";
+"guide_backups_title" = "Biztonsági mentés és zárolás";
+"guide_backups_body" = "Mentse a titkosított iOS-mentést a Fájlokba vagy az iCloud Drive-ra. Őrizze meg a jelszót. A visszaállítás lecseréli a kiválasztott háztartás adatait; az Android-mentések itt nem nyithatók meg. A zárolás Face ID-t, Touch ID-t vagy eszközjelszót használ.";
+"guide_notifications_title" = "Értesítések";
+"guide_notifications_body" = "Engedélyezze a MyNest értesítéseit az iOS-beállításokban. Az Apple Watch kézbesítése a párosítástól és beállításoktól függ; nincs külön óraapp. Gyógyszereknél ne hagyatkozzon csak az emlékeztetőkre.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Nyissa meg az Előfizetések első kártyáját. Ha van ajánlat, az ár és feltételek az App Store-ból érkeznek; a vásárlások kezelhetők vagy visszaállíthatók. Az Android-előfizetés nem nyitja meg az iOS Premiumot.";

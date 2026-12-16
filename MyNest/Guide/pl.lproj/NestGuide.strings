@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Skrócona instrukcja";
+"guide_scan_title" = "Skanowanie paragonu";
+"guide_scan_body" = "W Zakupach zrób zdjęcie paragonu lub wybierz obraz. Sprawdź datę, walutę, sumę i pozycje przed zapisem. Włącz Dodaj do wydatków, aby zapisać koszt.";
+"guide_documents_title" = "Dokumenty";
+"guide_documents_body" = "Importuj pliki PDF lub zdjęcia z aplikacji Pliki albo Zdjęcia. Otwórz dokument, aby go wyświetlić i powiększyć. Udostępnianie przekazuje kopię innej aplikacji; usunięcie oryginału nie cofa udostępnienia.";
+"guide_backups_title" = "Kopia zapasowa i blokada";
+"guide_backups_body" = "Zapisz zaszyfrowaną kopię iOS w Plikach lub iCloud Drive. Zachowaj hasło. Przywracanie zastępuje dane wybranego gospodarstwa; kopii z Androida nie można tu otworzyć. Blokada używa Face ID, Touch ID lub kodu urządzenia.";
+"guide_notifications_title" = "Powiadomienia";
+"guide_notifications_body" = "Zezwól na powiadomienia MyNest w ustawieniach iOS. Dostarczanie na Apple Watch zależy od sparowania i ustawień; nie ma osobnej aplikacji na zegarek. Nie polegaj wyłącznie na przypomnieniach o lekach.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Otwórz pierwszą kartę w Subskrypcjach. Gdy oferty są dostępne, ceny i warunki pochodzą z App Store; możesz zarządzać zakupami lub je przywrócić. Subskrypcja Androida nie odblokowuje Premium na iOS.";

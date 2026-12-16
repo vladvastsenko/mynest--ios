@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Īsā pamācība";
+"guide_scan_title" = "Čeka skenēšana";
+"guide_scan_body" = "Pirkumu sadaļā nofotografējiet čeku vai izvēlieties attēlu. Pirms saglabāšanas pārbaudiet datumu, valūtu, kopsummu un rindas. Izdevumu uzskaitei ieslēdziet Pievienot izdevumiem.";
+"guide_documents_title" = "Dokumenti";
+"guide_documents_body" = "Importējiet PDF vai fotoattēlus no lietotnes Faili vai Fotoattēli. Atveriet dokumentu, lai to skatītu un tuvinātu. Kopīgošana nosūta kopiju citai lietotnei; oriģināla dzēšana kopiju neatsauc.";
+"guide_backups_title" = "Dublējums un bloķēšana";
+"guide_backups_body" = "Saglabājiet šifrētu iOS kopiju lietotnē Faili vai iCloud Drive. Saglabājiet paroli. Atjaunošana aizstāj izvēlētās mājsaimniecības datus; Android kopijas šeit nevar atvērt. Bloķēšanai izmanto Face ID, Touch ID vai ierīces piekļuves kodu.";
+"guide_notifications_title" = "Paziņojumi";
+"guide_notifications_body" = "Atļaujiet MyNest paziņojumus iOS iestatījumos. Piegāde Apple Watch ir atkarīga no savienošanas pārī un iestatījumiem; atsevišķas pulksteņa lietotnes nav. Nepaļaujieties vienīgi uz zāļu atgādinājumiem.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Atveriet pirmo kartīti sadaļā Abonementi. Kad piedāvājumi ir pieejami, cena un noteikumi ir no App Store; pirkumus var pārvaldīt vai atjaunot. Android abonements neatbloķē iOS Premium.";

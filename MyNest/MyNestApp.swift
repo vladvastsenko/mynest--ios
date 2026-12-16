@@ -15,6 +15,7 @@ private final class NestDataLaunch: ObservableObject {
     @Published private(set) var failed = false
     func open() {
         guard store == nil else { return }
+        NestDocumentIO.sweepAgedShareLeases()
         do { store = try NestStore(); failed = false }
         catch { failed = true }
     }
@@ -83,7 +84,9 @@ private struct NestRoot: View {
         } else if greetingVisible {
             NestWelcome(firstUse: false) {}
                 .task {
-                    guard !ProcessInfo.processInfo.arguments.contains("--skip-greeting") else { greetingVisible = false; return }
+                    #if DEBUG
+                    if ProcessInfo.processInfo.arguments.contains("--skip-greeting") { greetingVisible = false; return }
+                    #endif
                     try? await Task.sleep(for: .seconds(2))
                     if !Task.isCancelled { greetingVisible = false }
                 }

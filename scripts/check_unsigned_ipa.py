@@ -18,6 +18,6 @@ with zipfile.ZipFile(sys.argv[1]) as ipa:
     assert set(info["UIDeviceFamily"]) == {1, 2}
     assert info["NSCameraUsageDescription"] and info["NSFaceIDUsageDescription"]
     for locale in "en fi ru et sv nb da it fr es de pl lt lv nl pt cs sk hu ro bg hr sl el uk".split():
-        for table in ("Localizable", "InfoPlist", "Finance", "Household", "NestAgenda", "NestCapture", "NestSecurity"):
+        for table in ("Localizable", "InfoPlist", "Finance", "Household", "NestAgenda", "NestCapture", "NestSecurity", "NestGuide"):
             assert root + locale + ".lproj/" + table + ".strings" in keys, (locale, table)
 print("Unsigned IPA: native app, iOS 17+, iPhone/iPad, all 25 languages and privacy manifest")

@@ -53,9 +53,8 @@
 "units" = "Enheter";
 "upcoming" = "Kommande händelser";
 "households" = "Hushåll";
-"addHousehold" = "Hushåll";
+"addHousehold" = "Lägg till hushåll";
 "delete" = "Ta bort";
 "free_needs_internet" = "Gratisversionen kräver internet.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Ta bort posten?";
 "error.restoreDestinationChanged" = "Återställning misslyckades. Befintliga data ersattes inte.";

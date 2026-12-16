@@ -53,9 +53,8 @@
 "units" = "Единици";
 "upcoming" = "Предстоящи събития";
 "households" = "Домакинства";
-"addHousehold" = "Домакинства";
+"addHousehold" = "Добавяне на домакинство";
 "delete" = "Изтрий";
 "free_needs_internet" = "Безплатната версия изисква интернет.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Да се изтрие ли записът?";
 "error.restoreDestinationChanged" = "Неуспешно възстановяване. Съществуващите данни не са заменени.";

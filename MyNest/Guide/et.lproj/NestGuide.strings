@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Kiirjuhend";
+"guide_scan_title" = "Kviitungi skannimine";
+"guide_scan_body" = "Pildista ostude vaates kviitungit või vali foto. Kontrolli kuupäeva, valuutat, summat ja ridu enne salvestamist. Kulu kirjendamiseks lülita sisse „Lisa kuludesse“.";
+"guide_documents_title" = "Dokumendid";
+"guide_documents_body" = "Impordi PDF või foto Failidest või Fotodest. Ava dokument vaatamiseks ja suurendamiseks. Jagamine saadab teise rakendusse koopia; originaali kustutamine ei võta koopiat tagasi.";
+"guide_backups_title" = "Varukoopia ja lukk";
+"guide_backups_body" = "Salvesta krüptitud iOS-i varukoopia Failidesse või iCloud Drive’i. Hoia parool alles. Taastamine asendab valitud majapidamise andmed; Androidi varukoopiad siin ei avane. Rakenduse lukk kasutab Face ID-d, Touch ID-d või seadme pääsukoodi.";
+"guide_notifications_title" = "Teavitused";
+"guide_notifications_body" = "Luba MyNesti teavitused iOS-i seadetes. Apple Watchi teavitused sõltuvad sidumisest ja süsteemiseadetest; eraldi kellarakendust ei ole. Ravimite puhul ära jää lootma ainult meeldetuletustele.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Ava tellimuste vaate esimene kaart. Kui App Store’i pakkumised on saadaval, annab hinna ja tingimused Apple; samalt kaardilt saad oste hallata või taastada. Androidi tellimus ei anna iOS-i Premiumit.";

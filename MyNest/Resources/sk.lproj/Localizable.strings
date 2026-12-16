@@ -53,9 +53,8 @@
 "units" = "Jednotky";
 "upcoming" = "Nadchádzajúce udalosti";
 "households" = "Domácnosti";
-"addHousehold" = "Domácnosti";
+"addHousehold" = "Pridať domácnosť";
 "delete" = "Vymazať";
 "free_needs_internet" = "Bezplatná verzia vyžaduje internet.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Vymazať tento záznam?";
 "error.restoreDestinationChanged" = "Obnovenie zlyhalo. Existujúce údaje neboli nahradené.";

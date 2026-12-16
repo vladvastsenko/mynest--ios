@@ -1,0 +1,12 @@
+// MyNest quick guide, bundled for offline reading.
+"guide_title" = "Kratki vodič";
+"guide_scan_title" = "Skeniranje računa";
+"guide_scan_body" = "U Kupnji fotografirajte račun ili odaberite sliku. Prije spremanja provjerite datum, valutu, zbroj i stavke. Uključite Dodaj u troškove za knjiženje iznosa.";
+"guide_documents_title" = "Dokumenti";
+"guide_documents_body" = "Uvezite PDF ili fotografije iz Datoteka ili Foto aplikacije. Otvorite dokument za pregled i povećanje. Dijeljenje šalje kopiju drugoj aplikaciji; brisanje izvornika ne povlači kopiju.";
+"guide_backups_title" = "Sigurnosna kopija i zaključavanje";
+"guide_backups_body" = "Spremite šifriranu kopiju za iOS u Datoteke ili na iCloud Drive. Sačuvajte lozinku. Obnova zamjenjuje podatke odabranog kućanstva; Android kopije ne mogu se otvoriti ovdje. Zaključavanje koristi Face ID, Touch ID ili šifru uređaja.";
+"guide_notifications_title" = "Obavijesti";
+"guide_notifications_body" = "Dopustite MyNest obavijesti u postavkama iOS-a. Dostava na Apple Watch ovisi o uparivanju i postavkama; nema zasebne aplikacije za sat. Ne oslanjajte se samo na podsjetnike za lijekove.";
+"guide_premium_title" = "MyNest Premium";
+"guide_premium_body" = "Otvorite prvu karticu u Pretplatama. Ako su ponude dostupne, cijene i uvjeti dolaze iz App Storea; možete upravljati kupnjama ili ih obnoviti. Pretplata za Android ne otključava iOS Premium.";

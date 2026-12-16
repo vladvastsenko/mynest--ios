@@ -53,9 +53,8 @@
 "units" = "Unités";
 "upcoming" = "Événements à venir";
 "households" = "Foyers";
-"addHousehold" = "Foyers";
+"addHousehold" = "Ajouter un foyer";
 "delete" = "Supprimer";
 "free_needs_internet" = "La version gratuite nécessite Internet.";
-"reminderPermission" = "Notifications";
 "deleteHouseholdConfirm" = "Supprimer cet élément ?";
 "error.restoreDestinationChanged" = "Échec de la restauration. Les données existantes n’ont pas été remplacées.";

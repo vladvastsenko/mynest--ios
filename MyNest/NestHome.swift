@@ -107,63 +107,20 @@ struct NestSettingsView: View {
     @State private var remindersFailed = false
 
     var body: some View {
+        fatalAlerts(profileAlerts(settingsForm))
+    }
+
+    private var settingsForm: some View {
         Form {
-            Section("settings") {
-                TextField("name", text: $name)
-                    .textContentType(.givenName)
-                    .onChange(of: name) { _, value in save { $0.userName = value } }
-                Picker("language", selection: setting(\.language, fallback: NestText.suggested)) {
-                    ForEach(NestText.languages, id: \.self) { Text(NestText.label($0)).tag($0) }
-                }
-                Picker("theme", selection: setting(\.theme)) {
-                    ForEach(["system", "light", "dark"], id: \.self) {
-                        Text(NestText.value($0, locale: locale)).tag($0)
-                    }
-                }
-                Picker("currency", selection: setting(\.currency)) {
-                    ForEach(NSLocale.isoCurrencyCodes, id: \.self) { Text($0).tag($0) }
-                }
-                Picker("country", selection: setting(\.country)) {
-                    ForEach(Locale.Region.isoRegions.map(\.identifier).filter { $0.count == 2 }.sorted(), id: \.self) {
-                        Text(locale.localizedString(forRegionCode: $0) ?? $0).tag($0)
-                    }
-                }
-                Picker("units", selection: setting(\.units)) {
-                    ForEach(["metric", "imperial"], id: \.self) { Text(NestText.value($0, locale: locale)).tag($0) }
-                }
-            }
-            Section("dashboard_settings") {
-                ForEach(store.settings.dashboard.filter { $0 != .calendar }) { module in
-                    HStack {
-                        Toggle(NestText.value(module.key, locale: locale), isOn: Binding(
-                            get: { !store.settings.hidden.contains(module) },
-                            set: { shown in save { if shown { $0.hidden.remove(module) } else { $0.hidden.insert(module) } } }
-                        ))
-                        orderButton(module, amount: -1, icon: "chevron.up", label: "move_up")
-                        orderButton(module, amount: 1, icon: "chevron.down", label: "move_down")
-                    }
-                }
-                Button("reset_layout") { save { $0.dashboard = NestModule.homeOrder; $0.hidden = [] } }
-            }
+            appearance
+            dashboard
             profiles
             NestSecuritySettingsView()
             NestBackupSettingsView(export: store.backupData, prepareRestore: store.prepareBackupRestore,
                                    validate: store.validateBackup,
                                    canExport: commerce.isPremium, canRestore: commerce.canWork)
-            Section {
-                Button("reminderPermission") {
-                    Task {
-                        do {
-                            if try await NestReminderScheduler.shared.requestAuthorization() {
-                                await NestReminderScheduler.shared.reconcile(
-                                    NestReminder.build(from: store.reminderRecords),
-                                    message: NestText.value("calendar_reminder", locale: locale, table: "NestAgenda")
-                                )
-                            } else { remindersFailed = true }
-                        } catch { remindersFailed = true }
-                    }
-                }
-            }
+            notifications
+            help
             Section("local_only") {
                 Button("eraseAll", role: .destructive) { eraseOpen = true }
             }
@@ -171,7 +128,77 @@ struct NestSettingsView: View {
         .navigationTitle("settings")
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("done") { dismiss() } } }
         .onAppear { name = store.settings.userName }
-        .alert("name", isPresented: $householdEditor) {
+    }
+
+    private var appearance: some View {
+        Section("settings") {
+            TextField("name", text: $name)
+                .textContentType(.givenName)
+                .onChange(of: name) { _, value in save { $0.userName = value } }
+            Picker("language", selection: setting(\.language, fallback: NestText.suggested)) {
+                ForEach(NestText.languages, id: \.self) { Text(NestText.label($0)).tag($0) }
+            }
+            Picker("theme", selection: setting(\.theme)) {
+                ForEach(["system", "light", "dark"], id: \.self) {
+                    Text(NestText.value($0, locale: locale)).tag($0)
+                }
+            }
+            Picker("currency", selection: setting(\.currency)) {
+                ForEach(NSLocale.isoCurrencyCodes, id: \.self) { Text($0).tag($0) }
+            }
+            countryPicker
+            Picker("units", selection: setting(\.units)) {
+                ForEach(["metric", "imperial"], id: \.self) { Text(NestText.value($0, locale: locale)).tag($0) }
+            }
+        }
+    }
+
+    private var countryPicker: some View {
+        let binding = setting(\.country)
+        let codes: [String] = Locale.Region.isoRegions.map { $0.identifier }.filter { $0.count == 2 }.sorted()
+        return Picker("country", selection: binding) {
+            ForEach(codes, id: \.self) { code in
+                Text(locale.localizedString(forRegionCode: code) ?? code).tag(code)
+            }
+        }
+    }
+
+    private var dashboard: some View {
+        Section("dashboard_settings") {
+            ForEach(store.settings.dashboard.filter { $0 != .calendar }) { module in
+                HStack {
+                    Toggle(NestText.value(module.key, locale: locale), isOn: Binding(
+                        get: { !store.settings.hidden.contains(module) },
+                        set: { shown in save { if shown { $0.hidden.remove(module) } else { $0.hidden.insert(module) } } }
+                    ))
+                    orderButton(module, amount: -1, icon: "chevron.up", label: "move_up")
+                    orderButton(module, amount: 1, icon: "chevron.down", label: "move_down")
+                }
+            }
+            Button("reset_layout") { save { $0.dashboard = NestModule.homeOrder; $0.hidden = [] } }
+        }
+    }
+
+    private var notifications: some View {
+        Section {
+            Button(NestText.value("agenda_enable_notifications", locale: locale, table: "NestAgenda")) {
+                Task {
+                    do {
+                        if try await NestReminderScheduler.shared.requestAuthorization() {
+                            await NestReminderScheduler.shared.reconcile(
+                                NestReminder.build(from: store.reminderRecords),
+                                message: NestText.value("calendar_reminder", locale: locale, table: "NestAgenda")
+                            )
+                        } else { remindersFailed = true }
+                    } catch { remindersFailed = true }
+                }
+            }
+        }
+    }
+
+    private func profileAlerts<V: View>(_ view: V) -> some View {
+        view
+        .alert("addHousehold", isPresented: $householdEditor) {
             TextField("name", text: $householdName)
             Button("save") {
                 do {
@@ -192,7 +219,12 @@ struct NestSettingsView: View {
             }
             Button("cancel", role: .cancel) { householdDelete = nil }
         }
-        .alert("save_failed", isPresented: $remindersFailed) { Button("cancel", role: .cancel) {} }
+    }
+
+    private func fatalAlerts<V: View>(_ view: V) -> some View {
+        view
+        .alert(NestText.value("agenda_notifications_disabled", locale: locale, table: "NestAgenda"),
+               isPresented: $remindersFailed) { Button("cancel", role: .cancel) {} }
         .alert("save_failed", isPresented: $failed) { Button("cancel", role: .cancel) {} }
         .confirmationDialog("eraseAllConfirm", isPresented: $eraseOpen, titleVisibility: .visible) {
             Button("eraseAll", role: .destructive) {
@@ -200,6 +232,10 @@ struct NestSettingsView: View {
             }
             Button("cancel", role: .cancel) {}
         }
+    }
+
+    private var help: some View {
+        NavigationLink(NestGuideText.title(locale)) { NestQuickGuide() }
     }
 
     private var profiles: some View {
