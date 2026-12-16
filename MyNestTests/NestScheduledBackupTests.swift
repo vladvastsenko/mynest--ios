@@ -16,6 +16,24 @@ final class NestScheduledBackupTests: XCTestCase {
         XCTAssertEqual(config.publicState.householdID, config.householdID)
     }
 
+    @MainActor func testNamedExportNeverReadsOrSwitchesTheActiveHousehold() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = try NestStore(folder: folder)
+        let first = store.activeHouseholdID
+        try store.upsert(NestRecord(module: .shopping, title: "Only first fixture"))
+        let second = NestHousehold(name: "Other fixture")
+        try store.saveHousehold(second)
+        try store.selectHousehold(second.id)
+        try store.upsert(NestRecord(module: .shopping, title: "Only second fixture"))
+        let archive = try store.backupData(householdID: first)
+        try store.validateBackup(archive)
+        XCTAssertTrue(String(decoding: archive, as: UTF8.self).contains("Only first fixture"))
+        XCTAssertFalse(String(decoding: archive, as: UTF8.self).contains("Only second fixture"))
+        XCTAssertEqual(store.activeHouseholdID, second.id)
+        XCTAssertEqual(store.records(in: .shopping).map(\.title), ["Only second fixture"])
+    }
+
     func testAuthenticatedReadBackNeverOverwritesAndFailedOutputIsRemoved() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
