@@ -344,6 +344,9 @@ struct FinanceModuleView: View {
                         Text(subtitle(row)).font(.footnote).foregroundStyle(.secondary)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }.buttonStyle(.plain)
+                .accessibilityLabel(Text(row.title))
+                .accessibilityValue(Text(subtitle(row)))
+                .accessibilityIdentifier("finance-entry-" + (row.fields["sourceID"] ?? row.id.uuidString))
                 if module == .shopping && row.fields[Field.favorite] == "true" {
                     Image(systemName: "heart.fill").accessibilityLabel(tr("favorite"))
                 }

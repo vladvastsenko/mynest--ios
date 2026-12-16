@@ -19,22 +19,33 @@ final class HouseholdUITests: XCTestCase {
         name.tap()
         name.typeText(String(fixture))
         app.buttons["household-save"].tap()
-        let row = app.staticTexts[String(fixture)]
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
-        // Reopening the app demonstrates the record was persisted, not just displayed in a draft.
+        XCTAssertTrue(name.waitForNonExistence(timeout: 8), "Save should dismiss the item editor")
+        XCTAssertFalse(app.alerts.firstMatch.exists, "Saving a valid item should not show a validation alert")
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@",
+                                                   "household-record-", String(fixture))).firstMatch
+        guard row.waitForExistence(timeout: 8) else { XCTFail("Saved household item button was not found"); return }
+        let stableID = row.identifier
         app.terminate()
         app.launch()
         XCTAssertTrue(belongings.waitForExistence(timeout: 10))
         belongings.tap()
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
-        row.tap()
+        let persisted = app.buttons[stableID]
+        guard persisted.waitForExistence(timeout: 8) else { XCTFail("Saved row did not survive relaunch"); return }
+        XCTAssertEqual(persisted.label, String(fixture))
+        persisted.tap()
         let edit = app.buttons["household-edit"]
         XCTAssertTrue(edit.waitForExistence(timeout: 5))
         edit.tap()
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
         XCTAssertEqual(name.value as? String, String(fixture))
         name.coordinate(withNormalizedOffset: CGVector(dx: 0.96, dy: 0.5)).tap()
         name.typeText("X")
         app.buttons["household-save"].tap()
-        XCTAssertTrue(app.navigationBars[String(fixture) + "X"].waitForExistence(timeout: 5))
+        let updated = String(fixture) + "X"
+        let heading = app.navigationBars[updated].firstMatch
+        let headingText = app.navigationBars.staticTexts[updated].firstMatch
+        let changed = NSPredicate { _, _ in heading.exists || headingText.exists }
+        let expectation = XCTNSPredicateExpectation(predicate: changed, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 8), .completed, "Detail should display the saved rename")
     }
 }

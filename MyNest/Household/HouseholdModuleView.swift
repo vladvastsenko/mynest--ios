@@ -68,6 +68,7 @@ struct HouseholdModuleView: View {
                     Button(role: .destructive) { deleting = row } label: { Label(t("Delete"), systemImage: "trash") }
                     Button { draft = HouseholdDraft(record: row) } label: { Label(t("Edit"), systemImage: "pencil") }
                 }
+                .accessibilityLabel(Text(row.title))
                 .accessibilityIdentifier("household-record-" + row.id.uuidString)
             }
         }
