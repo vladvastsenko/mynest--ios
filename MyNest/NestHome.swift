@@ -119,6 +119,7 @@ struct NestSettingsView: View {
             NestBackupSettingsView(export: store.backupData, prepareRestore: store.prepareBackupRestore,
                                    validate: store.validateBackup,
                                    canExport: commerce.isPremium, canRestore: commerce.canWork)
+            NestScheduledBackupSettingsView()
             notifications
             help
             Section("local_only") {

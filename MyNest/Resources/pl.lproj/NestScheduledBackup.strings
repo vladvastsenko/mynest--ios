@@ -1,0 +1,8 @@
+"auto_backup_title" = "Zaplanowane szyfrowane kopie";
+"auto_backup_last" = "Ostatnia udana kopia";
+"auto_backup_now" = "Utwórz kopię teraz";
+"auto_backup_stop" = "Zatrzymaj zaplanowane kopie";
+"auto_backup_folder" = "Wybierz folder i harmonogram";
+"auto_daily" = "Codziennie";
+"auto_weekly" = "Co tydzień";
+"auto_foreground" = "Zaległe kopie powstają po otwarciu MyNest. Wymagany jest zweryfikowany Premium. Poprzednie pliki pozostają.";

@@ -238,11 +238,15 @@ final class NestStore: ObservableObject {
         if FileManager.default.fileExists(atPath: candidate.path) { try FileManager.default.removeItem(at: candidate) }
     }
 
-    func backupData() throws -> Data {
-        // A portable backup contains one household. Never disclose other household records implicitly.
+    func backupData() throws -> Data { try backupData(householdID: activeHouseholdID) }
+
+    func backupData(householdID: UUID) throws -> Data {
+        // A portable backup contains the explicitly selected household and never changes the active one.
+        guard let target = households.first(where: { $0.id == householdID }) else { throw NestDataError.invalidRecord }
         var activeState = state
-        activeState.households = households.filter { $0.id == activeHouseholdID }
-        activeState.byHousehold = [activeHouseholdID: records]
+        activeState.activeID = target.id
+        activeState.households = [target]
+        activeState.byHousehold = [target.id: state.byHousehold[target.id] ?? []]
         let index = attachmentIndex(activeState)
         let total = index.values.reduce(Int64.zero) { $0 + $1.byteCount }
         guard total <= Self.maxBackupBytes else { throw NestDataError.limitExceeded }
@@ -332,6 +336,7 @@ final class NestStore: ObservableObject {
             do { try operation() } catch { if firstFailure == nil { firstFailure = error } }
         }
         attempt { try NestLocalStoreCipher.eraseKey(account: previousKey) }
+        attempt { try NestKeychain.remove(account: NestScheduledBackup.credential) }
         UserDefaults.standard.removeObject(forKey: NestSecurity.lockPreference)
         prune(previous)
         attempt {

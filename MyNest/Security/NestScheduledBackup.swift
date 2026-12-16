@@ -1,0 +1,234 @@
+import Combine
+import CryptoKit
+import Darwin
+import Foundation
+
+struct NestScheduledBackupConfiguration: Codable, Equatable, Sendable {
+    enum Cadence: Int, CaseIterable, Codable, Sendable { case daily = 1, weekly = 7 }
+    let generation: UUID
+    let householdID: UUID
+    let cadence: Cadence
+    let bookmark: Data
+    let password: String
+    let configuredAt: Date
+    var lastSuccess: Date?
+    var nextDue: Date {
+        let start = lastSuccess ?? configuredAt
+        return Calendar.current.date(byAdding: .day, value: cadence.rawValue, to: start)
+            ?? start.addingTimeInterval(Double(cadence.rawValue) * 86_400)
+    }
+
+    var publicState: NestScheduledBackupInfo {
+        .init(householdID: householdID, cadence: cadence, lastSuccess: lastSuccess, nextDue: nextDue)
+    }
+}
+
+struct NestScheduledBackupInfo: Equatable {
+    let householdID: UUID
+    let cadence: NestScheduledBackupConfiguration.Cadence
+    let lastSuccess: Date?
+    let nextDue: Date
+}
+
+enum NestScheduledBackupError: Error, Equatable {
+    case premiumRequired, folderUnavailable, missingConfiguration, credentialInvalid
+    case incompatibleFile, fileCreateFailed, superseded
+}
+
+@MainActor
+final class NestScheduledBackup: ObservableObject {
+    static let credential = "scheduled-export-v1"
+    @Published private(set) var info: NestScheduledBackupInfo?
+    @Published private(set) var working = false
+    @Published private(set) var failed = false
+    private var revision = UUID()
+    private var operation: Task<Void, Never>?
+
+    init() { reload() }
+
+    func reload() {
+        do { info = try read()?.publicState }
+        catch { failed = true }
+    }
+
+    func configure(folder: URL, householdID: UUID, cadence: NestScheduledBackupConfiguration.Cadence,
+                   password: String, hasVerifiedPremium: Bool) throws {
+        guard hasVerifiedPremium else { throw NestScheduledBackupError.premiumRequired }
+        guard password.count >= 4, password.utf8.count <= 1024 else { throw NestScheduledBackupError.credentialInvalid }
+        let scoped = folder.startAccessingSecurityScopedResource()
+        guard scoped else { throw NestScheduledBackupError.folderUnavailable }
+        defer { folder.stopAccessingSecurityScopedResource() }
+        guard try folder.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true else {
+            throw NestScheduledBackupError.folderUnavailable
+        }
+        let bookmark = try folder.bookmarkData(options: [.minimalBookmark], includingResourceValuesForKeys: nil, relativeTo: nil)
+        let config = NestScheduledBackupConfiguration(
+            generation: UUID(), householdID: householdID, cadence: cadence,
+            bookmark: bookmark, password: password, configuredAt: Date(), lastSuccess: nil
+        )
+        try write(config)
+        revision = UUID()
+        operation?.cancel()
+        failed = false
+        info = config.publicState
+    }
+
+    func disable() throws {
+        try NestKeychain.remove(account: Self.credential)
+        revision = UUID()
+        operation?.cancel()
+        info = nil
+        failed = false
+    }
+
+    func pause() { operation?.cancel() }
+
+    func run(force: Bool = false, now: Date = Date(), hasVerifiedPremium: @escaping @MainActor () -> Bool,
+             householdExists: @escaping @MainActor (UUID) -> Bool,
+             snapshot: @escaping @MainActor (UUID) throws -> Data) {
+        guard operation == nil, hasVerifiedPremium() else { return }
+        let config: NestScheduledBackupConfiguration
+        do {
+            guard let saved = try read(), force || saved.nextDue <= now else { return }
+            guard householdExists(saved.householdID) else { failed = true; return }
+            config = saved
+        } catch { failed = true; return }
+        let ticket = revision
+        working = true
+        failed = false
+        operation = Task { @MainActor [weak self] in
+            defer { self?.working = false; self?.operation = nil }
+            guard let self, self.revision == ticket, hasVerifiedPremium(), !Task.isCancelled else { return }
+            do {
+                let payload = try snapshot(config.householdID)
+                let sealed = try await Task.detached(priority: .utility) {
+                    try NestBackupCodec.seal(payload, password: config.password)
+                }.value
+                try Task.checkCancellation()
+                guard self.revision == ticket, hasVerifiedPremium(), householdExists(config.householdID),
+                      try self.read()?.generation == config.generation else { return }
+                let output = try await Task.detached(priority: .utility) {
+                    try NestScheduledBackupWriter.writeAndVerify(sealed, expectedPayload: payload, config: config)
+                }.value
+                // The user may disable this while a provider is processing the verified copy.
+                // Revoke only the file created by this run, not prior copies.
+                guard !Task.isCancelled, self.revision == ticket, hasVerifiedPremium(), householdExists(config.householdID),
+                      (try? self.read()?.generation) == config.generation else {
+                    do {
+                        try await Task.detached(priority: .utility) {
+                            try NestScheduledBackupWriter.retract(output, config: config)
+                        }.value
+                    } catch { self.failed = true }
+                    return
+                }
+                var updated = config
+                updated.lastSuccess = Date()
+                try self.write(updated)
+                self.info = updated.publicState
+            } catch is CancellationError {} catch {
+                if self.revision == ticket { self.failed = true }
+            }
+        }
+    }
+
+    private func read() throws -> NestScheduledBackupConfiguration? {
+        guard let value = try NestKeychain.secret(account: Self.credential) else { return nil }
+        return try JSONDecoder().decode(NestScheduledBackupConfiguration.self, from: value)
+    }
+
+    private func write(_ value: NestScheduledBackupConfiguration) throws {
+        try NestKeychain.save(JSONEncoder().encode(value), account: Self.credential)
+    }
+}
+
+enum NestScheduledBackupWriter {
+    struct Output: Sendable { let filename: String; let fingerprint: Data }
+
+    static func writeAndVerify(_ sealed: Data, expectedPayload: Data,
+                               config: NestScheduledBackupConfiguration) throws -> Output {
+        try withFolder(config) { folder in
+            // No names/address/household data in the visible path.
+            let filename = "MyNest-auto-\(Int(Date().timeIntervalSince1970))-\(UUID().uuidString.lowercased()).mynestios"
+            return try writeUnique(sealed, expectedPayload: expectedPayload, password: config.password,
+                                   folder: folder, filename: filename)
+        }
+    }
+
+    static func writeUnique(_ sealed: Data, expectedPayload: Data, password: String,
+                            folder: URL, filename: String) throws -> Output {
+        guard filename.hasPrefix("MyNest-auto-"), filename.hasSuffix(".mynestios"),
+              !filename.contains("/"), !filename.contains("\\") else { throw NestScheduledBackupError.fileCreateFailed }
+        let target = folder.appendingPathComponent(filename, isDirectory: false)
+        let fd = Darwin.open(target.path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, mode_t(S_IRUSR | S_IWUSR))
+        guard fd >= 0 else { throw NestScheduledBackupError.fileCreateFailed }
+        var committed = false
+        let writer = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        defer {
+            try? writer.close()
+            if !committed { try? FileManager.default.removeItem(at: target) }
+        }
+        try writer.write(contentsOf: sealed)
+        try writer.synchronize()
+        try writer.close()
+        let persisted = try readExactFile(target, count: sealed.count)
+        guard persisted == sealed,
+              try NestBackupCodec.open(persisted, password: password) == expectedPayload else {
+            throw NestScheduledBackupError.incompatibleFile
+        }
+        committed = true
+        return Output(filename: filename, fingerprint: digest(sealed))
+    }
+
+    static func retract(_ output: Output, config: NestScheduledBackupConfiguration) throws {
+        try withFolder(config) { folder in
+            let target = folder.appendingPathComponent(output.filename, isDirectory: false)
+            let values = try target.resourceValues(forKeys: [.fileSizeKey])
+            guard let count = values.fileSize, count <= NestBackupCodec.maxEnvelope,
+                  digest(try readExactFile(target, count: count)) == output.fingerprint else {
+                throw NestScheduledBackupError.superseded
+            }
+            try FileManager.default.removeItem(at: target)
+        }
+    }
+
+    private static func digest(_ data: Data) -> Data { Data(SHA256.hash(data: data)) }
+
+    private static func readExactFile(_ file: URL, count: Int) throws -> Data {
+        guard count >= 0, count <= NestBackupCodec.maxEnvelope else { throw NestBackupError.sizeLimit }
+        let fd = Darwin.open(file.path, O_RDONLY | O_NOFOLLOW)
+        guard fd >= 0 else { throw NestScheduledBackupError.folderUnavailable }
+        let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        defer { try? handle.close() }
+        var result = Data()
+        while let chunk = try handle.read(upToCount: min(1 << 20, count - result.count + 1)), !chunk.isEmpty {
+            guard chunk.count <= count - result.count else { throw NestBackupError.sizeLimit }
+            result.append(chunk)
+        }
+        guard result.count == count else { throw NestScheduledBackupError.incompatibleFile }
+        return result
+    }
+
+    private static func withFolder<T>(_ config: NestScheduledBackupConfiguration,
+                                      _ operation: (URL) throws -> T) throws -> T {
+        var stale = false
+        let folder = try URL(resolvingBookmarkData: config.bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
+        guard !stale, folder.startAccessingSecurityScopedResource() else { throw NestScheduledBackupError.folderUnavailable }
+        defer { folder.stopAccessingSecurityScopedResource() }
+        let coordinator = NSFileCoordinator()
+        var coordinationError: NSError?
+        var result: Result<T, Error>?
+        coordinator.coordinate(writingItemAt: folder, options: .forMerging, error: &coordinationError) { coordinated in
+            result = Result {
+                guard try coordinated.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true else {
+                    throw NestScheduledBackupError.folderUnavailable
+                }
+                return try operation(coordinated)
+            }
+        }
+        // Some providers report an error after the coordinated accessor actually
+        // succeeded. Preserve its result so an existing output can be retracted.
+        if let result { return try result.get() }
+        if let coordinationError { throw coordinationError }
+        throw NestScheduledBackupError.folderUnavailable
+    }
+}

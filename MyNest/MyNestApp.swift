@@ -4,8 +4,9 @@ import SwiftUI
 struct MyNestApp: App {
     @StateObject private var launch = NestDataLaunch()
     @StateObject private var commerce = NestCommerce()
+    @StateObject private var scheduledBackup = NestScheduledBackup()
     var body: some Scene {
-        WindowGroup { NestLaunchRoot().environmentObject(launch).environmentObject(commerce) }
+        WindowGroup { NestLaunchRoot().environmentObject(launch).environmentObject(commerce).environmentObject(scheduledBackup) }
     }
 }
 
@@ -49,6 +50,7 @@ private struct NestRoot: View {
     @State private var greetingVisible = true
     @Environment(\.scenePhase) private var scene
     @EnvironmentObject private var commerce: NestCommerce
+    @EnvironmentObject private var scheduledBackup: NestScheduledBackup
 
     var body: some View {
         let locale = Locale(identifier: (store.settings.language ?? NestText.suggested) + "_" + store.settings.country)
@@ -60,16 +62,28 @@ private struct NestRoot: View {
                 if ProcessInfo.processInfo.arguments.contains("--ui-test-bypass-work-gate") { commerce.debugPlan = .premium }
                 #endif
                 commerce.start()
+                if scene == .active { catchUpBackup() }
             }
             .task(id: store.reminderRecords) { await updateReminders(locale) }
             .onChange(of: store.settings.language) { _, _ in Task { await updateReminders(locale) } }
             .onChange(of: scene) { _, phase in
-                guard phase == .active else { return }
-                Task { await commerce.refresh(); await updateReminders(locale) }
+                guard phase == .active else { scheduledBackup.pause(); return }
+                Task { await commerce.refresh(); catchUpBackup(); await updateReminders(locale) }
+            }
+            .onChange(of: commerce.hasVerifiedPremium) { _, verified in
+                if verified && scene == .active { catchUpBackup() }
             }
             .tint(Color(red: 0.27, green: 0.44, blue: 0.35))
             .preferredColorScheme(store.settings.theme == "dark" ? .dark : (store.settings.theme == "light" ? .light : nil))
             .animation(.easeInOut(duration: 0.2), value: greetingVisible)
+    }
+
+    private func catchUpBackup() {
+        guard scene == .active else { return }
+        scheduledBackup.reload()
+        scheduledBackup.run(hasVerifiedPremium: { commerce.hasVerifiedPremium },
+                            householdExists: { id in store.households.contains { $0.id == id } },
+                            snapshot: { try store.backupData(householdID: $0) })
     }
 
     private func updateReminders(_ locale: Locale) async {

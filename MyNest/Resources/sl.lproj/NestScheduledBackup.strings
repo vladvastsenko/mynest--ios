@@ -1,0 +1,8 @@
+"auto_backup_title" = "Načrtovane šifrirane kopije";
+"auto_backup_last" = "Zadnja uspešna kopija";
+"auto_backup_now" = "Ustvari kopijo zdaj";
+"auto_backup_stop" = "Ustavi načrtovane kopije";
+"auto_backup_folder" = "Izberi mapo in urnik";
+"auto_daily" = "Dnevno";
+"auto_weekly" = "Tedensko";
+"auto_foreground" = "Zapadle kopije se ustvarijo ob odprtju MyNest. Potrebujete potrjeni Premium. Prejšnje datoteke se ohranijo.";
