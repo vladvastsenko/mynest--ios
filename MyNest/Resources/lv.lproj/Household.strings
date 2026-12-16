@@ -143,3 +143,10 @@
 "weekly" = "Katru nedēļu";
 "yearly" = "Katru gadu";
 "Records" = "Saistīt ierakstu";
+"Export inventory PDF" = "Eksportēt mantu PDF formātā";
+"Export transport PDF" = "Eksportēt failu PDF";
+"Added to shopping" = "Pirkumi";
+"Add shortage to shopping list" = "Pievienot trūkstošo daudzumu iepirkumu sarakstam";
+"Not enough history yet" = "Nepietiek vēstures. Apstipriniet pirkumus vai iestatiet minimumu.";
+"Estimated stock depletion" = "Krājumu izsīkuma prognoze";
+"Share PDF" = "Kopīgot PDF";

@@ -143,3 +143,10 @@
 "weekly" = "Varje vecka";
 "yearly" = "Årligen";
 "Records" = "Länka post";
+"Export inventory PDF" = "Exportera ägodelar till PDF";
+"Export transport PDF" = "Exportera fil PDF";
+"Added to shopping" = "Inköp";
+"Add shortage to shopping list" = "Lägg brist i inköpslistan";
+"Not enough history yet" = "Otillräcklig historik. Bekräfta köp eller ange minimilager.";
+"Estimated stock depletion" = "Beräknad lagerbrist";
+"Share PDF" = "Dela PDF";

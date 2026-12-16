@@ -143,3 +143,10 @@
 "weekly" = "Ugentligt";
 "yearly" = "Årligt";
 "Records" = "Tilknyt post";
+"Export inventory PDF" = "Eksportér ejendele til PDF";
+"Export transport PDF" = "Eksportér fil PDF";
+"Added to shopping" = "Indkøb";
+"Add shortage to shopping list" = "Føj mangel til indkøbslisten";
+"Not enough history yet" = "Ikke nok historik. Bekræft køb eller angiv minimumslager.";
+"Estimated stock depletion" = "Anslået lagertømning";
+"Share PDF" = "Del PDF";

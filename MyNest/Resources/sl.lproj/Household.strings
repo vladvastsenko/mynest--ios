@@ -143,3 +143,10 @@
 "weekly" = "Tedensko";
 "yearly" = "Letno";
 "Records" = "Poveži zapis";
+"Export inventory PDF" = "Izvozi premoženje v PDF";
+"Export transport PDF" = "Izvozi datoteko PDF";
+"Added to shopping" = "Nakupi";
+"Add shortage to shopping list" = "Dodaj manjkajočo količino na nakupovalni seznam";
+"Not enough history yet" = "Premalo zgodovine. Potrdite nakupe ali nastavite minimum zalog.";
+"Estimated stock depletion" = "Ocena izčrpanja zalog";
+"Share PDF" = "Deli PDF";

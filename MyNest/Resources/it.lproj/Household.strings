@@ -143,3 +143,10 @@
 "weekly" = "Ogni settimana";
 "yearly" = "Ogni anno";
 "Records" = "Collega voce";
+"Export inventory PDF" = "Esporta inventario in PDF";
+"Export transport PDF" = "Esporta file PDF";
+"Added to shopping" = "Acquisti";
+"Add shortage to shopping list" = "Aggiungi quantità mancante alla lista";
+"Not enough history yet" = "Storico insufficiente. Conferma acquisti o imposta scorte minime.";
+"Estimated stock depletion" = "Esaurimento scorte stimato";
+"Share PDF" = "Condividi PDF";

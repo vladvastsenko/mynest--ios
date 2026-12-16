@@ -143,3 +143,10 @@
 "weekly" = "Týdně";
 "yearly" = "Ročně";
 "Records" = "Propojit záznam";
+"Export inventory PDF" = "Exportovat majetek do PDF";
+"Export transport PDF" = "Exportovat soubor PDF";
+"Added to shopping" = "Nákupy";
+"Add shortage to shopping list" = "Přidat chybějící množství do nákupního seznamu";
+"Not enough history yet" = "Málo historie. Potvrďte nákupy nebo nastavte minimální zásoby.";
+"Estimated stock depletion" = "Odhad vyčerpání zásob";
+"Share PDF" = "Sdílet PDF";

@@ -143,3 +143,10 @@
 "weekly" = "Săptămânal";
 "yearly" = "Anual";
 "Records" = "Asociază înregistrarea";
+"Export inventory PDF" = "Exportă inventarul în PDF";
+"Export transport PDF" = "Exportă fișierul PDF";
+"Added to shopping" = "Cumpărături";
+"Add shortage to shopping list" = "Adaugă lipsa la lista de cumpărături";
+"Not enough history yet" = "Istoric insuficient. Confirmă cumpărături sau setează stocul minim.";
+"Estimated stock depletion" = "Epuizare estimată a stocului";
+"Share PDF" = "Distribuie PDF";

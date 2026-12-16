@@ -13,6 +13,7 @@ private struct HouseholdDraft: Identifiable {
 struct HouseholdModuleView: View {
     let module: NestModule
     @EnvironmentObject private var store: NestStore
+    @EnvironmentObject private var commerce: NestCommerce
     @Environment(\.locale) private var locale
     @State private var draft: HouseholdDraft?
     @State private var selected: UUID?
@@ -21,6 +22,8 @@ struct HouseholdModuleView: View {
     @State private var query = ""
     @State private var error: String?
     @State private var categories = false
+    @State private var upgrade = false
+    @State private var export: HouseholdPreview?
 
     private var records: [NestRecord] { store.records(in: module) }
     private var roots: [NestRecord] { records.filter { $0.householdKind == "record" } }
@@ -39,6 +42,21 @@ struct HouseholdModuleView: View {
             }
             if visible.isEmpty {
                 ContentUnavailableView(t("No records"), systemImage: "tray")
+            }
+            if module == .belongings, !roots.isEmpty {
+                Button { makeExport() } label: { Label(t("Export inventory PDF"), systemImage: "square.and.arrow.up") }
+            }
+            if module == .maintenance {
+                let rootIDs = Set(roots.map { $0.id.uuidString })
+                let history = records.filter { $0.householdKind == "careLog" && !rootIDs.contains($0.h("parentID")) }
+                if !history.isEmpty {
+                    Section(t("Completed work")) {
+                        ForEach(history) { row in
+                            Button { draft = HouseholdDraft(record: row) } label: { listRow(row) }.buttonStyle(.plain)
+                                .swipeActions { Button(role: .destructive) { deleting = row } label: { Label(t("Delete"), systemImage: "trash") } }
+                        }
+                    }
+                }
             }
             ForEach(visible) { row in
                 Button {
@@ -69,11 +87,13 @@ struct HouseholdModuleView: View {
         }
         .sheet(item: $draft) { item in HouseholdRecordForm(draft: item) }
         .sheet(isPresented: $categories) { HouseholdCategoriesView() }
+        .sheet(isPresented: $upgrade) { NestCommercePlans() }
+        .sheet(item: $export) { HouseholdExportSheet(url: $0.url) }
         .navigationDestination(item: $selected) { id in HouseholdDetail(module: module, id: id) }
         .confirmationDialog(t("Delete this record?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible, presenting: deleting) { row in
             Button(t("Delete"), role: .destructive) { remove(row) }
-        } message: { _ in Text(t("This also removes its linked history.")) }
+        } message: { row in if row.module != .maintenance && row.householdKind == "record" { Text(t("This also removes its linked history.")) } }
         .alert(t("Could not save"), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button(t("OK")) { error = nil }
         } message: { Text(error ?? "") }
@@ -102,6 +122,14 @@ struct HouseholdModuleView: View {
         }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
     }
 
+    private func makeExport() {
+        guard commerce.isPremium else { upgrade = true; return }
+        do {
+            export = HouseholdPreview(url: try HouseholdPDF.make(title: t("Export inventory PDF"), records: roots, associated: records,
+                documents: store.records(in: .documents), attachmentURL: store.url(for:), locale: locale))
+        } catch { self.error = t("The change could not be saved.") }
+    }
+
     private func remove(_ row: NestRecord) {
         let linked = HouseholdRules.children(of: row, records).filter { row.module != .maintenance || $0.householdKind != "careLog" }
         do { try store.transact(upserting: [], deleting: linked + [row]) }
@@ -116,12 +144,16 @@ private struct HouseholdDetail: View {
     let module: NestModule
     let id: UUID
     @EnvironmentObject private var store: NestStore
+    @EnvironmentObject private var commerce: NestCommerce
     @Environment(\.locale) private var locale
     @State private var draft: HouseholdDraft?
     @State private var deleting: NestRecord?
     @State private var error: String?
     @State private var preview: HouseholdPreview?
     @State private var showLinks = false
+    @State private var upgrade = false
+    @State private var export: HouseholdPreview?
+    @State private var notice = false
 
     private var rows: [NestRecord] { store.records(in: module) }
     private var root: NestRecord? { rows.first { $0.id == id } }
@@ -152,7 +184,11 @@ private struct HouseholdDetail: View {
                     if [.belongings, .transport].contains(module) {
                         Button { showLinks = true } label: { Label(t("Link documents"), systemImage: "link") }
                     }
-                    if module == .transport { transportSummary(row) }
+                    if module == .transport {
+                        transportSummary(row)
+                        Button { makeExport(row) } label: { Label(t("Export transport PDF"), systemImage: "square.and.arrow.up") }
+                    }
+                    if module == .stock { stockSummary(row) }
                     ForEach(groups(row), id: \.kind) { group in
                         childGroup(group, row: row)
                     }
@@ -172,6 +208,9 @@ private struct HouseholdDetail: View {
         }
         .sheet(item: $draft) { item in HouseholdRecordForm(draft: item) }
         .sheet(item: $preview) { item in HouseholdQuickLook(url: item.url) }
+        .sheet(item: $export) { HouseholdExportSheet(url: $0.url) }
+        .sheet(isPresented: $upgrade) { NestCommercePlans() }
+        .alert(t("Added to shopping"), isPresented: $notice) { Button(t("OK")) {} }
         .confirmationDialog(t("Delete this record?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible, presenting: deleting) { row in
             Button(t("Delete"), role: .destructive) {
@@ -199,6 +238,11 @@ private struct HouseholdDetail: View {
                             Button { draft = HouseholdDraft(record: child, parent: row) } label: { childText(child, group: group) }
                                 .buttonStyle(.plain)
                         }
+                    }
+                    if group.kind == "careMaterial", let product = store.records(in: .stock).first(where: { $0.id.uuidString == child.h("productID") }),
+                       let required = try? HouseholdRules.quantity(child.h("quantity"), positive: true),
+                       required > HouseholdRules.total(product, store.records(in: .stock)) {
+                        Button(t("Add shortage to shopping list")) { addShortage(product, required: required) }.buttonStyle(.borderless)
                     }
                     if group.kind == "vehiclePlan" {
                         Button(t("Mark complete")) { open("vehicleLog", row, completing: child) }
@@ -256,6 +300,39 @@ private struct HouseholdDetail: View {
         }
     }
 
+    @ViewBuilder private func stockSummary(_ row: NestRecord) -> some View {
+        let positive = HouseholdRules.total(row, rows)
+        let minimum = (try? HouseholdRules.quantity(row.h("minimum"))) ?? 0
+        Section(t("Quantity")) {
+            Text(positive.formatted(.number.locale(locale)) + " " + row.h("unit"))
+            if positive < minimum {
+                Button(t("Add shortage to shopping list")) { addShortage(row, required: minimum) }
+            }
+            if commerce.isPremium {
+                let result = HouseholdRules.estimatedDepletion(row, rows)
+                let hint = result.flatMap(HouseholdRules.date)?.formatted(.dateTime.year().month().day().locale(locale)) ?? t("Not enough history yet")
+                LabeledContent(t("Estimated stock depletion"), value: hint)
+            } else {
+                Button(t("Estimated stock depletion") + " · Premium") { upgrade = true }
+            }
+        }
+    }
+
+    private func addShortage(_ product: NestRecord, required: Decimal) {
+        guard let change = HouseholdRules.shoppingShortage(product: product, required: required,
+            stock: store.records(in: .stock), shopping: store.records(in: .shopping)) else { return }
+        do { try store.transact(upserting: [change.upsert], deleting: change.delete); notice = true }
+        catch { self.error = t("The change could not be saved.") }
+    }
+
+    private func makeExport(_ row: NestRecord) {
+        guard commerce.isPremium else { upgrade = true; return }
+        do {
+            export = HouseholdPreview(url: try HouseholdPDF.make(title: t("Export transport PDF"), records: [row], associated: rows,
+                attachmentURL: store.url(for:), locale: locale))
+        } catch { self.error = t("The change could not be saved.") }
+    }
+
     private func linkedDocuments(_ row: NestRecord) -> [NestRecord] {
         let ids = Set(row.h("documentIDs").split(separator: ",").map(String.init))
         return store.records(in: .documents).filter { ids.contains($0.id.uuidString) }
@@ -282,6 +359,22 @@ private struct HouseholdDetail: View {
         draft = HouseholdDraft(record: record, parent: row, completion: completing)
     }
 
+    private func t(_ key: String) -> String { NestText.value(key, locale: locale, table: "Household") }
+}
+
+private struct HouseholdExportSheet: View {
+    let url: URL
+    @Environment(\.locale) private var locale
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        NavigationStack {
+            HouseholdQuickLook(url: url)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(t("Close")) { dismiss() } }
+                    ToolbarItem(placement: .primaryAction) { ShareLink(item: url) { Label(t("Share PDF"), systemImage: "square.and.arrow.up") } }
+                }
+        }.onDisappear { HouseholdPDF.discard(url) }
+    }
     private func t(_ key: String) -> String { NestText.value(key, locale: locale, table: "Household") }
 }
 

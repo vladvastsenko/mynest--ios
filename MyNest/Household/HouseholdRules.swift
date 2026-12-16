@@ -93,6 +93,47 @@ enum HouseholdRules {
         }
     }
 
+    static func estimatedDepletion(_ product: NestRecord, _ records: [NestRecord], today: String = HouseholdRules.today) -> String? {
+        guard let todayDate = date(today), let earliest = adding(.day, -89, to: today) else { return nil }
+        let count = total(product, records)
+        if count <= 0 { return today }
+        let uses = children(of: product, records).compactMap { movement -> (String, Decimal)? in
+            guard movement.householdKind == "stockMovement",
+                  earliest <= movement.h("date"), movement.h("date") <= today,
+                  let amount = Decimal(string: movement.h("quantity"), locale: Locale(identifier: "en_US_POSIX")),
+                  amount < 0 else { return nil }
+            return (movement.h("date"), -amount)
+        }
+        let usedDays = Set(uses.map { $0.0 })
+        guard usedDays.count >= 2, let first = usedDays.min().flatMap(date),
+              let difference = calendar.dateComponents([.day], from: first, to: todayDate).day, difference >= 6 else { return nil }
+        let consumed = uses.reduce(Decimal(0)) { $0 + $1.1 }
+        var estimate = count * Decimal(difference + 1) / consumed
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &estimate, 0, .up)
+        guard rounded <= 3650 else { return nil }
+        return adding(.day, NSDecimalNumber(decimal: rounded).intValue, to: today)
+    }
+
+    /// Keep a single unfinished checklist row. Preserve user group/category and larger requests.
+    static func shoppingShortage(product: NestRecord, required: Decimal, stock: [NestRecord], shopping: [NestRecord]) -> (upsert: NestRecord, delete: [NestRecord])? {
+        let missing = max(0, required - total(product, stock))
+        guard missing > 0 else { return nil }
+        let links = shopping.filter { $0.h("finance.stock_id") == product.id.uuidString }
+        let pending = links.filter { $0.h("finance.done") != "true" }.sorted { $0.createdAt < $1.createdAt }
+        var row = pending.first ?? NestRecord(module: .shopping, title: product.title)
+        let quantities = pending.compactMap { try? quantity($0.h("finance.quantity")) }
+        row.fields["finance.quantity"] = number(max(missing, quantities.max() ?? 0))
+        row.fields["finance.stock_id"] = product.id.uuidString
+        row.fields["finance.unit"] = product.h("unit")
+        row.fields["finance.done"] = "false"
+        if pending.isEmpty {
+            row.fields["finance.group"] = links.last?.fields["finance.group"]
+            row.fields["finance.category"] = product.h("category")
+        }
+        return (row, Array(pending.dropFirst()))
+    }
+
     static func children(of parent: NestRecord, _ records: [NestRecord]) -> [NestRecord] {
         records.filter { $0.h("parentID") == parent.id.uuidString }
     }

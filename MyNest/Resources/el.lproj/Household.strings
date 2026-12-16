@@ -143,3 +143,10 @@
 "weekly" = "Εβδομαδιαία";
 "yearly" = "Ετήσια";
 "Records" = "Σύνδεση εγγραφής";
+"Export inventory PDF" = "Εξαγωγή περιουσίας σε PDF";
+"Export transport PDF" = "Εξαγωγή αρχείου PDF";
+"Added to shopping" = "Αγορές";
+"Add shortage to shopping list" = "Προσθήκη ελλείμματος στη λίστα αγορών";
+"Not enough history yet" = "Ανεπαρκές ιστορικό. Επιβεβαιώστε αγορές ή ορίστε ελάχιστο απόθεμα.";
+"Estimated stock depletion" = "Εκτίμηση εξάντλησης αποθέματος";
+"Share PDF" = "Κοινοποίηση PDF";

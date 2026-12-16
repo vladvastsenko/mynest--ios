@@ -143,3 +143,10 @@
 "weekly" = "Wöchentlich";
 "yearly" = "Jährlich";
 "Records" = "Eintrag verknüpfen";
+"Export inventory PDF" = "Inventar als PDF exportieren";
+"Export transport PDF" = "Datei exportieren PDF";
+"Added to shopping" = "Einkäufe";
+"Add shortage to shopping list" = "Fehlmenge zur Einkaufsliste hinzufügen";
+"Not enough history yet" = "Noch nicht genug Verlauf. Käufe bestätigen oder Mindestbestand festlegen.";
+"Estimated stock depletion" = "Geschätztes Vorratsende";
+"Share PDF" = "Teilen PDF";

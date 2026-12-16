@@ -143,3 +143,10 @@
 "weekly" = "Viikoittain";
 "yearly" = "Vuosittain";
 "Records" = "Liitä tietue";
+"Export inventory PDF" = "Vie omaisuus PDF-tiedostoon";
+"Export transport PDF" = "Vie tiedosto PDF";
+"Added to shopping" = "Ostokset";
+"Add shortage to shopping list" = "Lisää puuttuva määrä ostoslistaan";
+"Not enough history yet" = "Historiaa ei ole riittävästi. Vahvista ostoksia tai aseta vähimmäisvarasto.";
+"Estimated stock depletion" = "Arvio varaston loppumisesta";
+"Share PDF" = "Jaa PDF";

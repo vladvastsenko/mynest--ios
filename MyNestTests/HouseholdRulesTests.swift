@@ -42,6 +42,23 @@ final class HouseholdRulesTests: XCTestCase {
         XCTAssertEqual(HouseholdRules.total(product, all), Decimal(string: "3.25"))
     }
 
+    func testShortageReusesShoppingItemAndPreservesBiggerQuantity() throws {
+        var product = HouseholdSchema.newRoot(.stock)
+        product.title = "Fixture"
+        product.fields["unit"] = "kg"
+        var batch = HouseholdSchema.newChild("stockBatch", product)
+        batch.fields["quantity"] = "3"
+        var requested = NestRecord(module: .shopping, title: "Fixture")
+        requested.fields["finance.stock_id"] = product.id.uuidString
+        requested.fields["finance.group"] = "Weekly"
+        requested.fields["finance.quantity"] = "10"
+        let change = try XCTUnwrap(HouseholdRules.shoppingShortage(product: product, required: 8, stock: [batch], shopping: [requested]))
+        XCTAssertEqual(change.upsert.id, requested.id)
+        XCTAssertEqual(change.upsert.h("finance.quantity"), "10")
+        XCTAssertEqual(change.upsert.h("finance.group"), "Weekly")
+        XCTAssertNil(HouseholdRules.shoppingShortage(product: product, required: 2, stock: [batch], shopping: []))
+    }
+
     func testStableKindAndDoseValidation() throws {
         var record = HouseholdSchema.newRoot(.medicine)
         record.title = "Fixture"

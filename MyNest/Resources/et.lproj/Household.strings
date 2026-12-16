@@ -143,3 +143,10 @@
 "weekly" = "Iga nädal";
 "yearly" = "Iga aasta";
 "Records" = "Seo kirje";
+"Export inventory PDF" = "Ekspordi vara PDF-ina";
+"Export transport PDF" = "Ekspordi fail PDF";
+"Added to shopping" = "Ostud";
+"Add shortage to shopping list" = "Lisa puudujääk ostunimekirja";
+"Not enough history yet" = "Ajalugu pole veel piisavalt. Kinnita ostud või määra miinimumvaru.";
+"Estimated stock depletion" = "Varude lõppemise prognoos";
+"Share PDF" = "Jaga PDF";

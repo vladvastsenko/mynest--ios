@@ -143,3 +143,10 @@
 "weekly" = "Wekelijks";
 "yearly" = "Jaarlijks";
 "Records" = "Record koppelen";
+"Export inventory PDF" = "Inventaris exporteren als PDF";
+"Export transport PDF" = "Bestand exporteren PDF";
+"Added to shopping" = "Boodschappen";
+"Add shortage to shopping list" = "Tekort toevoegen aan boodschappenlijst";
+"Not enough history yet" = "Onvoldoende historie. Bevestig aankopen of stel minimumvoorraad in.";
+"Estimated stock depletion" = "Geschat einde voorraad";
+"Share PDF" = "Delen PDF";

@@ -143,3 +143,10 @@
 "weekly" = "Hetente";
 "yearly" = "Évente";
 "Records" = "Bejegyzés kapcsolása";
+"Export inventory PDF" = "Leltár exportálása PDF-be";
+"Export transport PDF" = "Fájl exportálása PDF";
+"Added to shopping" = "Bevásárlás";
+"Add shortage to shopping list" = "Hiányzó mennyiség a bevásárlólistára";
+"Not enough history yet" = "Kevés előzmény. Erősítse meg a vásárlásokat vagy adjon meg minimumkészletet.";
+"Estimated stock depletion" = "Készlet kifogyásának becslése";
+"Share PDF" = "Megosztás PDF";

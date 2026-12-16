@@ -143,3 +143,10 @@
 "weekly" = "Kas savaitę";
 "yearly" = "Kasmet";
 "Records" = "Susieti įrašą";
+"Export inventory PDF" = "Eksportuoti turtą į PDF";
+"Export transport PDF" = "Eksportuoti failą PDF";
+"Added to shopping" = "Pirkiniai";
+"Add shortage to shopping list" = "Pridėti trūkstamą kiekį į pirkinių sąrašą";
+"Not enough history yet" = "Nepakanka istorijos. Patvirtinkite pirkimus arba nustatykite atsargų minimumą.";
+"Estimated stock depletion" = "Atsargų išsekimo prognozė";
+"Share PDF" = "Bendrinti PDF";

@@ -143,3 +143,10 @@
 "weekly" = "Weekly";
 "yearly" = "Yearly";
 "Records" = "Records";
+"Export inventory PDF" = "Export inventory PDF";
+"Export transport PDF" = "Export transport PDF";
+"Added to shopping" = "Added to shopping";
+"Add shortage to shopping list" = "Add shortage to shopping list";
+"Not enough history yet" = "Not enough history yet";
+"Estimated stock depletion" = "Estimated stock depletion";
+"Share PDF" = "Share PDF";

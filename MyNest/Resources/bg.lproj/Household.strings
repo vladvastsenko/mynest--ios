@@ -143,3 +143,10 @@
 "weekly" = "Всяка седмица";
 "yearly" = "Всяка година";
 "Records" = "Свържи запис";
+"Export inventory PDF" = "Експортирай имуществото в PDF";
+"Export transport PDF" = "Експортирай файл PDF";
+"Added to shopping" = "Покупки";
+"Add shortage to shopping list" = "Добави недостига към списъка за покупки";
+"Not enough history yet" = "Недостатъчна история. Потвърдете покупки или задайте минимум.";
+"Estimated stock depletion" = "Прогноза за изчерпване на запасите";
+"Share PDF" = "Споделяне PDF";

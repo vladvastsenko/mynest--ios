@@ -143,3 +143,10 @@
 "weekly" = "Еженедельно";
 "yearly" = "Ежегодно";
 "Records" = "Записи";
+"Export inventory PDF" = "Экспорт имущества в PDF";
+"Export transport PDF" = "Экспорт файла PDF";
+"Added to shopping" = "Добавлено в список покупок";
+"Add shortage to shopping list" = "Добавить недостающее количество в покупки";
+"Not enough history yet" = "Пока недостаточно истории. Подтверждайте покупки или установите минимум запасов.";
+"Estimated stock depletion" = "Прогноз окончания запасов";
+"Share PDF" = "Поделиться PDF";
