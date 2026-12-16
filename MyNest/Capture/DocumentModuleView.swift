@@ -100,8 +100,9 @@ private struct NestDocumentEditor: View {
     @State private var scanPage = 1
     @State private var receiptReview = false
     @State private var receipt = NestCaptureResult()
+    @State private var correction: DocumentScanDraft?
+    @State private var ocrLanguage = ""
     @State private var newlyImported: [NestAttachment] = []
-    @State private var stored = false
 
     init(initial: NestRecord) {
         self.initial = initial
@@ -172,7 +173,14 @@ private struct NestDocumentEditor: View {
                             LabeledContent("PDF page", value: scanPage.formatted())
                         }
                     }
-                    Button("Recognize text") { recognize(attachment) }
+                    Picker("OCR language", selection: $ocrLanguage) {
+                        Text("Interface language").tag("")
+                        ForEach(NestVisionCapture.recognitionLanguages(), id: \.self) { code in
+                            Text(locale.localizedString(forIdentifier: code) ?? code).tag(code)
+                        }
+                    }
+                    Button("Recognize text") { recognize(attachment, correct: false) }
+                    Button("Correct scan") { recognize(attachment, correct: true) }
                     TextEditor(text: field("recognizedText")).frame(minHeight: 100).accessibilityLabel("Recognized text")
                     Button("Review receipt") { reviewReceipt() }
                 }
@@ -198,7 +206,7 @@ private struct NestDocumentEditor: View {
         .navigationTitle("Document")
         .interactiveDismissDisabled(!newlyImported.isEmpty)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { discardDraftImports(); dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") { save() }.disabled(draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || draft.attachments.isEmpty || processing)
             }
@@ -245,6 +253,11 @@ private struct NestDocumentEditor: View {
         }
         .sheet(item: $viewing) { item in NestDocumentViewer(presentation: item) }
         .sheet(item: $shareCopy) { item in NestShareSheet(presentation: item) }
+        .sheet(item: $correction) { item in
+            NestScanCorrection(source: item.data) { corrected in
+                Task { await appendOCR(corrected) }
+            }
+        }
         .sheet(isPresented: $receiptReview) {
             NestCaptureReview(kind: .receipt, result: $receipt) { output in
                 draft.fields["receipt"] = String(decoding: try JSONEncoder().encode(output.receipt), as: UTF8.self)
@@ -259,18 +272,20 @@ private struct NestDocumentEditor: View {
         .alert("Delete document?", isPresented: $confirmDelete) {
             Button("Cancel", role: .cancel) {}
             Button("Delete", role: .destructive) {
-                do { try store.delete(initial); dismiss() }
+                do { try store.delete(initial); discardDraftImports(); dismiss() }
                 catch { self.error = error.localizedDescription }
             }
         }
         .alert("Document unavailable", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK") { error = nil }
         } message: { Text(error ?? "") }
-        .onDisappear {
-            for attachment in newlyImported where !stored || !draft.attachments.contains(where: { $0.id == attachment.id }) {
-                try? store.discardUnreferencedAttachment(attachment)
-            }
+    }
+
+    private func discardDraftImports(keepingSaved: Bool = false) {
+        for attachment in newlyImported where !keepingSaved || !draft.attachments.contains(where: { $0.id == attachment.id }) {
+            try? store.discardUnreferencedAttachment(attachment)
         }
+        newlyImported.removeAll()
     }
 
     private var links: Set<String> { Set((draft.fields["linkedItems"] ?? "").split(separator: ",").map(String.init)) }
@@ -288,15 +303,15 @@ private struct NestDocumentEditor: View {
             }
             let raw = amountText.trimmingCharacters(in: .whitespacesAndNewlines)
             let currency = currencyText.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-            let defaultCurrency = locale.currencyCode ?? "EUR"
+            let defaultCurrency = store.settings.currency
             let useCurrency = currency.isEmpty ? defaultCurrency : currency
             guard (raw.isEmpty && !draft.addToExpenses) || (NestReceiptScan.amount(raw) != nil
-                && Locale.commonISOCurrencyCodes.contains(useCurrency)) else { throw NestDocumentError.cost }
+                && NSLocale.isoCurrencyCodes.contains(useCurrency)) else { throw NestDocumentError.cost }
             draft.amount = NestReceiptScan.amount(raw)
             draft.currency = draft.amount == nil ? nil : useCurrency
             draft.title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
             try store.upsert(draft)
-            stored = true
+            discardDraftImports(keepingSaved: true)
             for attachment in initial.attachments where !draft.attachments.contains(where: { $0.id == attachment.id }) {
                 try? store.discardUnreferencedAttachment(attachment)
             }
@@ -307,6 +322,11 @@ private struct NestDocumentEditor: View {
     private func importAttachment(_ url: URL, type: UTType, suggestedTitle: String? = nil) throws {
         let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
         guard size <= 100 * 1024 * 1024 else { throw NestDocumentError.tooLarge }
+        if type.conforms(to: .pdf) {
+            guard PDFDocument(url: url) != nil else { throw NestDocumentError.fileType }
+        } else if NestDocumentIO.thumbnail(url, maxPixels: 32) == nil {
+            throw NestDocumentError.fileType
+        }
         let attachment = try store.importAttachment(from: url, contentType: type.identifier)
         newlyImported.append(attachment)
         draft.attachments.append(attachment)
@@ -333,32 +353,44 @@ private struct NestDocumentEditor: View {
         max(1, PDFDocument(url: store.url(for: attachment))?.pageCount ?? 0)
     }
 
-    private func recognize(_ attachment: NestAttachment) {
+    private func recognize(_ attachment: NestAttachment, correct: Bool) {
         let url = store.url(for: attachment)
         let page = scanPage
-        let locale = locale
         let isPDF = attachment.contentType == UTType.pdf.identifier
         processing = true
         Task {
             defer { processing = false }
             do {
-                let scan = try await Task.detached(priority: .userInitiated) {
-                    let data = try documentScanSource(url: url, isPDF: isPDF, page: page)
-                    return try NestVisionCapture.scan(data, kind: .text, locale: locale, modelLabel: "", serialLabel: "",
-                                                      totalLabel: "", merchantLabel: "")
+                let data = try await Task.detached(priority: .userInitiated) {
+                    try documentScanSource(url: url, isPDF: isPDF, page: page, downsample: correct)
                 }.value
-                guard !scan.text.isEmpty else { throw NestDocumentError.noText }
-                let previous = draft.fields["recognizedText"] ?? ""
-                draft.fields["recognizedText"] = previous.isEmpty ? scan.text : previous + "\n\n" + scan.text
+                if correct { correction = DocumentScanDraft(data: data) }
+                else { await appendOCR(data) }
             } catch { self.error = error.localizedDescription }
         }
     }
 
+    private func appendOCR(_ data: Data) async {
+        let selected = ocrLanguage.isEmpty ? locale : Locale(identifier: ocrLanguage)
+        processing = true
+        defer { processing = false }
+        do {
+            let scan = try await Task.detached(priority: .userInitiated) {
+                try NestVisionCapture.scan(data, kind: .text, locale: selected, modelLabel: "", serialLabel: "",
+                                           totalLabel: "", merchantLabel: "")
+            }.value
+            guard !scan.text.isEmpty else { throw NestDocumentError.noText }
+            let previous = draft.fields["recognizedText"] ?? ""
+            draft.fields["recognizedText"] = previous.isEmpty ? scan.text : previous + "\n\n" + scan.text
+        } catch { self.error = error.localizedDescription }
+    }
+
     private func reviewReceipt() {
         let text = draft.fields["recognizedText"] ?? ""
+        let receiptLocale = ocrLanguage.isEmpty ? locale : Locale(identifier: ocrLanguage)
         let review = draft.fields["receipt"].flatMap { try? JSONDecoder().decode(NestReceiptScan.self, from: Data($0.utf8)) }
-            ?? NestScanHints.receipt(text, totalLabel: String(localized: "Total", locale: locale),
-                                     merchantLabel: String(localized: "Merchant", locale: locale))
+            ?? NestScanHints.receipt(text, totalLabel: String(localized: "Total", locale: receiptLocale),
+                                     merchantLabel: String(localized: "Merchant", locale: receiptLocale))
         receipt = NestCaptureResult(text: text, receipt: review)
         receiptReview = true
     }
@@ -383,8 +415,22 @@ private enum NestDocumentError: LocalizedError {
     }
 }
 
-private func documentScanSource(url: URL, isPDF: Bool, page: Int) throws -> Data {
-    if !isPDF { return try Data(contentsOf: url, options: [.mappedIfSafe]) }
+private struct DocumentScanDraft: Identifiable {
+    let id = UUID()
+    let data: Data
+}
+
+private func documentScanSource(url: URL, isPDF: Bool, page: Int, downsample: Bool) throws -> Data {
+    if !isPDF {
+        if downsample {
+            guard let graphic = NestDocumentIO.thumbnail(url, maxPixels: 2400),
+                  let data = UIImage(cgImage: graphic).jpegData(compressionQuality: 0.94) else {
+                throw NestDocumentError.fileType
+            }
+            return data
+        }
+        return try Data(contentsOf: url, options: [.mappedIfSafe])
+    }
     guard let document = PDFDocument(url: url), !document.isLocked,
           let pdfPage = document.page(at: page - 1) else { throw NestDocumentError.page }
     let size = pdfPage.bounds(for: .cropBox).size

@@ -5,6 +5,7 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 import Vision
+import VisionKit
 
 enum NestCaptureKind: Sendable { case label, barcode, receipt, text }
 
@@ -46,6 +47,11 @@ private struct NestPickedScanImage: Transferable, Sendable {
 }
 
 enum NestVisionCapture {
+    static func recognitionLanguages() -> [String] {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        return (try? request.supportedRecognitionLanguages()) ?? []
+    }
     static func scan(_ data: Data, kind: NestCaptureKind, locale: Locale,
                      modelLabel: String, serialLabel: String, totalLabel: String,
                      merchantLabel: String) throws -> NestCaptureResult {
@@ -73,6 +79,7 @@ enum NestVisionCapture {
             let language = locale.languageCode ?? ""
             let chosen = supported.first { $0 == locale.identifier.replacingOccurrences(of: "_", with: "-") }
                 ?? supported.first { $0.split(separator: "-").first.map(String.init) == language }
+            if chosen == nil { request.automaticallyDetectsLanguage = true }
             if let chosen {
                 request.recognitionLanguages = [chosen] + (chosen != "en-US" && supported.contains("en-US") ? ["en-US"] : [])
             }
@@ -148,11 +155,26 @@ struct NestCaptureButton: View {
             }
         }
         .fullScreenCover(isPresented: $camera) {
-            NestStillCamera { result in
-                camera = false
-                if let result { run(result) }
+            Group {
+                if kind == .barcode && DataScannerViewController.isSupported && DataScannerViewController.isAvailable {
+                    NavigationStack {
+                        NestLiveBarcodeScanner { code in
+                            camera = false
+                            if let code {
+                                output = NestCaptureResult(barcode: code)
+                                review = true
+                            } else { error = String(localized: "Scan unavailable", locale: locale) }
+                        }
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { camera = false } } }
+                    }
+                } else {
+                    NestStillCamera { result in
+                        camera = false
+                        if let result { run(result) }
+                    }
+                    .ignoresSafeArea()
+                }
             }
-            .ignoresSafeArea()
         }
         .sheet(isPresented: $review) {
             NestCaptureReview(kind: kind, result: $output) { result in
@@ -303,6 +325,38 @@ struct NestStillCamera: UIViewControllerRepresentable {
         func imagePickerController(_ picker: UIImagePickerController,
                                    didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
             onFinish((info[.originalImage] as? UIImage)?.jpegData(compressionQuality: 0.92))
+        }
+    }
+}
+
+private struct NestLiveBarcodeScanner: UIViewControllerRepresentable {
+    let onFinish: (String?) -> Void
+    func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
+    func makeUIViewController(context: Context) -> DataScannerViewController {
+        let scanner = DataScannerViewController(recognizedDataTypes: [.barcode()], qualityLevel: .balanced,
+                                                recognizesMultipleItems: true, isHighFrameRateTrackingEnabled: false,
+                                                isPinchToZoomEnabled: true, isGuidanceEnabled: true, isHighlightingEnabled: true)
+        scanner.delegate = context.coordinator
+        Task { @MainActor in
+            do { try scanner.startScanning() } catch { onFinish(nil) }
+        }
+        return scanner
+    }
+    func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {}
+    static func dismantleUIViewController(_ scanner: DataScannerViewController, coordinator: Coordinator) { scanner.stopScanning() }
+
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        let onFinish: (String?) -> Void
+        init(onFinish: @escaping (String?) -> Void) { self.onFinish = onFinish }
+        func dataScanner(_ scanner: DataScannerViewController, didTapOn item: RecognizedItem) {
+            if case .barcode(let barcode) = item, let payload = barcode.payloadStringValue {
+                scanner.stopScanning()
+                onFinish(payload)
+            }
+        }
+        func dataScanner(_ scanner: DataScannerViewController,
+                         becameUnavailableWithError error: DataScannerViewController.ScanningUnavailable) {
+            onFinish(nil)
         }
     }
 }
