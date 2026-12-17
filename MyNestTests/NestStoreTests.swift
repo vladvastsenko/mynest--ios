@@ -89,7 +89,9 @@ final class NestStoreTests: XCTestCase {
         let source = directory.appending(path: "Invoice.pdf")
         let bytes = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 200, height: 300)).pdfData { context in
             context.beginPage()
+            context.cgContext.fill(CGRect(x: 8, y: 8, width: 16, height: 16))
             context.beginPage()
+            context.cgContext.fill(CGRect(x: 16, y: 16, width: 16, height: 16))
         }
         try bytes.write(to: source)
         let committed: NestAttachment = try {
@@ -103,7 +105,7 @@ final class NestStoreTests: XCTestCase {
 
             try Data("This file is not a PDF".utf8).write(to: source)
             XCTAssertThrowsError(try store.importAttachment(from: source, contentType: "com.adobe.pdf")) {
-                guard case NestDataError.invalidFile = $0 else { return XCTFail("Unexpected error: \($0)") }
+                guard let error = $0 as? NestDataError, case .invalidFile = error else { return XCTFail("Unexpected error: \($0)") }
             }
             let names = try FileManager.default.contentsOfDirectory(atPath: store.url(for: attachment).deletingLastPathComponent().path)
             XCTAssertEqual(names, [attachment.storedName])
