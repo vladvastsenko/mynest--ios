@@ -1,4 +1,6 @@
 import Foundation
+import PDFKit
+import UIKit
 import XCTest
 @testable import MyNest
 
@@ -77,5 +79,40 @@ final class NestStoreTests: XCTestCase {
         let reopened = try NestStore(folder: folder)
         XCTAssertTrue(FileManager.default.fileExists(atPath: reopened.url(for: committed).path))
         XCTAssertFalse(FileManager.default.fileExists(atPath: reopened.url(for: staged).path))
+    }
+
+    @MainActor func testPDFImportChecksBytesWithoutChangingValidDocuments() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        let storeFolder = directory.appending(path: "Store")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = directory.appending(path: "Invoice.pdf")
+        let bytes = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 200, height: 300)).pdfData { context in
+            context.beginPage()
+            context.beginPage()
+        }
+        try bytes.write(to: source)
+        let committed: NestAttachment = try {
+            let store = try NestStore(folder: storeFolder)
+            let attachment = try store.importAttachment(from: source, contentType: "com.adobe.pdf")
+            XCTAssertEqual(attachment.byteCount, Int64(bytes.count))
+            XCTAssertEqual(try Data(contentsOf: store.url(for: attachment)), bytes)
+            var record = NestRecord(module: .documents, title: "Kept PDF")
+            record.attachments = [attachment]
+            try store.upsert(record)
+
+            try Data("This file is not a PDF".utf8).write(to: source)
+            XCTAssertThrowsError(try store.importAttachment(from: source, contentType: "com.adobe.pdf")) {
+                guard case NestDataError.invalidFile = $0 else { return XCTFail("Unexpected error: \($0)") }
+            }
+            let names = try FileManager.default.contentsOfDirectory(atPath: store.url(for: attachment).deletingLastPathComponent().path)
+            XCTAssertEqual(names, [attachment.storedName])
+            return attachment
+        }()
+        let reopened = try NestStore(folder: storeFolder)
+        XCTAssertEqual(reopened.records(in: .documents).first?.attachments.first?.id, committed.id)
+        let saved = reopened.url(for: committed)
+        XCTAssertEqual(try Data(contentsOf: saved), bytes)
+        XCTAssertEqual(PDFDocument(url: saved)?.pageCount, 2)
     }
 }

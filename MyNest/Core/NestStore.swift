@@ -214,6 +214,11 @@ final class NestStore: ObservableObject {
         do {
             let input = try FileHandle(forReadingFrom: source)
             defer { try? input.close() }
+            if type.conforms(to: .pdf) {
+                // Files-provider type metadata alone does not establish that the bytes are a PDF.
+                guard try input.read(upToCount: 5) == Data("%PDF-".utf8) else { throw NestDataError.invalidFile }
+                try input.seek(toOffset: 0)
+            }
             let output = try FileHandle(forWritingTo: target)
             defer { try? output.close() }
             var count: Int64 = 0

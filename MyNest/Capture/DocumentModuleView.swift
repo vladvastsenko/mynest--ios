@@ -155,6 +155,8 @@ private struct NestDocumentEditor: View {
                     ?? UTType(filenameExtension: url.pathExtension)
                 guard let type, type.conforms(to: .pdf) || type.conforms(to: .image) else { throw NestDocumentError.fileType }
                 try importAttachment(url, type: type, suggestedTitle: url.deletingPathExtension().lastPathComponent)
+            } catch NestDataError.invalidFile {
+                error = tr("Only PDF documents and photos are supported.")
             } catch {
                 if (error as NSError).code != NSUserCancelledError { self.error = error.localizedDescription }
             }
