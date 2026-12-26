@@ -11,5 +11,12 @@ final class NestLaunchUITests: XCTestCase {
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
         XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5))
+        let developerLink = app.descendants(matching: .any)["developerWebsite"]
+        for _ in 0..<12 {
+            if developerLink.exists && developerLink.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(developerLink.exists && developerLink.isHittable)
+        XCTAssertEqual(developerLink.label, "VLADI Mobile Tools & Vision · vladi.fi")
     }
 }

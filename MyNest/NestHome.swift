@@ -109,6 +109,8 @@ struct NestSettingsView: View {
     @EnvironmentObject private var commerce: NestCommerce
     @Environment(\.locale) private var locale
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @State private var developerLinkFailed = false
     @State private var name = ""
     @State private var failed = false
     @State private var eraseOpen = false
@@ -134,6 +136,27 @@ struct NestSettingsView: View {
             help
             Section("local_only") {
                 Button("eraseAll", role: .destructive) { eraseOpen = true }
+            }
+            Section {
+                Button {
+                    if let url = URL(string: "https://vladi.fi/") {
+                        openURL(url) { accepted in developerLinkFailed = !accepted }
+                    }
+                } label: {
+                    Text(verbatim: "VLADI Mobile Tools & Vision · vladi.fi")
+                        .font(.footnote)
+                        .foregroundStyle(.primary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(.isLink)
+                .accessibilityIdentifier("developerWebsite")
+                if developerLinkFailed {
+                    Text(verbatim: "https://vladi.fi/").textSelection(.enabled)
+                }
             }
         }
         .navigationTitle("settings")
